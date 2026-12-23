@@ -59,9 +59,9 @@ export class Sound {
   apply() { if (!this.ctx || !this.bus) return; const t = this.ctx.currentTime; for (const k of ['music', 'sfx', 'voice'] as const) this.bus[k].gain.setTargetAtTime(this.vol[k] ** 1.5, t, 0.05); this.master.gain.setTargetAtTime(this.muted ? 0 : 1, t, 0.03); }
   sleep(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
 
-  sfx(name: string, x = 0, gain = 1) {
+  sfx(name: string, x = 0, gain = 1, laju = 1) {
     const { ctx: c, bus } = this, b = this.buf.get(name); if (!c || !bus || !b) return; const [v, det, gap] = SFX[name] ?? [0.7, 0, 0.03], t = c.currentTime; if (t - (this.last.get(name) ?? -9) < gap) return; this.last.set(name, t);
-    const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = b; s.playbackRate.value = 1 + (Math.random() * 2 - 1) * det; g.gain.value = v * gain; p.pan.value = Math.max(-0.8, Math.min(0.8, x)); s.connect(g).connect(p).connect(bus.sfx); s.start();
+    const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = b; s.playbackRate.value = laju * (1 + (Math.random() * 2 - 1) * det); g.gain.value = v * gain; p.pan.value = Math.max(-0.8, Math.min(0.8, x)); s.connect(g).connect(p).connect(bus.sfx); s.start();
   }
   private track(name: string, to: GainNode, vol: number, fade: number, loop = true) { const c = this.ctx!, src = c.createBufferSource(), g = c.createGain(); src.buffer = this.buf.get(name)!; src.loop = loop; g.gain.value = 0; g.gain.setTargetAtTime(vol, c.currentTime, fade); src.connect(g).connect(to); src.start(); return { name, src, g }; }
   private stop(o: { src: AudioBufferSourceNode; g: GainNode } | null, fade: number) { if (!o || !this.ctx) return; const t = this.ctx.currentTime; o.g.gain.setTargetAtTime(0, t, fade); o.src.stop(t + fade * 6); }

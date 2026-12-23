@@ -8,6 +8,7 @@ import { INK, setOverride } from './ink.ts';
 import { drawPlered, drawPusaka, type PusakaId } from './keris.ts';
 import { Post } from './post.ts';
 import { maung } from './satwa.ts';
+import { Keraton } from './keraton.ts';
 import { GY, Scenery, VH, VW } from './scenery.ts';
 import { Teriak } from './teriak.ts';
 
@@ -20,11 +21,14 @@ const BOS: Record<Bos, { c: string; terang: string; rgb: string }> = {
 };
 const aura = (k: EnemyKind) => { const b = k in BOS ? (k as Bos) : 'arok'; return { ...BOS[b], keris: HADIAH[b] as PusakaId }; };
 
+/** Latar yang bisa dipakai perender: hutan dan kota tiap babak, atau keraton di layar judul. */
+type Latar = Pick<Scenery, 'sky' | 'layers' | 'fore' | 'props' | 'stage' | 'p' | 'ground' | 'platform' | 'stone'>;
+const latar = (st: World['stage'], s: number): Latar => (st.keraton ? new Keraton(st, s) : new Scenery(st, s)), kunci = (st: World['stage']) => (st.keraton ? 'keraton' : st.id);
 export interface Options { shake: boolean; flash: boolean }
 
 export class Renderer {
-  private cv = document.createElement('canvas'); private buf = document.createElement('canvas'); private c: C2; private post: Post; private scale = 0; private cache = new Map<string, Scenery>();
-  fx = new Fx(); private seru = new Teriak(); scn!: Scenery; private hero!: Actor; private actors = new Map<number, Actor>(); private ghosts: Ghost[] = []; private heroId: HeroId = 'panji';
+  private cv = document.createElement('canvas'); private buf = document.createElement('canvas'); private c: C2; private post: Post; private scale = 0; private cache = new Map<string, Latar>();
+  fx = new Fx(); private seru = new Teriak(); scn!: Latar; private hero!: Actor; private actors = new Map<number, Actor>(); private ghosts: Ghost[] = []; private heroId: HeroId = 'panji';
   cam = { x: 640, y: 0, z: 1 }; private t = 0; private cut = 0; private cutT = 0; private power = 0; private ghostT = 0; private desat = 0; private dark = 0;
   private drops = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 0.6 })); private motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), k: Math.random() * TAU }));
   opt: Options = { shake: true, flash: true }; focus: { x: number; z: number } | null = null; /** bagian lebar dunia yang tampak; kurang dari 1 di ponsel tegak */ view = 1; /** dunia naik saat bercakap, supaya tokoh tidak tertutup lembar dialog */ angkat = 0; /** tombol untuk mengangkat Buto Rontek: tulisan, atau gambar tombol sentuh */ angkatTombol: string | HTMLCanvasElement = 'H';
@@ -33,9 +37,9 @@ export class Renderer {
 
   resize(pxW: number) { const s = clamp(Math.round(pxW / VW * 4) / 4, 0.75, 1.5); if (s === this.scale) return false; this.scale = s; this.cv.width = VW * s; this.cv.height = VH * s; this.cache.clear(); return true; }
   /** Bangun ulang latar sesudah resolusi berubah. */
-  rebuild(w: World) { this.scn = new Scenery(w.stage, this.scale); this.cache.set(w.stage.id, this.scn); }
+  rebuild(w: World) { this.scn = latar(w.stage, this.scale); this.cache.set(kunci(w.stage), this.scn); }
   begin(w: World, hero: HeroId) {
-    const id = w.stage.id; let s = this.cache.get(id); if (!s) { s = new Scenery(w.stage, this.scale); this.cache.clear(); this.cache.set(id, s); } this.scn = s;
+    const id = kunci(w.stage); let s = this.cache.get(id); if (!s) { s = latar(w.stage, this.scale); this.cache.clear(); this.cache.set(id, s); } this.scn = s;
     this.heroId = hero; this.hero = new Actor(hero); this.actors.clear(); this.ghosts = []; this.fx = new Fx(); this.seru.clear(); this.cam = { x: w.p.x + 200, y: 0, z: 1 }; this.cut = 0;
   }
 

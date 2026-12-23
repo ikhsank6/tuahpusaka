@@ -40,7 +40,7 @@ const host: Host = {
   canContinue: () => (store.cont ? STAGES[store.cont.stage].name : null),
   changed() { apply(); persist(); if (mode === 'title') R.begin(w, store.hero); }, start() { if (ui.beralih) return; if (SENTUH) void layarPenuh(); ui.adegan(() => { store.cont = null; run = fresh(); enter(store.stage); }); }, resume() { if (mode === 'pause') { if (SENTUH) void layarPenuh(); go('play'); } },
   retry() { if (ui.beralih) return; if (SENTUH) void layarPenuh(); const c = store.cont, go2 = (f: () => void) => (mode === 'title' ? ui.adegan(f) : f()); if (c) { if (mode !== 'end') bank(); run = { ...c.run, ...(mode === 'title' ? {} : run) }; go2(() => enter(c.stage, c.save)); } else { run = fresh(); enter(store.stage); } },
-  quit() { ui.adegan(title); }, advance, skip() { queue = []; snd.hush(); done(); }, next(id) { ui.adegan(() => { store.stage = id; store.cont = null; run = fresh(); enter(id); }); }, tap() { void snd.unlock(); snd.sfx('tap'); },
+  quit() { ui.adegan(title); }, advance, skip() { queue = []; snd.hush(); done(); }, next(id) { ui.adegan(() => { store.stage = id; store.cont = null; run = fresh(); enter(id); }); }, tap() { void snd.unlock(); snd.sfx('tap'); }, pukul: (x, gain, laju) => snd.sfx('gong', x, gain, laju), kipas: () => snd.sfx('dash', 0, 0.5, 0.7),
 };
 const ui = new UI(host, input);
 
@@ -48,7 +48,7 @@ function apply() { snd.vol = store.settings.vol; snd.muted = store.settings.mute
 function go(m: typeof mode) { mode = m; naik(); input.live = m === 'play'; if (m === 'play') { input.clear(); ui.set(); } ui.play(m === 'play' || m === 'talk' || m === 'pause', m !== 'play'); ui.hud.style.visibility = m === 'play' || m === 'pause' ? '' : 'hidden'; }
 /** Dunia digeser naik saat bercakap, memberi tempat lembar dialog. */
 function naik() { R.angkat = mode === 'talk' ? (layar.H <= 560 ? 190 : 150) : 0; if (mode === 'title') R.focus = { x: layar.H <= 560 ? 560 : 620, z: 1.24 }; }
-function title(opening = false) { w = new World('tumapel'); w.started = true; w.p.x = 760; w.p.y = w.floor(760); w.p.keris = 'gandring'; w.p.hits7 = 5; w.read.add('gandring'); R.begin(w, store.hero); go('title'); R.cam.x = R.focus!.x; R.cam.z = R.focus!.z; R.cam.y = R.angkat - 20; ui.play(false); ui.set('judul'); if (!opening) snd.playMusic('lirih'); snd.ambience('hujan'); fade = 0; persist(); }
+function title(opening = false) { w = new World('gelanggang'); w.stage = { ...w.stage, keraton: true, platforms: [], stones: [], length: 2400 }; w.started = true; w.p.x = 760; w.p.y = w.floor(760); w.p.keris = store.pusaka.at(-1) ?? 'lurus'; R.begin(w, store.hero); go('title'); R.cam.x = R.focus!.x; R.cam.z = R.focus!.z; R.cam.y = R.angkat - 20; ui.play(false); ui.set('judul'); if (!opening) snd.playMusic('lirih'); snd.ambience('hutan'); fade = 0; persist(); }
 function enter(id: StageId, from?: Save) {
   store.stage = id; w = new World(id, from, 7 + attempt++ * 31, store.pusaka); baru = null; snd.hush(); R.focus = null; R.begin(w, store.hero); ui.reset(); overT = 0; idle = 0; fade = 0; acc = 0; queue = []; after = null;
   snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ tumapel: 'hujan', sancang: 'hutan', jipang: 'malam', mentaok: 'malam', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...[1, 2, 3, 4].map((n) => `${store.hero}-aji${n}`));
@@ -68,8 +68,9 @@ function narasi(id: string) { snd.siapkan(...rekaman(id)); ui.catat(...DIALOG[id
 function finish() {
   bank(); const s = w.stage, m = Math.floor(run.time / 60), sec = Math.floor(run.time % 60), empu = !run.deaths && run.taken < 60 && run.combo >= 25, dekar = run.deaths <= 1 && run.taken < 180;
   const rank = empu ? 'Empu' : dekar ? 'Pendekar' : 'Murid', note = empu ? 'Tanpa rebah, nyaris tanpa luka.' : dekar ? 'Gelar Empu menunggu: tanpa rebah, luka di bawah 60, kombo 25.' : 'Gelar Pendekar menunggu: rebah paling banyak sekali, luka di bawah 180.';
-  const r: Result = { rank, note, next: URUT[URUT.indexOf(s.id) + 1] ?? null, hadiah: baru, rows: [['Waktu bertarung', `${m}.${String(sec).padStart(2, '0')}`], ['Kombo terpanjang', String(run.combo)], ['Luka yang diterima', String(Math.round(run.taken))], ['Musuh dikalahkan', String(run.kills)], ['Rebah', String(run.deaths)]] };
-  const old = ['Murid', 'Pendekar', 'Empu'], prev = store.records[s.id]; if (!prev || old.indexOf(rank) > old.indexOf(prev)) store.records[s.id] = rank; store.cont = null; persist(); go('end'); ui.end(false, r); snd.sfx('gong');
+  const syarat = [{ nama: 'Tanpa rebah', nilai: String(run.deaths), ya: !run.deaths }, { nama: 'Luka di bawah 60', nilai: String(Math.round(run.taken)), ya: run.taken < 60 }, { nama: 'Kombo 25', nilai: String(run.combo), ya: run.combo >= 25 }];
+  const r: Result = { rank, aksara: { Empu: 'ꦲꦼꦩ꧀ꦥꦸ', Pendekar: 'ꦥꦼꦤ꧀ꦝꦼꦏꦂ', Murid: 'ꦩꦸꦫꦶꦢ꧀' }[rank], note, next: URUT[URUT.indexOf(s.id) + 1] ?? null, hadiah: baru, syarat, catat: `${run.kills} musuh dikalahkan dalam ${m ? `${m} menit ` : ''}${sec} detik.` };
+  const old = ['Murid', 'Pendekar', 'Empu'], prev = store.records[s.id]; if (!prev || old.indexOf(rank) > old.indexOf(prev)) store.records[s.id] = rank; store.cont = null; persist(); go('end'); ui.end(false, r);
 }
 function fallen() { bank(); run.deaths++; if (w.stage.endless) { store.best = Math.max(store.best, w.endlessN); store.records.gelanggang = `Gelombang ${store.best}`; store.cont = null; persist(); go('end'); ui.endless(w.endlessN, store.best); } else { store.cont = { stage: w.stage.id, save: w.save(), run }; persist(); go('end'); ui.end(true, null); } }
 
@@ -99,7 +100,7 @@ document.addEventListener('visibilitychange', () => { snd.sleep(document.hidden)
 
 let quality = 1;
 function layout() {
-  ukur(); const { W, H } = layar; let x = 0, cw = W; if (W / H > 2.6) { cw = Math.round(H * 2.6); x = (W - cw) >> 1; } // hanya monitor sangat lebar yang disisakan tepinya
+  ukur(); if (layar.pembuka) return; const { W, H } = layar; let x = 0, cw = W; if (W / H > 2.6) { cw = Math.round(H * 2.6); x = (W - cw) >> 1; } // hanya monitor sangat lebar yang disisakan tepinya
   Object.assign(canvas.style, { left: `${x}px`, top: '0', width: `${cw}px`, height: `${H}px` }); ui.layout(x, 0, cw, H); R.view = Math.min(1, cw / (H * VW / VH)); if (R.resize(Math.max(cw, H * VW / VH) * Math.min(devicePixelRatio, 2) * quality)) R.rebuild(w);
 }
 let rt = 0; addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) void layarPenuh(!penuh()); }); document.addEventListener('fullscreenchange', () => { const b = document.querySelector<HTMLInputElement>('#atur [name=penuh]'); if (b) b.checked = penuh(); layout(); });
@@ -122,16 +123,16 @@ function frame(now: number) {
   ui.tick(dt); fade = Math.min(1, fade + dt * 1.8); if (mode !== 'pause' && mode !== 'end' && ui.top !== 'pilih' && ui.top !== 'kitab' && ui.top !== 'muat') R.frame(w, dt, mode === 'play', fade);
 }
 
-/** Pembuka: peta menyala kerajaan demi kerajaan, lalu logonya datang. Sentuhan atau tombol apa pun melompatinya begitu berkas siap. */
+/** Pembuka: gerbang kerajaan tertutup selama memuat, terbuka ketika siap, lalu menunggu sentuhan atau tombol apa pun. */
 async function boot() {
-  ukur(); if (SENTUH) { input.device = 'touch'; addEventListener('pointerup', () => void layarPenuh(), { once: true }); } ui.set('muat'); apply(); let siap = false, lewati = false; const mulai = performance.now(), lama = calm ? 1600 : 5200, lompat = () => { if (siap) lewati = true; };
-  addEventListener('pointerdown', lompat); addEventListener('keydown', lompat); await Promise.all([document.fonts.load('40px "Reggae One"', 'Tuah'), document.fonts.load('600 40px "Noto Sans Javanese"', 'ꦠꦸꦮꦃ'), document.fonts.load('700 20px "Alegreya Sans"')]);
-  const gambar = () => { if (ui.top !== 'muat') return; ui.logo(calm ? 1 : Math.min(1, (performance.now() - mulai - 500) / 1700)); requestAnimationFrame(gambar); }; gambar();
-  await Promise.all([document.fonts.load('20px "Alegreya Sans"'), document.fonts.load('500 20px "Alegreya"'), document.fonts.load('italic 500 20px "Alegreya"'), document.fonts.load('15px "Noto Sans Kawi"', String.fromCodePoint(0x11f31)), snd.load(import.meta.env.BASE_URL, (n, all) => ui.loading(`Memuat suara, ${n} dari ${all}`)), snd.daftarSuara(import.meta.env.BASE_URL)]);
+  layar.pembuka = true; ukur(); if (SENTUH) input.device = 'touch'; ui.set('muat'); apply(); let siap = false, masuk = () => {}; const ditekan = new Promise<void>((r) => { masuk = r; }), lompat = () => { if (!siap) return; void snd.unlock(); if (SENTUH) void layarPenuh(); masuk(); };
+  addEventListener('pointerup', lompat); addEventListener('keydown', lompat); await Promise.all([document.fonts.load('40px "Reggae One"', 'Tuah'), document.fonts.load('600 40px "Noto Sans Javanese"', 'ꦠꦸꦮꦃ'), document.fonts.load('700 20px "Alegreya Sans"')]);
+  const mulai = performance.now(), gambar = () => { if (ui.top !== 'muat') return; const t = calm ? 9 : (performance.now() - mulai) / 1000; ui.pembuka(t, siap); ui.logo(Math.min(1, Math.max(0, (t - 1.1) / 1.7))); requestAnimationFrame(gambar); }; gambar();
+  await Promise.all([document.fonts.load('20px "Alegreya Sans"'), document.fonts.load('500 20px "Alegreya"'), document.fonts.load('italic 500 20px "Alegreya"'), document.fonts.load('15px "Noto Sans Kawi"', String.fromCodePoint(0x11f31)), snd.load(import.meta.env.BASE_URL, (n, all) => ui.loading(`Memuat suara, ${n} dari ${all}`)), snd.daftarSuara(import.meta.env.BASE_URL), new Promise((r) => setTimeout(r, calm ? 0 : 2900))]);
   snd.playMusic(snd.have.has('intro') ? 'intro' : 'lirih');
   if (!document.hidden) void snd.unlock();
-  layout(); siap = true; ui.loading(SENTUH ? 'Sentuh untuk masuk' : 'Tekan tombol apa saja untuk masuk'); while (!lewati && performance.now() - mulai < lama) await new Promise((r) => setTimeout(r, 40));
-  removeEventListener('pointerdown', lompat); removeEventListener('keydown', lompat); ui.adegan(() => title(true)); requestAnimationFrame((n) => { prev = n; requestAnimationFrame(frame); });
+  siap = true; ui.loading(SENTUH ? 'Sentuh untuk masuk' : 'Tekan tombol apa saja', true); await ditekan;
+  removeEventListener('pointerup', lompat); removeEventListener('keydown', lompat); ui.adegan(() => { layar.pembuka = false; ui.tutupPembuka(); layout(); title(true); }); requestAnimationFrame((n) => { prev = n; requestAnimationFrame(frame); });
 }
 if (import.meta.env.DEV) Object.assign(window, { __tuah: { get w() { return w; }, set w(v) { w = v; }, R, ui, snd, input, store, enter, title, onEvent, get mode() { return mode; }, get quality() { return quality; } } });
 void boot();

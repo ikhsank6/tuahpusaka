@@ -11,7 +11,7 @@ export function ukurLayar(nama) {
     if (e.matches('button, label') && Math.min(r.width, r.height) < 40) masalah.push(`kecil ${Math.round(putar ? r.width : r.height)}: ${e.textContent.trim().slice(0, 24)}`);
     if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && !e.matches('input')) masalah.push(`melebar: ${e.tagName} ${e.textContent.trim().slice(0, 24)}`);
   }
-  const z = f.querySelector('[style*=zoom]')?.style.zoom; return { nama, ...(z ? { zoom: z } : {}), ...(masalah.length ? { masalah } : {}) };
+  const z = f.querySelector('.dalam, .kiri, .kanan, .hasil, .cakep')?.style.zoom; return { nama, ...(z ? { zoom: z } : {}), ...(masalah.length ? { masalah } : {}) };
 }
 export async function periksa() {
   const diam = document.head.appendChild(document.createElement('style')); diam.textContent = '* { animation: none !important; transition: none !important; }';
@@ -19,8 +19,8 @@ export async function periksa() {
   ui.set('judul'); await cek('judul'); ui.push('pilih'); await cek('pilih'); ui.back();
   ui.push('kitab'); for (const b of document.querySelectorAll('#kitab [data-id]')) { b.click(); await cek(`kitab ${b.dataset.id}`); } ui.back();
   ui.push('cara'); for (const b of document.querySelectorAll('#cara [data-id]')) { b.click(); await cek(`cara ${b.dataset.id}`); } ui.back(); ui.push('atur'); await cek('atur'); ui.set('jeda'); await cek('jeda');
-  const baris = [['Waktu bertarung', '14.12'], ['Kombo terpanjang', '182'], ['Luka yang diterima', '1240'], ['Musuh dikalahkan', '31'], ['Rebah', '10']];
-  for (const hadiah of ['plered', 'kujang', null]) { ui.end(false, { rank: 'Pendekar', note: 'Gelar Pendekar menunggu: rebah paling banyak sekali, luka di bawah 180.', rows: baris, next: hadiah ? 'jipang' : null, hadiah }); await cek(`akhir ${hadiah}`); }
+  const syarat = [{ nama: 'Tanpa rebah', nilai: '10', ya: false }, { nama: 'Luka di bawah 60', nilai: '1240', ya: false }, { nama: 'Kombo 25', nilai: '182', ya: true }];
+  for (const hadiah of ['plered', 'kujang', null]) { ui.end(false, { rank: 'Pendekar', note: 'Gelar Pendekar menunggu: rebah paling banyak sekali, luka di bawah 180.', aksara: 'ꦥꦼꦤ꧀ꦝꦼꦏꦂ', syarat, catat: '31 musuh dikalahkan dalam 14 menit 12 detik.', next: hadiah ? 'jipang' : null, hadiah }); await cek(`akhir ${hadiah}`); }
   ui.end(true, null); await cek('rebah'); ui.endless(7, 9); await cek('gelanggang'); let tinggi = 0, terpanjang = '';
   for (const [id, baris] of Object.entries(DIALOG)) for (const l of baris) { ui.say(l); const m = ukurLayar(`dialog ${id}`), g = document.querySelector('#dialog .helai'); if (g.offsetHeight > tinggi) { tinggi = g.offsetHeight; terpanjang = l.text; } if (m.masalah) h.push(m); }
   ui.set('judul'); diam.remove(); return { dialog: `${tinggi} dari ${document.documentElement.classList.contains('putar') ? innerWidth : innerHeight}: ${terpanjang.slice(0, 40)}`, layar: `${innerWidth}x${innerHeight}`, aman: h.filter((x) => !x.masalah && !x.zoom).length, sisanya: h.filter((x) => x.masalah || x.zoom), pusaka: store.pusaka.length };

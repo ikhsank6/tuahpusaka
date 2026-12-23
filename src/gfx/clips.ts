@@ -121,6 +121,9 @@ export const CLIPS: Record<string, Clip> = {
     { t: 0.6, p: { lean: -12, chest: -16, head: -18, aF: [174, 180], wpn: 182, aB: [-56, -36], ...wide } },
     { t: 0.7, p: { lean: 40, chest: 42, head: -14, aF: [48, 40], wpn: 24, aB: [30, 40], ...lunge }, e: snap },
     { t: 1, p: { lean: 34, chest: 34, head: -10, aF: [40, 34], wpn: 16, aB: [30, 40], ...lunge } }] },
+  // Layar akhir babak: pusaka diangkat ke arah gong; tombak yang panjang ditegakkan di tanah.
+  menang: { dur: 3.4, loop: true, keys: [0, 0.5].map((t) => ({ t, p: { lean: -5 - t * 2, chest: -8 - t * 4, head: -6, aF: [136 + t * 4, 152 + t * 4], wpn: 150 + t * 4, aB: [-34, 26], lF: [-16, -20], lB: [20, 8] } })) },
+  tegak: { dur: 3.4, loop: true, keys: [0, 0.5].map((t) => ({ t, p: { lean: -3, chest: -4 - t * 4, head: -4, aF: [62 + t * 2, 88 + t * 2], wpn: 180, aB: [-34, 40], lF: [-16, -20], lB: [20, 8] } })) },
   cheer: { dur: 0.7, keys: [{ t: 0, p: { lean: 6, chest: 4 } }, { t: 0.5, p: { lean: -2, chest: -4, aF: [40, 150], wpn: 196, aB: [-20, 40], lF: [-8, -14], lB: [12, 2] } }, { t: 1, p: { lean: -2, chest: -4, aF: [40, 150], wpn: 196, aB: [-20, 40], lF: [-8, -14], lB: [12, 2] } }] },
 
   hurt: { dur: 0.34, keys: [{ t: 0, p: { lean: -22, chest: -30, head: -20, aF: [40, 80], wpn: 20, aB: [70, 110], lF: [-26, -54], lB: [44, 20], tB: -10 } }, { t: 0.5, p: { lean: -16, chest: -20, head: -12, aF: [20, 60], wpn: 40, aB: [50, 90], lF: [-26, -52], lB: [40, 12] }, e: easeOut }, { t: 1, p: {} }] },
