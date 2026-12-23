@@ -1,0 +1,27 @@
+{
+  "name": "tuah-pusaka-nusantara",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Game aksi 2D bergaya anime dari sejarah dan legenda Nusantara",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "suara": "node --env-file=.env.local tools/make-voices.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/noto-sans-javanese": "^5.3.1",
+    "@fontsource/noto-sans-kawi": "^5.3.1",
+    "@fontsource/reggae-one": "^5.3.2"
+  }
+}

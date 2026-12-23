@@ -1,0 +1,76 @@
+# Tuah: Pusaka Nusantara
+
+Gim aksi 2D bergaya anime yang berjalan di peramban. Panji atau Ratri mendatangi bayangan Ken Arok, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, lalu memulangkan pusaka mereka satu per satu.
+
+Seluruh gambar dilukis lewat kode (Canvas 2D dan WebGL), tanpa berkas gambar.
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev      # buka alamat yang muncul
+npm test         # simulasi pertarungan, dan tiap babak ditamatkan oleh bot
+npm run build    # hasilnya di dist/
+```
+
+Babak terbuka berurutan. Tambahkan `?buka` di alamat untuk membuka semuanya saat mencoba-coba.
+
+## Kendali
+
+| Gerak | Papan ketik | Gamepad |
+|---|---|---|
+| Berjalan | A D atau panah | Tuas kiri |
+| Tebasan, empat beruntun | J atau Z | X |
+| Lompat, bisa dua kali | K, X, atau spasi | A |
+| Menunduk | S atau panah bawah | Bawah |
+| Berguling, di udara melesat | L, C, atau Shift | B |
+| Sapuan kaki | S + J | Bawah + X |
+| Angkat musuh | H, atau W + J | Atas + X |
+| Hunjam dari udara | S + J | Bawah + X |
+| Ganti pusaka | Q | Y |
+| Ajian | 1 2 3 4 atau U I O P | Tahan LB, lalu X A B Y |
+| Jeda, bisukan, layar penuh | Esc, M, F | Start |
+
+Di ponsel, tombolnya muncul di layar dan permainan selalu lanskap. Sentuhan pertama meminta layar penuh. Safari di iPhone tidak menyediakannya; pasang gim ini lewat Bagikan, lalu Tambah ke Layar Utama.
+
+## Pusaka dan babak
+
+| Babak | Tokoh | Pusaka yang direbut |
+|---|---|---|
+| Bara Lulumbang | Ken Arok | Keris Mpu Gandring |
+| Maung Sancang | Prabu Siliwangi | Kujang Kembar Siliwangi |
+| Sungai Merah Jipang | Arya Penangsang | Keris Setan Kober |
+| Alas Mentaok | Sutawijaya | Tombak Kiai Plered |
+| Gelanggang Tanpa Akhir | Semuanya, bergiliran | |
+
+Permainan dimulai dengan keris biasa. Ajiannya: Segara Geni, Brajamusti, Lembu Sekilan, Gelap Ngampar, dan Pancasona.
+
+## Sejarah, tutur, dan rekaan
+
+Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, lakon wayang, atau tradisi lisan.
+
+- Kisah Mpu Gandring hanya ada di Pararaton, yang ditulis jauh sesudah zamannya.
+- Kisah Siliwangi, maung, dan Sancang adalah tutur, dan versinya lebih dari satu.
+- Belum ditemukan sumber tertulis untuk Segara Geni, Gelap Ngampar, dan pasangan kujang hitam putih.
+- Panji, Ratri, dan pertemuan mereka dengan para tokoh adalah rekaan.
+
+Garis pantai di layar pembuka berasal dari [Natural Earth](https://www.naturalearthdata.com/) (domain publik).
+
+## Suara
+
+Musik, suasana, dan efek dibuat dengan `tools/synth-audio.ts`. Suara tokoh direkam lewat ElevenLabs:
+
+```bash
+cp .env.example .env.local   # isi ELEVENLABS_API_KEY
+npm run suara                # hanya merekam baris yang berkasnya belum ada
+```
+
+Kunci API hanya dipakai skrip itu dan tidak ikut ke dalam gim. Hapus satu berkas di `public/audio/suara/` untuk merekam ulang barisnya. Periksa ketentuan paket ElevenLabs sebelum memakai rekamannya secara komersial.
+
+## Susunan kode
+
+- `src/game`: aturan pertarungan, babak, cerita. Tidak menyentuh layar, jadi bisa diuji di Node.
+- `src/gfx`: tokoh, latar, efek, dan pengolah gambar akhir.
+- `src/ui`: menu, HUD, percakapan. Arah rancangannya di [DESIGN.md](DESIGN.md).
+- `src/core`: masukan, suara, ukuran layar.
+- `tools`: pembuat suara dan alat uji tampilan.

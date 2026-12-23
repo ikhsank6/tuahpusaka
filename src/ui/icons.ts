@@ -1,0 +1,64 @@
+import type { AjianId } from '../game/data.ts';
+import { PUSAKA } from '../game/data.ts';
+import { Actor, type HeroId } from '../gfx/characters.ts';
+import { drawKujang, drawPusaka, setPendar, type PusakaId } from '../gfx/keris.ts';
+import { FIRE, flame } from '../gfx/fx.ts';
+import { INK, setOverride } from '../gfx/ink.ts';
+
+type C2 = CanvasRenderingContext2D;
+/** Gambar dengan garis tepi tinta, supaya tetap terbaca di atas latar apa pun tanpa alas pekat. */
+function bertepi(cv: HTMLCanvasElement, tebal: number, gambar: (c: C2) => void) {
+  const w = cv.width, h = cv.height, a = document.createElement('canvas'), b = document.createElement('canvas'); a.width = b.width = w; a.height = b.height = h; gambar(a.getContext('2d')!);
+  const q = b.getContext('2d')!; q.drawImage(a, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = INK; q.fillRect(0, 0, w, h);
+  const c = cv.getContext('2d')!; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); for (let i = 0; i < 16; i++) { const r = i * Math.PI / 8; c.drawImage(b, Math.cos(r) * tebal, Math.sin(r) * tebal); } c.drawImage(a, 0, 0);
+}
+
+/** Lukis satu pusaka di kanvas kecil, dipas ke lebar kanvas. */
+export function pusakaIcon(cv: HTMLCanvasElement, id: PusakaId, t = 0, siluet: string | null = null) {
+  const o = document.createElement('canvas'), c = cv.getContext('2d')!; o.width = cv.width; o.height = cv.height; setOverride(siluet); setPendar(false); lukisPusaka(o, id, t); setPendar(true); setOverride(null);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (!siluet && id !== 'lurus') { c.shadowColor = PUSAKA[id].color; c.shadowBlur = cv.height * 0.13; c.drawImage(o, 0, 0); } c.drawImage(o, 0, 0); c.shadowBlur = 0; c.shadowColor = 'transparent'; if (!siluet) c.drawImage(o, 0, 0);
+}
+function lukisPusaka(cv: HTMLCanvasElement, id: PusakaId, t: number) {
+  const c = cv.getContext('2d')!, w = cv.width, h = cv.height; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+  const span = id === 'plered' ? 330 : id === 'kujang' ? 150 : 158, s = Math.min(w / (span + 30), h / (id === 'kujang' ? 116 : 52)); c.translate(w / 2, h / 2); c.scale(s, s); c.rotate(id === 'plered' ? -0.06 : -0.12);
+  if (id === 'plered') c.translate(-44, 0); else if (id === 'kujang') c.translate(-50, -18); else c.translate(-54, 0);
+  if (id !== 'kujang') { drawPusaka(c, id, t, 0.4); return; } drawKujang(c, false, t, 0.4); c.translate(4, 38); drawKujang(c, true, t, 0.4); // sepasang: hitam di atas, putih di bawah
+}
+/** Lambang ajian: api yang menjalar, telapak, jengkal pelindung, petir. Bentuknya mengikuti arti namanya. */
+export function ajianIcon(cv: HTMLCanvasElement, id: AjianId, ink = '#fff6dc', tepi = 0) { if (tepi) bertepi(cv, tepi, (c) => { c.scale(cv.width / 116, cv.width / 116); c.translate(8, 8); lambang(c, id, ink); }); else { const c = cv.getContext('2d')!; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.scale(cv.width / 100, cv.width / 100); lambang(c, id, ink); } }
+function lambang(c: C2, id: AjianId, ink: string) {
+  c.lineJoin = c.lineCap = 'round'; c.fillStyle = c.strokeStyle = ink;
+  if (id === 1) for (const [x, h, s] of [[26, 38, 1], [74, 42, 2], [50, 64, 3]] as const) { c.save(); c.translate(x, 86); flame(c, h, 0.3, s, FIRE); c.restore(); }
+  else if (id === 2) { c.beginPath(); c.roundRect(28, 46, 42, 38, 12); c.fill(); for (let i = 0; i < 4; i++) { c.beginPath(); c.roundRect(28 + i * 11, [28, 18, 16, 24][i]!, 9.4, 36, 5); c.fill(); } c.save(); c.translate(72, 62); c.rotate(0.6); c.beginPath(); c.roundRect(-5, -24, 11, 32, 5); c.fill(); c.restore(); }
+  else if (id === 3) { c.lineWidth = 7; c.beginPath(); c.arc(50, 50, 35, 0, 7); c.stroke(); c.lineWidth = 4; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.beginPath(); c.moveTo(50 + Math.cos(a) * 40, 50 + Math.sin(a) * 40); c.lineTo(50 + Math.cos(a) * 46, 50 + Math.sin(a) * 46); c.stroke(); } c.beginPath(); c.arc(50, 38, 8, 0, 7); c.fill(); c.beginPath(); c.moveTo(36, 68); c.quadraticCurveTo(50, 40, 64, 68); c.fill(); }
+  else { c.beginPath(); c.moveTo(60, 8); c.lineTo(26, 54); c.lineTo(47, 54); c.lineTo(36, 92); c.lineTo(76, 40); c.lineTo(54, 40); c.closePath(); c.fill(); }
+}
+
+export type Gerak = 'serang' | 'lompat' | 'hindar' | 'ganti';
+/** Sabit tebasan: tebal di tengah, runcing di kedua ujung, seperti jejaknya di layar. */
+const sabit = (c: C2, r: number, tebal: number) => { c.beginPath(); for (let i = 0; i <= 40; i++) { const u = i / 40, a = -1.75 + u * 3.05; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } for (let i = 40; i >= 0; i--) { const u = i / 40, a = -1.75 + u * 3.05, q = r - tebal * Math.sin(Math.PI * u ** 0.8) ** 0.8; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fill(); };
+const garis = (c: C2, w: number, ...t: [number, number][]) => { c.lineWidth = w; c.beginPath(); for (const [x, y] of t) c.lineTo(x, y); c.stroke(); };
+let peraga: Actor | null = null;
+/** Siluet penjaga dalam pose geraknya, dari rangka yang sama dengan yang bertarung. */
+function pose(c: C2, hero: HeroId, clip: string, t: number, s: number, vx: number, vy: number) {
+  if (peraga?.id !== hero) peraga = new Actor(hero); for (let i = 0; i < 40; i++) peraga.update(clip, t, i * vx, i * vy, 1, 1 / 40, 0); c.save(); c.scale(s, s); peraga.draw(c, 39 * vx, 39 * vy, 1, { keris: 'lurus', mood: 'angry', power: 0, seam: 0 }, '#fff6dc'); c.restore();
+}
+/** Gambar aksi untuk tombol sentuh dan petunjuk: yang terlihat adalah gerakannya, bukan namanya. */
+export function gerakIcon(cv: HTMLCanvasElement, g: Gerak, pusaka: PusakaId, hero: HeroId) {
+  const k = cv.width / 120; setPendar(false); bertepi(cv, 3.2 * k, (c) => {
+    c.scale(k, k); c.translate(60, 60); c.lineCap = c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = '#fff6dc'; const p = PUSAKA[pusaka];
+    if (g === 'serang') { // bilah yang sedang dipegang beserta sabit tebasannya
+      c.save(); c.translate(-4, 4); c.fillStyle = p.color; sabit(c, 55, 26); c.fillStyle = p.core; sabit(c, 54, 11); c.restore();
+      const plered = pusaka === 'plered'; c.save(); c.translate(plered ? -20 : -36, plered ? 20 : pusaka === 'kujang' ? 24 : 34); c.rotate(-0.78); c.scale(plered ? 0.4 : 0.62, plered ? 0.4 : 0.62); if (pusaka === 'kujang') { c.scale(0.86, 0.86); drawKujang(c, false, 0); c.translate(4, 34); drawKujang(c, true, 0); } else drawPusaka(c, pusaka, 0); c.restore();
+    } else if (g === 'lompat') { c.save(); c.translate(6 - 39 * 1.2 * 0.35, 34 + 39 * 5 * 0.35); pose(c, hero, 'jump', 0.16, 0.35, 1.2, -5); c.restore(); garis(c, 5, [-12, 42], [-12, 50]); garis(c, 5, [4, 44], [4, 54]); garis(c, 5, [20, 42], [20, 50]); }
+    else if (g === 'hindar') { // badan meringkuk: kepala tertunduk, punggung melengkung, lutut dipeluk, di bawah panah putarnya
+      const ruas = (w: number, d: string) => { const p = new Path2D(d); c.strokeStyle = INK; c.lineWidth = w + 6; c.stroke(p); c.strokeStyle = '#fff6dc'; c.lineWidth = w; c.stroke(p); };
+      c.save(); c.translate(0, 9); ruas(17, 'M4 -15C-16 -20 -30 -2 -21 19'); ruas(13, 'M-19 21L17 5L6 30L20 31'); ruas(9, 'M-3 -10L-1 8L16 15'); c.fillStyle = INK; c.beginPath(); c.arc(17, -15, 15, 0, 7); c.fill(); c.fillStyle = '#fff6dc'; c.beginPath(); c.arc(17, -15, 12, 0, 7); c.fill(); c.restore();
+      c.strokeStyle = c.fillStyle = '#fff6dc'; c.lineWidth = 6; c.beginPath(); c.arc(0, 4, 49, -2.75, -0.42); c.stroke(); c.save(); c.translate(0, 4); c.rotate(-0.42); c.translate(49, 0); c.beginPath(); c.moveTo(-13, -3); c.lineTo(13, -3); c.lineTo(0, 15); c.closePath(); c.fill(); c.restore();
+    }
+    else { // pusaka berikutnya di antara dua panah putar
+      c.save(); c.rotate(-0.7); const s = pusaka === 'plered' ? 0.33 : pusaka === 'kujang' ? 0.5 : 0.7; c.scale(s, s); c.translate(pusaka === 'kujang' ? -54 : -44, pusaka === 'kujang' ? -14 : 0); if (pusaka === 'kujang') { drawKujang(c, false, 0); c.translate(4, 38); drawKujang(c, true, 0); } else drawPusaka(c, pusaka, 0); c.restore();
+      for (const a of [0, Math.PI]) { c.save(); c.rotate(a); c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 48, -0.35, 1.1); c.stroke(); c.save(); c.rotate(1.1); c.translate(48, 0); c.beginPath(); c.moveTo(-12, -2); c.lineTo(12, -2); c.lineTo(0, 15); c.closePath(); c.fill(); c.restore(); c.restore(); }
+    }
+  }); setPendar(true);
+}

@@ -1,0 +1,130 @@
+import type { AjianId, Bos } from './data.ts';
+import type { PusakaId } from '../gfx/keris.ts';
+
+export type Who = 'narator' | 'hero' | Bos;
+export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
+
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', arok: 'Bayangan Ken Arok', siliwangi: 'Bayangan Prabu Siliwangi', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya' };
+
+/** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
+ *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
+export const DIALOG: Record<string, Line[]> = {
+  introTumapel: [
+    { who: 'narator', text: 'Lulumbang, tempat Mpu Gandring menempa. Hujan ini turun delapan ratus tahun yang lalu.' },
+    { who: 'hero', text: 'Kerisku tanpa nama. Semua pusaka masih dipegang bayangan pemiliknya.', mood: 'calm' },
+  ],
+  arokBefore: [
+    { who: 'arok', text: 'Keris tanpa nama? Kau menantang Keris Mpu Gandring dengan itu?', mood: 'angry', dir: 'menacing' },
+    { who: 'hero', text: 'Mpu Gandring meminta waktu setahun. Kau memberinya lima bulan, lalu menikamnya.', mood: 'angry' },
+    { who: 'arok', text: 'Lima bulan cukup untuk merebut Tumapel. Mari kulihat berapa lama kau bertahan!', mood: 'shout', dir: 'shouting' },
+  ],
+  arokMid: [{ who: 'arok', text: 'Tujuh raja, kata kutukannya. Biar kutambah satu penjaga!', mood: 'shout', dir: 'shouting' }],
+  arokAfter: [
+    { who: 'arok', text: 'Senja itu aku sedang makan. Keris ini juga yang mengakhiriku. Ambillah, sebelum ia memilih raja berikutnya.', mood: 'hurt', dir: 'weak' },
+    { who: 'hero', text: 'Kubawa. Kutukannya berhenti di sini.', mood: 'calm' },
+    { who: 'narator', text: 'Nama Mpu Gandring hanya kita kenal dari Pararaton, kitab yang ditulis jauh sesudahnya. Selebihnya, ia hidup di mulut orang yang bercerita.' },
+  ],
+  introSancang: [
+    { who: 'narator', text: 'Leuweung Sancang. Menurut tutur Sunda, di hutan ini Prabu Siliwangi menghilang.' },
+    { who: 'hero', text: 'Pengikutnya konon menjadi maung. Pantas aku merasa diawasi.', mood: 'calm' },
+  ],
+  siliBefore: [
+    { who: 'siliwangi', text: 'Langkahmu berat, anak muda. Keris di pinggangmu berbau darah.', mood: 'calm', dir: 'calm, regal' },
+    { who: 'hero', text: 'Ini Keris Mpu Gandring. Aku mencari pusaka yang menjaga, bukan yang menagih nyawa.', mood: 'calm' },
+    { who: 'siliwangi', text: 'Kujangku tidak diberikan kepada yang meminta. Hadapi maungku!', mood: 'shout', dir: 'commanding' },
+  ],
+  siliMid: [{ who: 'siliwangi', text: 'Putih menjaga, hitam memutus. Sekarang keduanya!', mood: 'shout', dir: 'shouting' }],
+  siliAfter: [
+    { who: 'siliwangi', text: 'Cukup. Maung tidak tunduk kepada yang menang, tetapi kepada yang tahu kapan berhenti. Bawalah keduanya.', mood: 'calm', dir: 'calm, warm' },
+    { who: 'hero', text: 'Akan kujaga, Gusti Prabu.', mood: 'calm' },
+    { who: 'narator', text: 'Sang prabu tidak pernah ditemukan. Kujangnya masih terpasang di lambang Jawa Barat.' },
+  ],
+  introJipang: [
+    { who: 'narator', text: 'Tepi bengawan, tanah Jipang. Dua pusaka pernah bertemu di sini. Satu keris, satu tombak.' },
+    { who: 'hero', text: 'Tombak itu merobek perutnya. Tapi bukan tombak itu yang mengakhirinya.', mood: 'calm' },
+  ],
+  penBefore: [
+    { who: 'penangsang', text: 'Gagak Rimang meringkik lagi. Kaukah itu, Sutawijaya?', mood: 'angry', dir: 'menacing' },
+    { who: 'hero', text: 'Bukan. Aku datang untuk Setan Kober, sebelum ia melukaimu sekali lagi.', mood: 'calm' },
+    { who: 'penangsang', text: 'Keris ini tidak pernah kembali ke sarungnya tanpa darah. Jaga nyawamu!', mood: 'shout', dir: 'shouting' },
+  ],
+  penMid: [{ who: 'penangsang', text: 'Ususku kusampirkan di hulu keris. Aku masih berdiri!', mood: 'shout', dir: 'shouting' }],
+  penAfter: [
+    { who: 'penangsang', text: 'Bukan musuh yang membunuhku. Amarahku sendiri yang mencabut keris ini. Bawalah jauh dariku.', mood: 'hurt', dir: 'weak' },
+    { who: 'hero', text: 'Beristirahatlah, Adipati.', mood: 'calm' },
+    { who: 'narator', text: 'Konon, untaian melati di keris pengantin Jawa mengenang hari itu. Luka seorang adipati, dikenang sebagai bunga.' },
+  ],
+  introMentaok: [
+    { who: 'narator', text: 'Alas Mentaok, hadiah atas kematian Penangsang. Hutan ini kelak menjadi Mataram.' },
+    { who: 'hero', text: 'Tombak yang merobek perut sang adipati masih berjaga di dalamnya.', mood: 'calm' },
+  ],
+  sutaBefore: [
+    { who: 'sutawijaya', text: 'Setan Kober di tanganmu. Jadi Penangsang sudah rebah dua kali.', mood: 'calm', dir: 'confident' },
+    { who: 'hero', text: 'Tinggal satu pusaka yang belum pulang. Tombak Kiai Plered.', mood: 'calm' },
+    { who: 'sutawijaya', text: 'Aku masih belia saat menghadapi adipati itu. Jangan harap aku gentar kepadamu!', mood: 'shout', dir: 'shouting' },
+  ],
+  sutaMid: [{ who: 'sutawijaya', text: 'Kuda betina, sungai, amarah. Aku menang karena membaca lawan. Kau sudah kubaca!', mood: 'shout', dir: 'shouting' }],
+  sutaAfter: [
+    { who: 'sutawijaya', text: 'Tombak ini membukakan jalan bagi Mataram. Sekarang giliranmu memanggulnya.', mood: 'hurt', dir: 'weak but proud' },
+    { who: 'hero', text: 'Empat pusaka, empat cerita. Semuanya pulang.', mood: 'calm' },
+    { who: 'narator', text: 'Hutan ditebang, kerajaan berdiri, pusaka berpindah tangan. Yang tinggal adalah ceritanya, dan kini kau yang menjaganya.' },
+  ],
+};
+
+export type Basis = 'Naskah' | 'Babad dan tutur' | 'Lakon wayang' | 'Tradisi lisan';
+export interface Entry { id: string; name: string; basis: Basis; text: string; play: string; source: string; /** Catatan sekali baca saat melewati prasastinya. */ singkat?: string; pusaka?: PusakaId; ajian?: AjianId }
+
+/** Isi prasasti di dalam babak sekaligus Kitab Pusaka di menu. */
+export const KITAB: Entry[] = [
+  { id: 'gandring', name: 'Keris Mpu Gandring', basis: 'Naskah', pusaka: 'gandring',
+    text: 'Ken Angrok memesan keris kepada Mpu Gandring di Lulumbang, lalu merebutnya sebelum selesai dan menikam sang empu. Hulunya masih kayu cangkring, lengkap dengan durinya. Kutukannya: Angrok, anak, dan cucunya, tujuh raja, akan mati oleh keris itu. Hanya Pararaton yang menceritakannya, dan kitab itu ditulis jauh sesudah zamannya.',
+    singkat: 'Ken Arok memesannya, lalu menikam pembuatnya dengan keris itu juga.',
+    play: 'Tebasan ketujuh meledakkan kutukan. Bayarannya darahmu sendiri.', source: 'Pararaton, edisi Brandes' },
+  { id: 'kujang', name: 'Kujang Kembar Siliwangi', basis: 'Tradisi lisan', pusaka: 'kujang',
+    text: 'Kujang adalah senjata khas Sunda. Dalam cerita tutur, maung bodas penjaga Prabu Siliwangi berdiam di hulunya, dan sang prabu menghilang di hutan Sancang. Pasangan hitam dan putih kami ambil dari tutur; sumber tertulisnya belum kami temukan.',
+    singkat: 'Pusaka Prabu Siliwangi. Konon maung bodas berdiam di hulunya.',
+    play: 'Bilah putih mengisi tenaga, bilah hitam melukai lebih dalam. Tebasan penutup memanggil maung bodas.', source: 'Good News From Indonesia; detikJabar' },
+  { id: 'maung', name: 'Maung Sancang', basis: 'Tradisi lisan',
+    text: 'Dalam tutur Sunda, Prabu Siliwangi masuk ke Leuweung Sancang di Garut dan menghilang. Ia dipercaya menjelma maung bodas, dan para pengikutnya menjadi maung penjaga hutan. Ada beberapa versi tentang siapa yang mengejarnya.',
+    singkat: 'Para pengikut sang prabu dipercaya menjelma menjadi maung penjaga hutan.',
+    play: 'Maung merunduk sebelum menerkam. Hindari terkamannya, lalu balas saat ia mendarat.', source: 'detikJabar; jurnal Metahumaniora Unpad' },
+  { id: 'kober', name: 'Keris Setan Kober', basis: 'Babad dan tutur', pusaka: 'kober',
+    text: 'Pusaka Arya Penangsang, adipati Jipang. Menurut babad, dengan keris ini utusannya, Rangkud, membunuh Sunan Prawata pada 1549. Jumlah luknya masih diperdebatkan; yang paling sering disebut tiga belas.',
+    singkat: 'Pusaka Arya Penangsang. Pada akhirnya, bilah ini memutus nyawa pemiliknya sendiri.',
+    play: 'Paling cepat. Bayangannya menebas dua kali, dan makin tajam saat kau terluka.', source: 'Babad Tanah Jawi lewat krisbrief dan ensiklopedia Stekom' },
+  { id: 'plered', name: 'Tombak Kiai Plered', basis: 'Babad dan tutur', pusaka: 'plered',
+    text: 'Tombak Sutawijaya, kelak Panembahan Senapati dari Mataram. Ujungnya merobek perut Penangsang. Sang adipati menyampirkan ususnya di hulu keris dan terus bertarung. Saat ia mencabut Setan Kober, bilahnya sendiri yang memutus nyawanya.',
+    singkat: 'Tombak Sutawijaya. Ujungnya yang merobek perut Arya Penangsang.',
+    play: 'Jangkauan terpanjang. Kena di ujung mata tombak melukai jauh lebih dalam.', source: 'Babad Tanah Jawi lewat ensiklopedia Stekom' },
+  { id: 'mentaok', name: 'Alas Mentaok', basis: 'Babad dan tutur',
+    text: 'Sultan Hadiwijaya dari Pajang menjanjikan hadiah bagi siapa pun yang mengalahkan Arya Penangsang. Alas Mentaok jatuh ke tangan Ki Ageng Pemanahan, ayah Sutawijaya. Hutan itu dibuka, dan dari sana tumbuh Mataram.',
+    singkat: 'Hutan hadiah bagi Ki Ageng Pemanahan, ayah Sutawijaya. Dari sini Mataram tumbuh.',
+    play: 'Hutan ini paling ramai. Bersihkan banaspati lebih dulu, baru hadapi yang di tanah.', source: 'detikJogja; mojok.co' },
+  { id: 'geni', name: 'Segara Geni', basis: 'Tradisi lisan', ajian: 1,
+    text: 'Artinya lautan api. Nama ini beredar dalam cerita kesaktian Jawa. Kami belum menemukan naskah lama yang memuatnya.',
+    play: 'Api menjalar di tanah ke arah hadapmu, lalu tinggal dan membakar.', source: 'Belum ada sumber tertulis yang kami temukan' },
+  { id: 'brajamusti', name: 'Brajamusti', basis: 'Lakon wayang', ajian: 2,
+    text: 'Dalam lakon wayang, Brajamusti adalah paman Gatotkaca. Sesudah gugur, kesaktiannya masuk ke telapak tangan sang keponakan. Sejak itu, satu hantaman Gatotkaca cukup.',
+    singkat: 'Hantaman telapak warisan paman Gatotkaca. Remukkan pertahanan musuh besar.',
+    play: 'Hantaman telapak jarak dekat yang meremukkan pertahanan musuh besar.', source: 'Cerita wayang, catatan Ki Dalang Darno' },
+  { id: 'rawarontek', name: 'Rawarontek', basis: 'Tradisi lisan',
+    text: 'Penggal kepalanya, dan ia menyatu lagi selama tubuhnya menyentuh tanah. Gatotkaca, dalam lakon wayang, mengalahkan Sutija dengan membawa tubuhnya ke langit agar tidak jatuh ke bumi.',
+    singkat: 'Ia menyatu lagi selama tubuhnya menyentuh tanah. Angkat ia ke udara.',
+    play: 'Buto Rontek bangkit lagi bila dibiarkan rebah. Dekati, lalu angkat ia ke udara.', source: 'suara.com; cerita wayang' },
+  { id: 'lembu', name: 'Lembu Sekilan', basis: 'Tradisi lisan', ajian: 3,
+    text: 'Dilekatkan pada Jaka Tingkir, kelak Sultan Pajang. Serangan apa pun berhenti sejengkal dari kulitnya: sekilan, satu jengkal tangan. Kisahnya hidup di dunia silat, bukan di catatan istana.',
+    singkat: 'Serangan musuh berhenti sejengkal dari kulitmu selama beberapa detik.',
+    play: 'Perisai beberapa detik. Pukulan musuh terhenti dan pemukulnya terpental.', source: 'Cerita silat dan tutur' },
+  { id: 'gelap', name: 'Gelap Ngampar', basis: 'Tradisi lisan', ajian: 4,
+    text: 'Dalam bahasa Jawa, gelap berarti petir. Para pendekar menuturkannya sebagai bentakan yang menyambar seperti guntur. Kami belum menemukan naskah lama yang memuatnya.',
+    singkat: 'Bentakan yang menyambar seperti guntur. Butuh tenaga penuh.',
+    play: 'Butuh tenaga penuh. Petir menyambar semua musuh di gelanggang.', source: 'Belum ada sumber tertulis yang kami temukan' },
+  { id: 'pancasona', name: 'Pancasona', basis: 'Lakon wayang',
+    text: 'Aji milik Rahwana dalam Serat Lokapala. Selama tubuhnya menyentuh bumi, ia tidak bisa mati.',
+    singkat: 'Selama tubuhmu menyentuh bumi, kau bangkit lagi. Sekali saja.',
+    play: 'Selalu bersamamu. Sekali dalam tiap percobaan, kau bangkit sesudah rebah.', source: 'Serat Lokapala lewat kajian Undip' },
+];
+export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
+
+/** Teriakan nama ajian, direkam untuk kedua penjaga. */
+export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!' };

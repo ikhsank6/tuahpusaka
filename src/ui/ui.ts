@@ -1,0 +1,232 @@
+import './style.css';
+import type { Input } from '../core/input.ts';
+import type { Volumes } from '../core/audio.ts';
+import { arah, bisaPenuh, layar, layarPenuh, penuh } from '../core/layar.ts';
+import { TAU, clamp, damp } from '../core/math.ts';
+import { AJIAN, HADIAH, PUSAKA, type AjianId, type Bos } from '../game/data.ts';
+import { KITAB, SPEAKER, entry, type Line } from '../game/lore.ts';
+import { STAGES, URUT, type StageId } from '../game/stages.ts';
+import type { World } from '../game/world.ts';
+import { Actor, drawPortrait, type HeroId, type Look } from '../gfx/characters.ts';
+import type { PusakaId } from '../gfx/keris.ts';
+import { gambarKitab } from './gambarKitab.ts';
+import { lembarGulung, poros } from './gulungan.ts';
+import { ajianIcon, gerakIcon, pusakaIcon, type Gerak } from './icons.ts';
+import { KAYON, KEPENG } from './kayon.ts';
+import { LOGO_H, LOGO_W, lukisLogo } from './logo.ts';
+import { KERAJAAN, PETA } from './peta.ts';
+
+export interface Settings { vol: Volumes; shake: boolean; flash: boolean; muted: boolean }
+export interface Result { rank: string; note: string; rows: [string, string][]; next: StageId | null; hadiah: PusakaId | null }
+/** Catatan sekali baca yang lewat di pinggir layar; permainan tidak berhenti. */
+export interface Catatan { teks: string; judul?: string; pusaka?: PusakaId; ajian?: AjianId; suara?: string }
+export interface Host {
+  settings: Settings; hero: HeroId; stage: StageId; records: Partial<Record<StageId, string>>; readonly pusaka: PusakaId[]; canContinue: () => string | null; terbuka(id: StageId): boolean; suara(nama: string): number;
+  changed(): void; start(): void; resume(): void; retry(): void; quit(): void; advance(): void; skip(): void; next(id: StageId): void; tap(): void;
+}
+type Name = 'muat' | 'judul' | 'pilih' | 'kitab' | 'cara' | 'atur' | 'jeda' | 'dialog' | 'akhir';
+const NAMES: Name[] = ['muat', 'judul', 'pilih', 'kitab', 'cara', 'atur', 'jeda', 'dialog', 'akhir'];
+const HERO: Record<HeroId, string> = { panji: 'Panji', ratri: 'Ratri' }, HEROES: HeroId[] = ['panji', 'ratri'];
+export const AKSARA: Record<StageId, string> = { tumapel: '꧑', sancang: '꧒', jipang: '꧓', mentaok: '꧔', gelanggang: '꧕' };
+const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', html = '') => { const e = document.createElement(t); if (cls) e.className = cls; e.innerHTML = html; return e; };
+
+// potongan lontar
+const lem = (text: string, a: string, o: { main?: boolean; id?: string; cls?: string } = {}) => `<button class="lempir${o.main ? ' utama' : ''} ${o.cls ?? ''}" data-a="${a}"${o.id ? ` data-id="${o.id}"` : ''}>${text}</button>`;
+const cakep = (isi: string, judul = '') => `<div class="cakep"><div class="papan">${judul.startsWith('<') ? judul : judul ? `<h2>${judul}</h2>` : ''}</div><div class="isi">${isi}</div><div class="papan"></div>${KEPENG}</div>`;
+/** Lontar gulung yang dibentangkan; alas dan porosnya digambar `bentang` menurut ukurannya. */
+const gulung = (isi: string) => `<div class="serat"><div class="helai"><div class="alas"></div>${isi}</div><i class="poros"><i></i></i><i class="poros kanan"><i></i></i></div>`;
+/** Judul layar baca, dengan jalan pulang di papan yang sama. */
+const kepala = (judul: string) => `<h2>${judul}</h2><button class="balik" data-a="kembali">Kembali</button>`;
+
+const BLADE = 'M0 8 L8 2 14 6 C40 0 60 9 90 6 S140 1 170 5 220 10 250 7 300 3 326 7 L372 12 C340 20 320 20 296 18 S244 22 214 19 160 15 130 19 70 23 40 19 L14 18 8 22 0 16Z';
+const bar = (id: string, label: string, energy: boolean) => `<svg viewBox="0 0 372 ${energy ? 36 : 24}" role="img" aria-label="${label}"><defs><clipPath id="${id}"><path d="${BLADE}"/></clipPath></defs><path d="${BLADE}" fill="none" stroke="#1a1016" stroke-width="8"/><path d="${BLADE}" fill="none" stroke="#c4893a" stroke-width="3"/><g clip-path="url(#${id})"><rect width="372" height="24" fill="#3a1d24"/><rect class="lag" width="372" height="24" fill="#fff6dc"/><rect class="isian" width="372" height="24" fill="#d8382f"/><rect class="kilap" width="372" height="9" fill="#ff9272" opacity=".6"/></g>${energy ? '<rect x="14" y="26" width="252" height="9" fill="#1a1016"/><rect class="tenaga" x="16" y="28" width="248" height="5" fill="#ffcf5a"/><path d="M78 26v9M140 26v9M202 26v9" stroke="#1a1016" stroke-width="2"/>' : ''}</svg>`;
+
+export class UI {
+  root = document.getElementById('ui')!; private s = {} as Record<Name, HTMLElement>; private stack: Name[] = []; private host: Host; private input: Input;
+  hud = el('div'); private sentuh = el('div'); private kayonEl = el('div', '', KAYON); private q = <T extends Element>(p: string, r: Element = this.hud) => r.querySelector<T>(p)!;
+  private lag = 1; private bossLag = 1; private memo: Record<string, string> = {}; private face!: HTMLCanvasElement; private aji: HTMLButtonElement[] = []; private pus = new Map<PusakaId, HTMLCanvasElement>(); private bump = 0; private lastCombo = 0; private calm = 0; private lastEn = 0; private antre: Catatan[] = []; private catT = 0; private kabarSampai = 0; private gambar = new Map<string, HTMLCanvasElement>(); private pegang: PusakaId = 'lurus';
+  private heroes: { a: Actor; id: HeroId; on: number }[] = []; private kelir!: HTMLCanvasElement; private siluet = document.createElement('canvas'); private t = 0;
+
+  constructor(host: Host, input: Input) {
+    this.host = host; this.input = input; for (const n of NAMES) { const e = (this.s[n] = el('section', 'screen')); e.id = n; e.hidden = true; }
+    this.hud.id = 'hud'; this.hud.hidden = true; this.sentuh.id = 'sentuh'; this.sentuh.hidden = true; this.kayonEl.id = 'kayon'; this.root.append(this.hud, this.sentuh, ...Object.values(this.s), this.kayonEl);
+    this.build(); this.root.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-a]'); if (b) { host.tap(); this.act(b.dataset.a!, b); } });
+    input.onMenu = (a) => this.nav(a); this.root.addEventListener('keydown', (e) => { const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key] as 'up' | 'down' | 'left' | 'right' | undefined, t = e.target as HTMLInputElement; if (m && t.type !== 'radio' && !(t.type === 'range' && (m === 'left' || m === 'right'))) { this.nav(m); e.preventDefault(); } if (e.key === 'Enter' && (e.target as Element).matches('#pilih input')) host.start(); });
+  }
+  /** Lukis logo di layar yang sedang tampil, setajam piksel layarnya. */
+  logo(p = 1) { const c = this.s[this.top ?? 'judul'].querySelector<HTMLCanvasElement>('.logo'), w = c?.clientWidth; if (!c || !w) return; const W = Math.round(w * Math.min(2, devicePixelRatio)); if (c.width !== W) { c.width = W; c.height = Math.round(W * LOGO_H / LOGO_W); } lukisLogo(c, p); }
+  loading(t: string) { this.q('p', this.s.muat).textContent = t; }
+  get top(): Name | undefined { return this.stack[this.stack.length - 1]; }
+  /** Ganti seluruh tumpukan layar; tanpa nama berarti kembali ke pertarungan. */
+  set(...n: Name[]) { this.stack = n; this.sync(); }
+  push(n: Name) { this.stack.push(n); this.sync(); }
+  back(): boolean { if (this.stack.length < 2) return false; this.stack.pop(); this.sync(); return true; }
+  private sync() {
+    const t = this.top; for (const [k, e] of Object.entries(this.s)) e.hidden = k !== t; if (!t) { (document.activeElement as HTMLElement | null)?.blur(); return; } if (t === 'judul') { this.title(); this.logo(); } if (t === 'pilih') this.records(); if (t === 'cara') this.cara(this.input.device === 'touch' ? 'sentuh' : this.input.device === 'pad' ? 'gamepad' : 'ketik');
+    const f = this.s[t]; this.muat(); (f.querySelector<HTMLElement>('input[type=radio]:checked') ?? f.querySelector<HTMLElement>('.utama, .main') ?? f.querySelector<HTMLElement>('[aria-current=true]') ?? f.querySelector<HTMLElement>('input') ?? f.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
+  }
+  /** Menu tidak pernah digulir: isi yang masih kebesaran di layar kecil dikecilkan sampai utuh dalam satu layar. */
+  private muat() {
+    const f = this.top && this.s[this.top], isi = f && f.querySelector<HTMLElement>('.dalam, .kiri, .kanan, .hasil, .cakep'); if (!f || !isi) return; const g = getComputedStyle(f), ruang = f.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom) - (this.top === 'pilih' ? 16 : 0);
+    const cukup = (z: number) => { isi.style.zoom = z === 1 ? '' : z.toFixed(3); const r = isi.getBoundingClientRect(); return (layar.putar ? r.width : r.height) <= ruang + 1; };
+    if (cukup(1)) return; let muat = 0.6, lebih = 1; for (let i = 0; i < 6; i++) { const z = (muat + lebih) / 2; if (cukup(z)) muat = z; else lebih = z; } cukup(muat);
+  }
+  /** Kayon ditancapkan, adegan diganti di baliknya, lalu kayon dicabut. */
+  adegan(fn: () => void) {
+    const k = this.kayonEl; if (k.className === 'tancep') return; k.className = 'tancep'; setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => { k.className = 'bedhol'; setTimeout(() => { if (k.className === 'bedhol') k.className = ''; }, 480); })); }, 400);
+  }
+  get beralih() { return this.kayonEl.className === 'tancep'; }
+
+  private nav(a: 'up' | 'down' | 'left' | 'right' | 'ok' | 'back') {
+    const s = this.top && this.s[this.top]; if (!s) return; if (a === 'back') { if (this.top === 'dialog') this.host.advance(); else if (this.top === 'jeda') this.host.resume(); else this.back(); return; }
+    const cur = document.activeElement as HTMLElement | null; if (a === 'ok') { if (this.top === 'dialog') this.host.advance(); else if (this.top === 'pilih' && cur?.matches('input')) this.host.start(); else cur?.click(); return; }
+    if (cur instanceof HTMLInputElement && cur.type === 'range' && (a === 'left' || a === 'right')) { cur.valueAsNumber += a === 'left' ? -10 : 10; cur.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    const list = [...s.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')].filter((e) => e.offsetParent || e.matches('input[type=radio]')), n = this.tetangga(list, cur, a); n?.focus({ preventScroll: true }); if (n instanceof HTMLInputElement && n.type === 'radio') n.click(); else if (n?.matches('[data-a=entri], [data-a=cara-isi]')) this.act(n.dataset.a!, n);
+  }
+  /** Tombol terdekat ke arah yang ditekan; di ujung, kembali ke sisi seberang menurut urutan baca. */
+  private tetangga(list: HTMLElement[], cur: HTMLElement | null, a: 'up' | 'down' | 'left' | 'right') {
+    const maju = a === 'down' || a === 'right' ? 1 : -1, i = cur ? list.indexOf(cur) : -1; if (i < 0) return list[0]; const mendatar = a === 'left' || a === 'right', c = cur!.getBoundingClientRect(); let n: HTMLElement | undefined, dekat = Infinity;
+    for (const e of list) { if (e === cur) continue; const r = e.getBoundingClientRect(), [x, y] = arah(r.left + r.width / 2 - c.left - c.width / 2, r.top + r.height / 2 - c.top - c.height / 2), u = (mendatar ? x : y) * maju, v = Math.abs(mendatar ? y : x); if (u > 6 && u + v * 0.8 < dekat && (!mendatar || v < 30)) { dekat = u + v * 0.8; n = e; } }
+    return n ?? (mendatar ? cur! : list[maju > 0 ? 0 : list.length - 1]);
+  }
+  private act(a: string, b: HTMLElement) {
+    const h = this.host, id = b.dataset.id; if (a === 'pilih' || a === 'kitab' || a === 'cara' || a === 'atur') this.push(a); else if (a === 'kembali') this.back(); else if (a === 'mulai') h.start(); else if (a === 'lanjut') h.resume(); else if (a === 'ulang') h.retry(); else if (a === 'keluar') h.quit();
+    else if (a === 'maju') h.advance(); else if (a === 'lewati') h.skip(); else if (a === 'babak') h.next(id as StageId); else if (a === 'entri') this.kitab(id!); else if (a === 'cara-isi') this.cara(id!); else if (a === 'jeda') this.input.onPause();
+  }
+  private title() { const c = this.host.canContinue(); this.q('.isi', this.s.judul).innerHTML = (c ? lem(`<span>Lanjutkan<small>${c}</small></span>`, 'ulang', { main: true }) + lem('Pilih penjaga dan babak', 'pilih') : lem('Pilih penjaga', 'pilih', { main: true })) + lem('Kitab Pusaka', 'kitab') + lem('Cara bertarung', 'cara') + lem('Suara dan tampilan', 'atur'); }
+
+  private build() {
+    const s = this.s, h = this.host, v = h.settings, K = (x: string) => `<span class="utuh">${x.split(' ').map((k) => `<kbd>${k}</kbd>`).join(' ')}</span>`, ck = (b: boolean) => (b ? ' checked' : ''), G = (g: Gerak) => this.ikon(g);
+    s.muat.innerHTML = `<div class="bingkaiPeta">${PETA}</div><canvas class="logo" role="img" aria-label="Tuah, Pusaka Nusantara"></canvas><p role="status">Menata kelir</p>`; s.muat.style.setProperty('--n', String(KERAJAAN.length));
+    s.judul.innerHTML = `<div class="kiri"><h1><canvas class="logo" role="img" aria-label="Tuah, Pusaka Nusantara"></canvas></h1>${cakep('')}</div>`;
+    s.pilih.innerHTML = `<div class="panggung"><canvas aria-hidden="true"></canvas><fieldset><legend>Penjaga</legend>${HEROES.map((id) => `<label><input type="radio" name="hero" value="${id}"${ck(h.hero === id)}><span>${HERO[id]}</span></label>`).join('')}</fieldset></div><h2>Siapa yang masuk?</h2><div class="kanan">${cakep(`<fieldset><legend>Babak</legend>${Object.values(STAGES).map((st) => `<label class="lempir babak"><input type="radio" name="babak" value="${st.id}"${ck(h.stage === st.id)}><span class="jawa" aria-hidden="true">${AKSARA[st.id]}</span><span><b>${st.name}</b><small data-s="${st.id}"></small></span><em>${st.boss ? `<canvas width="240" height="92" role="img" data-p="${st.id}"></canvas>` : ''}<span data-r="${st.id}"></span></em></label>`).join('')}</fieldset><div class="kaki">${lem('', 'mulai', { main: true })}${lem('Kembali', 'kembali', { cls: 'kembali' })}</div>`)}</div>`;
+    s.pilih.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (i.name === 'hero') h.hero = i.value as HeroId; else h.stage = i.value as StageId; h.tap(); h.changed(); this.records(); }); this.kelir = this.q('canvas', s.pilih); for (const id of HEROES) this.heroes.push({ a: new Actor(id), id, on: 0 });
+    const lembar = (e: HTMLElement, isi: string, cls = '') => { e.className += ' lembaran'; e.innerHTML = `<div class="dalam ${cls}">${isi}</div>`; }, halaman = gulung('<div class="halaman"></div>');
+    lembar(s.kitab, cakep(KITAB.map((k) => lem(k.name, 'entri', { id: k.id })).join(''), kepala('Kitab Pusaka')) + halaman); this.kitab('gandring');
+    const tik = (...x: string[]) => x.join(' '), baris = (i: 1 | 2 | 3) => `<dl class="gerak">${([
+      ['Berjalan', tik(K('A D'), 'atau panah'), 'Tuas kiri', 'Tuas di kiri'], ['Tebasan, empat beruntun', tik(K('J'), 'atau', K('Z')), 'X', G('serang')], ['Lompat, bisa dua kali', tik(K('Spasi') + ',', K('K'), 'atau', K('X')), 'A', G('lompat')], ['Menunduk', tik(K('S'), 'atau panah bawah'), 'Bawah', 'Tuas ke bawah'], ['Berguling, di udara melesat', tik(K('L C'), 'atau Shift'), 'B', G('hindar')], ['Sapuan kaki', tik(K('S'), '+', K('J')), 'Bawah + X', `Tuas ke bawah + ${G('serang')}`],
+      ['Angkat musuh', tik(K('H'), 'atau', K('W'), '+', K('J')), 'Atas + X', `Tuas ke atas + ${G('serang')}`], ['Hunjam dari udara', tik(K('S'), '+', K('J')), 'Bawah + X', `Tuas ke bawah + ${G('serang')}`], ['Ganti pusaka', K('Q'), 'Y', G('ganti')], ['Ajian', tik(K('1 2 3 4'), 'atau', K('U I O P')), 'Tahan LB, lalu X A B Y', 'Sentuh kelopaknya'], ['Jeda', K('Esc'), 'Start', 'Tombol di kanan atas'], ...(i === 1 ? [['Bisukan, layar penuh', K('M F')]] : [])] as string[][]).map((r) => `<div><dt>${r[0]}</dt><dd>${r[i]}</dd></div>`).join('')}</dl>`;
+    this.isiCara = { ketik: baris(1), gamepad: baris(2), sentuh: baris(3), siasat: '<ul class="siasat"><li><b>Empat kelopak kawung</b> adalah ajianmu. Kelopak menyala saat tenaganya cukup, dan tenaga terisi dari tebasan yang kena.</li><li><b>Titik hijau di pusatnya</b> adalah Pancasona. Selama menyala, kau bangkit sekali sesudah rebah.</li><li><b>Berguling tepat sebelum kena</b> memperlambat dunia sesaat.</li><li><b>Tusukan tombak dan keris</b> lewat di atas kepala orang yang menunduk. Tebasan tidak.</li><li><b>Kalahkan seorang tokoh</b> dan pusakanya menjadi milikmu untuk pertarungan berikutnya.</li></ul>' };
+    lembar(s.cara, cakep([['ketik', 'Papan ketik'], ['gamepad', 'Gamepad'], ['sentuh', 'Layar sentuh'], ['siasat', 'Siasat']].map(([id, n]) => lem(n!, 'cara-isi', { id })).join(''), kepala('Cara bertarung')) + halaman);
+    lembar(s.atur, `<div class="papan">${kepala('Suara dan tampilan')}</div>` + gulung(`<div class="halaman atur">${([['music', 'Musik'], ['sfx', 'Efek pertarungan'], ['voice', 'Suara tokoh']] as const).map(([k, n]) => `<label>${n}<input type="range" min="0" max="100" step="5" name="${k}" value="${v.vol[k] * 100}"></label>`).join('')}${([['muted', 'Bisukan semua', v.muted], ['shake', 'Guncangan layar', v.shake], ['flash', 'Kilat hantaman', v.flash], ...(bisaPenuh ? [['penuh', 'Layar penuh', penuh()] as const] : [])] as const).map(([k, n, on]) => `<label class="pilihan">${n}<input type="checkbox" name="${k}"${ck(on)}></label>`).join('')}</div>`), 'satu');
+    s.atur.addEventListener('input', (e) => { const i = e.target as HTMLInputElement; if (i.name === 'penuh') { void layarPenuh(i.checked); return; } if (i.type === 'range') v.vol[i.name as keyof Volumes] = i.valueAsNumber / 100; else v[i.name as 'shake' | 'flash' | 'muted'] = i.checked; h.changed(); });
+    s.jeda.className += ' gelapkan'; s.jeda.innerHTML = cakep(lem('Kembali bertarung', 'lanjut', { main: true }) + lem('Ulangi dari titik terakhir', 'ulang') + lem('Kitab Pusaka', 'kitab') + lem('Cara bertarung', 'cara') + lem('Suara dan tampilan', 'atur') + lem('Tinggalkan babak', 'keluar'), 'Jeda');
+    s.dialog.innerHTML = `<div class="kotak"><canvas width="760" height="660" aria-hidden="true"></canvas>${gulung('<i class="pada jawa" aria-hidden="true">꧅</i><div class="ucap"><h3></h3><p aria-hidden="true"><span></span><span class="sisa"></span></p><div class="baca" aria-live="polite"></div></div><div class="aksi"><button data-a="lewati">Lewati</button><button class="main" data-a="maju">Lanjut</button></div>')}</div>`;
+    this.amati(this.root); s.dialog.addEventListener('click', (e) => { if (!(e.target as Element).closest('button')) h.advance(); });
+    s.akhir.className += ' gelapkan';
+
+    this.hud.innerHTML = `<div class="diri"><canvas width="200" height="200" aria-hidden="true"></canvas><div>${bar('nyawa', 'Nyawa dan tenaga', true)}<div class="baris"><span class="nama gores"></span><span class="pips" hidden>${'<i></i>'.repeat(7)}</span></div></div></div><div class="kawung">${[1, 2, 3, 4].map((n) => `<button tabindex="-1" aria-label="${AJIAN[n as AjianId].name}"><canvas width="128" height="128"></canvas></button>`).join('')}<i class="pancer"></i>${[1, 2, 3, 4].map((n) => `<b class="gores">${n}</b>`).join('')}</div><div class="pusaka"></div><div class="bos" hidden><b class="gores"></b>${bar('bosbar', 'Nyawa lawan', false)}</div><div class="kombo" hidden><b class="gores"></b><span class="gores">tebasan</span></div><button class="jedaBtn" data-a="jeda" tabindex="-1" aria-label="Jeda"><i></i></button><div class="catatan" role="status"><div class="bentang"><div class="alas"></div><canvas width="132" height="132" hidden></canvas><i class="pada jawa" aria-hidden="true">꧅</i><p><b></b><span></span></p></div><i class="rol"></i><i class="rol ujung"><i></i></i></div><div class="maju gores" hidden>Maju</div><div class="petunjuk" hidden></div><div class="kabar gores" aria-live="polite"></div>`;
+    this.face = this.q('.diri canvas'); this.aji = [...this.hud.querySelectorAll<HTMLButtonElement>('.kawung button')]; this.aji.forEach((b, i) => { ajianIcon(b.firstChild as HTMLCanvasElement, (i + 1) as AjianId, '#fff6dc', 4); b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.input.press(`a${(i + 1) as AjianId}`); }); });
+    for (const id of ['lurus', 'gandring', 'kujang', 'kober', 'plered'] as PusakaId[]) { const c = el('canvas'); c.width = 380; c.height = 152; pusakaIcon(c, id); this.pus.set(id, c); this.q('.pusaka').append(c); } this.touch();
+  }
+  private touch() {
+    const T = this.sentuh; T.innerHTML = '<div class="tuas"><i></i></div>' + ([['serang', 'Serang'], ['lompat', 'Lompat'], ['hindar', 'Berguling'], ['ganti', 'Ganti pusaka']] as const).map(([c, n]) => `<button class="${c}" tabindex="-1" aria-label="${n}"><canvas width="184" height="184"></canvas></button>`).join('');
+    for (const [c, a] of [['serang', 'attack'], ['lompat', 'jump'], ['hindar', 'dash'], ['ganti', 'swap']] as const) { const b = this.q<HTMLElement>(`.${c}`, T); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); this.input.press(a); }); for (const n of ['pointerup', 'pointercancel'] as const) b.addEventListener(n, () => this.input.release(a)); }
+    const z = this.q<HTMLElement>('.tuas', T), k = z.firstElementChild as HTMLElement; let id = -1; const mv = (e: PointerEvent) => { const r = k.getBoundingClientRect(); let [x, y] = arah((e.clientX - r.left - r.width / 2) / 52, (e.clientY - r.top - r.height / 2) / 52); const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } k.style.setProperty('--x', `${x * 36}px`); k.style.setProperty('--y', `${y * 36}px`); this.input.stick(x, y); };
+    z.addEventListener('pointerdown', (e) => { if (id >= 0) return; e.preventDefault(); id = e.pointerId; z.setPointerCapture(id); mv(e); }); z.addEventListener('pointermove', (e) => { if (e.pointerId === id) mv(e); }); for (const n of ['pointerup', 'pointercancel'] as const) z.addEventListener(n, (e) => { if (e.pointerId !== id) return; id = -1; k.style.setProperty('--x', '0px'); k.style.setProperty('--y', '0px'); this.input.stick(0, 0); });
+  }
+  private records() {
+    const h = this.host, r = this.s.pilih; for (const st of Object.values(STAGES)) {
+      const buka = h.terbuka(st.id), i = this.q<HTMLInputElement>(`[value=${st.id}]`, r), cv = r.querySelector<HTMLCanvasElement>(`[data-p=${st.id}]`), lalu = URUT[URUT.indexOf(st.id) - 1]; i.disabled = !buka; i.checked = h.stage === st.id;
+      this.q(`[data-s=${st.id}]`, r).textContent = buka ? st.sub : `Tenangkan ${STAGES[lalu!].boss!.nama} dulu`; this.q(`[data-r=${st.id}]`, r).textContent = h.records[st.id] ?? '';
+      if (cv && st.boss) { const p = HADIAH[st.boss.k], punya = h.pusaka.includes(p); pusakaIcon(cv, p, 0, punya ? null : '#7d5630'); cv.setAttribute('aria-label', punya ? `${PUSAKA[p].name}, sudah milikmu` : 'Pusaka yang belum direbut'); }
+    }
+    this.q('[data-a=mulai]', r).textContent = `Masuki ${STAGES[h.stage].name}`;
+  }
+
+  // ───────────── gambar tombol
+  /** Tombol sentuh sebagai gambar di tengah kalimat. Isinya dilukis `gambarTombol`. */
+  ikon(g: Gerak) { return `<canvas class="ik" width="88" height="88" data-g="${g}" role="img" aria-label="${{ serang: 'Serang', lompat: 'Lompat', hindar: 'Berguling', ganti: 'Ganti pusaka' }[g]}"></canvas>`; }
+  gambarTombol(r: Element) { for (const c of r.querySelectorAll<HTMLCanvasElement>('[data-g]')) { const o = this.lukis(c.dataset.g as Gerak), k = c.getContext('2d')!; k.clearRect(0, 0, 88, 88); k.drawImage(o, 0, 0, 88, 88); } }
+  /** Lukisan disimpan per pusaka dan penjaga, supaya menukar pusaka di tengah laga tidak menggambar ulang. */
+  lukis(g: Gerak): HTMLCanvasElement { const w = g === 'ganti' ? this.berikut : this.pegang, k = g + (g === 'serang' || g === 'ganti' ? w : this.host.hero); let c = this.gambar.get(k); if (!c) { c = el('canvas'); c.width = c.height = 184; gerakIcon(c, g, w, this.host.hero); this.gambar.set(k, c); } return c; }
+  private berikut: PusakaId = 'lurus';
+  private tombol() { for (const g of ['serang', 'lompat', 'hindar', 'ganti'] as Gerak[]) { const c = this.q<HTMLCanvasElement>(`.${g} canvas`, this.sentuh), k = c.getContext('2d')!; k.clearRect(0, 0, 184, 184); k.drawImage(this.lukis(g), 0, 0); } }
+
+  // ───────────── catatan
+  catat(...n: Catatan[]) { this.antre.push(...n); }
+  /** Percakapan dan babak baru membatalkan catatan yang belum sempat tampil. */
+  hapusCatatan() { this.antre = []; this.catT = 0; this.q('.catatan').classList.remove('tampil'); }
+  private jalankanCatatan(dt: number) {
+    const e = this.q('.catatan'); if (this.catT > 0) { this.catT -= dt; if (this.catT <= 0.5) e.classList.remove('tampil'); return; } if (performance.now() < this.kabarSampai || !this.antre.length) return;
+    const n = this.antre.shift()!, c = this.q<HTMLCanvasElement>('canvas', e); this.q('b', e).textContent = n.judul ?? ''; this.q('span', e).textContent = n.teks; e.classList.toggle('narasi', !n.judul); c.hidden = !(n.pusaka || n.ajian);
+    c.width = n.pusaka ? 240 : 132; if (n.pusaka) pusakaIcon(c, n.pusaka); else if (n.ajian) ajianIcon(c, n.ajian, '#6b201b'); this.gelar(e); e.classList.add('tampil'); const d = n.suara ? this.host.suara(n.suara) : 0; this.catT = d ? d + 0.8 : 2.6 + (n.teks.length + (n.judul?.length ?? 0)) * 0.05;
+  }
+  /** Ukur teksnya, lalu gambar lontar dan porosnya tepat seukuran itu. */
+  private gelar(e: Element) {
+    const p = this.q<HTMLElement>('p', e), b = this.q<HTMLElement>('.bentang', e), r = document.createRange(); p.style.width = ''; r.selectNodeContents(p); const k = r.getBoundingClientRect(); p.style.width = `${Math.ceil(layar.putar ? k.height : k.width) + 1}px`;
+    this.q('.alas', e).innerHTML = lembarGulung(b.offsetWidth, b.offsetHeight); const g = poros(b.offsetHeight); this.q('.rol', e).innerHTML = g; this.q('.ujung i', e).innerHTML = g;
+  }
+
+  // ───────────── lembar bacaan
+  private isiCara: Record<string, string> = {};
+  private buka(r: HTMLElement, id: string, isi: string) { const h = this.q<HTMLElement>('.halaman', r); h.innerHTML = isi; for (const b of r.querySelectorAll<HTMLElement>('[data-id]')) b.setAttribute('aria-current', String(b.dataset.id === id)); return h; }
+  private kitab(id: string) {
+    const e = entry(id), h = this.buka(this.s.kitab, id, `<div class="kepalaHalaman"><canvas aria-hidden="true"></canvas><div><h3>${e.name}</h3><span class="dasar">${e.basis}</span></div></div><p>${e.text}</p><p><b>Di dalam gim.</b> ${e.play}</p><p class="sumber">Sumber: ${e.source}</p>`); gambarKitab(h.querySelector('canvas')!, e); this.muat();
+  }
+  private cara(id: string) { this.gambarTombol(this.buka(this.s.cara, id, this.isiCara[id]!)); this.muat(); }
+  end(dead: boolean, r: Result | null) {
+    this.s.akhir.innerHTML = dead || !r ? cakep(`<div class="lempir dua"><span>Pancasona hanya menolong sekali. Bumi menunggumu di titik terakhir.</span></div>${lem('Bangkit dari titik terakhir', 'ulang', { main: true })}${lem('Kembali ke judul', 'keluar')}`, 'Ragamu rebah')
+      : `<div class="hasil">${r.hadiah ? `<div class="rebut">${gulung(`<div class="halaman"><canvas width="900" height="${r.hadiah === 'plered' ? 260 : 340}" aria-hidden="true"></canvas><h3>${PUSAKA[r.hadiah].name}</h3><p><b>Kini milikmu.</b> ${PUSAKA[r.hadiah].desc}</p></div>`)}</div>` : ''}${cakep(`<div class="lempir dua gelarLembar"><div class="gelar">${r.rank}</div><span class="ket">${r.note}</span></div><dl>${r.rows.map(([a, b]) => `<div class="lempir dua baris"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="kaki">${r.next ? lem(`Masuki ${STAGES[r.next].name}`, 'babak', { main: true, id: r.next }) : ''}${lem('Kembali ke judul', 'keluar', { main: !r.next })}</div>`, 'Ingatan ini tenang')}</div>`; if (r?.hadiah) pusakaIcon(this.q('.rebut canvas', this.s.akhir), r.hadiah); this.amati(this.s.akhir); this.set('akhir');
+  }
+  endless(n: number, best: number) { this.s.akhir.innerHTML = cakep(`<div class="lempir dua"><span>${n >= best ? 'Ini gelombang terjauhmu.' : `Terjauhmu masih gelombang ${best}.`}</span></div>${lem('Masuk gelanggang lagi', 'mulai', { main: true })}${lem('Kembali ke judul', 'keluar')}`, `Rebah di gelombang ${n}`); this.set('akhir'); }
+
+  // ───────────── percakapan
+  private line: Line | null = null; private shown = 0;
+  say(l: Line) { const d = this.s.dialog; this.line = l; this.shown = 0; d.classList.toggle('narasi', l.who === 'narator'); d.classList.toggle('lawan', l.who !== 'hero' && l.who !== 'narator'); this.q('h3', d).textContent = l.who === 'hero' ? HERO[this.host.hero] : SPEAKER[l.who]; this.tulis(0); this.q('.baca', d).textContent = l.text; if (this.top !== 'dialog') this.set('dialog'); }
+  private ukuran = new ResizeObserver((x) => x.forEach((e) => this.bentang(e.target as HTMLElement))); private amati(r: Element) { r.querySelectorAll('.helai').forEach((h) => this.ukuran.observe(h)); }
+  /** Lontar gulung digambar ulang tiap ukurannya berubah, jadi garis tintanya tidak pernah melar. */
+  private bentang(h: HTMLElement) { const w = h.offsetWidth; if (!w) return; h.firstElementChild!.innerHTML = lembarGulung(w, h.offsetHeight); const g = poros(h.offsetHeight); h.parentElement!.querySelectorAll('.poros > i').forEach((e) => { e.innerHTML = g; }); }
+  /** Sisa kalimat tetap memakan tempat, jadi baris tidak melompat saat huruf bermunculan. */
+  private tulis(n: number) { const [a, b] = this.q('.ucap > p', this.s.dialog).children as unknown as [HTMLElement, HTMLElement], t = this.line!.text; if (a.textContent!.length === n && b.textContent!.length === t.length - n) return; a.textContent = t.slice(0, n); b.textContent = t.slice(n); }
+  get typed() { return !this.line || this.shown >= this.line.text.length; }
+  finish() { this.shown = 1e4; }
+  /** Panggil tiap bingkai saat percakapan tampil. */
+  talk(dt: number, level: number, look: Look) {
+    const l = this.line; if (!l || this.top !== 'dialog') return; this.t += dt; if (!this.typed || this.shown > 1e3) { this.shown = Math.min(l.text.length, this.shown + dt * 46); this.tulis(Math.floor(this.shown)); } if (l.who === 'narator') return;
+    const cv = this.q<HTMLCanvasElement>('canvas', this.s.dialog), c = cv.getContext('2d')!, foe = l.who !== 'hero'; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 760, 660); const tinggi = l.who === 'siliwangi', k = tinggi ? 2.12 : 2.5; c.translate(360, tinggi ? 352 : 296); c.scale(foe ? -k : k, k); drawPortrait(c, foe ? (l.who as Bos) : this.host.hero, l.mood ?? 'calm', this.t, foe ? { ...look, keris: HADIAH[l.who as Bos] } : look, level > 0.14 || (level === 0 && !this.typed));
+  }
+
+  // ───────────── HUD
+  play(on: boolean, tenang = false) { this.hud.hidden = !on; this.sentuh.classList.toggle('diam', tenang); this.sentuh.hidden = !(on && this.input.device === 'touch'); document.body.classList.toggle('pakai-sentuh', this.input.device === 'touch'); }
+  layout(x: number, y: number, w: number, h: number) { Object.assign(this.hud.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); document.documentElement.style.setProperty('--u', `${Math.max(0.5, Math.min(w / 1280, h / 640))}px`); if (this.top) this.muat(); if (this.top === 'judul' || this.top === 'muat') this.logo(); }
+  private put(k: string, v: string, fn: (v: string) => void) { if (this.memo[k] !== v) { this.memo[k] = v; fn(v); } }
+  news(a: string, b = '', jawa = '') { const k = this.q<HTMLElement>('.kabar'); k.classList.remove('masuk'); void k.offsetWidth; k.innerHTML = `${jawa ? `<span class="jawa gores" aria-hidden="true">${jawa}</span>` : ''}${a}${b ? `<small>${b}</small>` : ''}`; k.classList.add('masuk'); this.kabarSampai = performance.now() + (b ? 2500 : 1000); }
+  reset() { this.memo = {}; this.lag = this.bossLag = 1; this.calm = 0; this.q('.kabar').classList.remove('masuk'); this.q('.kabar').innerHTML = ''; this.kabarSampai = 0; this.hapusCatatan(); this.tombol(); }
+
+  update(w: World, dt: number, hint: string, go: boolean) {
+    const p = w.p, f = Math.max(0, p.hp / p.maxHp); this.lag = Math.max(f, this.lag - dt * 0.35); this.t += dt; const X = (k: string, sel: string, v: number, r: Element) => this.put(k, v.toFixed(3), (s) => { (r.querySelector(sel) as SVGElement).style.transform = `scaleX(${s})`; });
+    const me = this.q('.diri'); X('hp', '.isian', f, me); X('hpk', '.kilap', f, me); X('hpl', '.lag', this.lag, me); this.put('en', (p.energy / 100 * 248).toFixed(0), (v) => this.q('.tenaga', me).setAttribute('width', v));
+    this.put('nm', PUSAKA[p.keris].name, (v) => { this.q('.nama').textContent = v; }); this.put('g', String(p.keris === 'gandring'), (v) => { this.q<HTMLElement>('.pips').hidden = v !== 'true'; }); this.put('h7', String(p.hits7), (v) => this.hud.querySelectorAll('.pips i').forEach((e, i) => e.classList.toggle('on', i < +v))); this.put('pc', String(p.pancasona), (v) => this.q('.pancer').classList.toggle('on', v === 'true'));
+    // jalan tenang: kelopak dan pusaka menepi supaya pemandangan terbuka
+    this.calm = w.arena || p.st !== 'free' || p.energy < this.lastEn || hint ? 0 : this.calm + dt; this.lastEn = p.energy; this.put('tn', String(this.calm > 3.5), (v) => this.hud.classList.toggle('tenang', v === 'true'));
+    this.aji.forEach((b, i) => { const id = (i + 1) as AjianId, has = w.ajian.has(id), k = Math.min(1, p.energy / AJIAN[id].cost), on = has && k >= 1; this.put(`a${i}`, String(has), (v) => { b.classList.toggle('kunci', v !== 'true'); b.disabled = v !== 'true'; (this.hud.querySelectorAll('.kawung b')[i] as HTMLElement).hidden = v !== 'true'; }); this.put(`e${i}`, k.toFixed(2), (v) => b.style.setProperty('--isi', v)); this.put(`s${i}`, String(on), () => { b.classList.toggle('siap', on); ajianIcon(b.firstChild as HTMLCanvasElement, id, on ? '#ffe9a8' : '#fff6dc', 4); }); });
+    this.put('ps', w.keris.join() + p.keris, () => { for (const [id, c] of this.pus) { c.hidden = !w.keris.includes(id); c.classList.toggle('aktif', id === p.keris); } this.calm = 0; this.pegang = p.keris; this.berikut = w.keris[(w.keris.indexOf(p.keris) + 1) % w.keris.length]!; this.q<HTMLElement>('.ganti', this.sentuh).hidden = w.keris.length < 2; this.tombol(); }); this.jalankanCatatan(dt);
+    const B = w.boss, bs = this.q<HTMLElement>('.bos'); this.put('b', B ? B.kind : '', (v) => { bs.hidden = !v; if (B) { this.q('b', bs).textContent = B.def.name; this.bossLag = 1; } }); if (B) { const k = Math.max(0, B.hp / (B.def.hp * (w.stage.endless ? 1 + w.endlessN * 0.03 : 1))); this.bossLag = Math.max(k, this.bossLag - dt * 0.3); X('bh', '.isian', k, bs); X('bk', '.kilap', k, bs); X('bl', '.lag', this.bossLag, bs); }
+    const km = this.q<HTMLElement>('.kombo'); if (w.combo !== this.lastCombo) { if (w.combo > this.lastCombo) this.bump = 1; this.lastCombo = w.combo; } this.put('k', w.combo > 1 ? String(w.combo) : '', (v) => { km.hidden = !v; this.q('b', km).textContent = v; }); if (this.bump > 0) { this.bump = Math.max(0, this.bump - dt * 7); km.style.transform = `scale(${1 + this.bump * 0.28})`; }
+    this.put('mj', String(go), (v) => { this.q<HTMLElement>('.maju').hidden = v !== 'true'; }); this.put('ht', hint, (v) => { const e = this.q<HTMLElement>('.petunjuk'); e.hidden = !v; e.innerHTML = v; this.gambarTombol(e); });
+    const c = this.face.getContext('2d')!; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 200, 200); c.fillStyle = f < 0.3 ? '#a3221f' : '#e3a24c'; c.fillRect(0, 0, 200, 200); c.translate(96, 122); c.scale(1.55, 1.55); drawPortrait(c, this.host.hero, p.st === 'hurt' || p.st === 'down' || f < 0.3 ? 'hurt' : p.st === 'atk' || p.st === 'cast' ? 'shout' : 'angry', this.t, { keris: p.keris, mood: 'angry', power: 0, seam: 0 });
+  }
+
+  /** Panggung kelir: yang dipilih maju berwarna, yang lain tinggal bayangan di kain. */
+  tick(dt: number) {
+    if (this.top !== 'pilih') return; this.t += dt; const cv = this.kelir, dpr = Math.min(2, devicePixelRatio), W = cv.clientWidth, H = cv.clientHeight; if (!W) return; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext('2d')!, base = H * 0.86, S = Math.min(H * 0.62, W * 0.34) / 232, fl = 1 + Math.sin(this.t * 7.3) * 0.012 + Math.sin(this.t * 11.9) * 0.01, lx = W * 0.3; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = c.createRadialGradient(lx, H * 0.36, 0, lx, H * 0.4, Math.max(W * 0.72, H) * fl); g.addColorStop(0, '#fbe0a0'); g.addColorStop(0.34, '#eab05c'); g.addColorStop(0.68, '#b5672f'); g.addColorStop(1, '#5c2a1c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // plisir: pinggir kelir
+    c.fillStyle = '#1a1016'; c.fillRect(0, 0, W, H * 0.032); c.fillStyle = '#8e2a22'; c.fillRect(0, H * 0.032, W, H * 0.018);
+    const P = HEROES.map((_, i) => (W <= 740 ? [0.135, 0.365] : [0.165, 0.45])[i]! * W);
+    this.heroes.forEach((h, i) => { h.on = damp(h.on, this.host.hero === h.id ? 1 : 0, 12, dt); h.a.update('idle', this.t % 100 + i * 0.4, 0, 0, i ? -1 : 1, dt, (i ? 1 : -1) * (190 + Math.sin(this.t * 0.7) * 90)); });
+    // bayangan digambar pekat di kanvas terpisah dulu, supaya bagian tubuh tidak saling tembus saat dibuat transparan
+    const D = (i: number, x: number, y: number, k: number, tint: string | null, a: number) => {
+      if (a < 0.02) return; const h = this.heroes[i]!, o = tint ? this.siluet : cv, g2 = tint ? o.getContext('2d')! : c; if (tint) { if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; } else { g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, o.width, o.height); } g2.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      g2.save(); if (!tint) g2.globalAlpha = a; g2.translate(x, y); g2.scale(k, k); h.a.draw(g2, 0, 0, i ? -1 : 1, { keris: this.host.pusaka[this.host.pusaka.length - 1] ?? 'lurus', mood: h.on > 0.5 ? 'angry' : 'calm', power: 0, seam: 0 }, tint); g2.restore();
+      if (tint) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a; c.drawImage(o, 0, 0); c.restore(); }
+    };
+    for (const i of [0, 1]) { const o = this.heroes[i]!.on; D(i, P[i]! + (P[i]! - lx) * 0.16 * o, base - H * 0.02, S * lerpN(0.95, 1.16, o), '#4a2016', lerpN(0.86, 0.3, o)); }
+    // gedebog: batang pisang tempat wayang ditancapkan
+    const gy = base - 4, gh = H - gy, gg = c.createLinearGradient(0, gy, 0, H); gg.addColorStop(0, '#5b6b34'); gg.addColorStop(0.18, '#3d4a27'); gg.addColorStop(1, '#1a1016'); c.fillStyle = gg; c.fillRect(0, gy, W, gh); c.fillStyle = '#8d9a50'; c.fillRect(0, gy, W, 3); c.strokeStyle = 'rgba(26,16,22,.4)'; c.lineWidth = 2; for (let x = 40; x < W; x += 170) { c.beginPath(); c.moveTo(x, gy + 3); c.quadraticCurveTo(x + 26, gy + gh * 0.5, x + 8, H); c.stroke(); }
+    for (const i of [0, 1]) { const o = this.heroes[i]!.on; if (o > 0.02) { c.fillStyle = `rgba(26,16,22,${0.45 * o})`; c.beginPath(); c.ellipse(P[i]!, base + 8, 62 * S, 9 * S, 0, 0, TAU); c.fill(); } D(i, P[i]!, base + 6, S * lerpN(0.95, 1.06, o), null, clamp(o * 1.4 - 0.2, 0, 1)); }
+  }
+}
+const lerpN = (a: number, b: number, t: number) => a + (b - a) * t;

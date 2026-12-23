@@ -1,0 +1,220 @@
+// Jalankan dengan node tools/synth-audio.ts [direktori keluaran]. Memerlukan ffmpeg.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { rng, TAU } from '../src/core/math.ts';
+
+const dir = process.argv[2] || 'public/audio';
+mkdirSync(dir, { recursive: true });
+const rate = 44100, random = rng(617);
+const samples = (seconds: number) => Math.round(rate * seconds);
+const { sin, exp } = Math;
+
+class Clip {
+  data: Float32Array;
+  constructor(seconds: number) { this.data = new Float32Array(samples(seconds)); }
+
+  // Selubung pendek mencegah klik. Ekor not di akhir birama kembali ke awal loop.
+  add(at: number, dur: number, volume: number, wave: (t: number, u: number) => number, attack = 0.002, decay = 4) {
+    const start = samples(at), n = samples(dur);
+    for (let i = 0; i < n; i++) {
+      const t = i / rate, u = i / n;
+      const amp = Math.min(1, t / attack, (1 - u) * 10) * exp(-decay * u);
+      this.data[(start + i) % this.data.length] += wave(t, u) * volume * amp;
+    }
+  }
+
+  tone(at: number, dur: number, hz: number, vol: number, end = hz, attack = 0.002, decay = 5) {
+    this.add(at, dur, vol, (t, u) => sin(TAU * t * (hz + (end - hz) * u / 2)), attack, decay);
+  }
+
+  noise(at: number, dur: number, vol: number, low: number, high: number, attack = 0.002, decay = 4) {
+    const a = 1 - exp(-TAU * high / rate), b = 1 - exp(-TAU * low / rate);
+    let fast = 0, slow = 0;
+    this.add(at, dur, vol, () => {
+      const v = random() * 2 - 1;
+      fast += a * (v - fast); slow += b * (fast - slow);
+      return (fast - slow) / Math.sqrt(a);
+    }, attack, decay);
+  }
+
+  drum(at: number, f: number, vol: number) {
+    this.add(at, 0.45, vol, t => sin(TAU * f * (t + 0.018 * (1 - exp(-t * 100)))), 0.001, 7);
+    this.tone(at, 0.2, f * 1.66, vol * 0.4, f * 1.5);
+    this.noise(at, 0.07, vol * 0.48, 450, 5600);
+  }
+
+  bronze(at: number, dur: number, f: number, vol: number) {
+    for (const [ratio, level] of [[1, 1], [1.006, 0.45], [2.08, 0.31], [2.77, 0.22], [4.13, 0.15], [5.42, 0.08]]) {
+      this.tone(at, dur / Math.sqrt(ratio), f * ratio, level * vol);
+    }
+    this.noise(at, 0.04, vol * 0.26, 1100, 7300);
+  }
+
+  save(name: string, peak: number, loop = false) {
+    const pcm = this.data;
+    for (const [delay, gain] of [[0.047, 0.15], [0.083, 0.12], [0.139, 0.085]]) {
+      const d = samples(delay);
+      for (let i = d; i < pcm.length; i++) pcm[i] += pcm[i - d] * gain;
+    }
+    let max = 0;
+    for (let i = 0; i < pcm.length; i++) {
+      pcm[i] = Math.tanh(pcm[i]) * Math.min(1, i / 32, (pcm.length - i) / 240);
+      max = Math.max(max, Math.abs(pcm[i]));
+    }
+    for (let i = 0; i < pcm.length; i++) pcm[i] *= peak / max;
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(rate), '-ac', '1', '-i', '-',
+      '-codec:a', 'libmp3lame', '-b:a', loop ? '96k' : '128k', join(dir, name + '.mp3')], { input: pcm });
+  }
+}
+
+// Tarikan tenaga mendahului pelepasan, termasuk selama potret Gelap Ngampar.
+for (const [id, f, duration] of [[1, 125, 0.31], [2, 210, 0.29], [3, 330, 0.3], [4, 90, 1.91]]) {
+  const c = new Clip(duration + 0.19);
+  c.noise(0, duration, 0.46, 400, 4700, duration * 0.86, 0.12);
+  for (const ratio of [1, 1.5]) c.tone(0, duration, f * ratio, 0.26, 3 * f * ratio, duration * 0.78, 0.35);
+  if (id === 4) {
+    c.bronze(0, 1.9, 110, 0.55); c.drum(0.04, 64, 1);
+    for (let i = 0; i < 25; i++) c.noise(1.12 + random() * 0.76, 0.045, 0.48, 1500, 8900);
+  }
+  c.save('tarik' + id, id === 4 ? 0.8 : 0.49);
+}
+const fire = new Clip(1.65);
+fire.drum(0, 75, 0.92); fire.noise(0, 0.28, 0.68, 190, 4800);
+fire.noise(0, 1.62, 1.15, 65, 510, 0.09, 2.6);
+fire.noise(0.04, 1.38, 0.48, 510, 3900, 0.19, 2.7);
+for (let i = 0; i < 80; i++) fire.noise(0.01 + random() * 1.36, 0.01 + random() * 0.05, random() * 0.35, 1200, 8800);
+fire.save('geni', 0.94);
+
+const palm = new Clip(0.92);
+palm.drum(0, 89, 1.3); palm.drum(0.046, 51, 1.05);
+palm.noise(0, 0.165, 1.1, 370, 8300); palm.noise(0.035, 0.73, 0.85, 60, 720);
+palm.bronze(0.024, 0.81, 220, 0.34);
+for (let i = 0; i < 5; i++) palm.noise(0.07 + i * 0.026, 0.041, 0.46, 2700, 8900);
+palm.save('braja', 0.96);
+
+const shield = new Clip(1.7);
+shield.noise(0, 0.83, 0.42, 110, 2400, 0.1); shield.bronze(0, 1.6, 147, 0.58);
+[440, 587, 880, 1175].forEach((f, i) => shield.bronze(i * 0.058, 1.34, f, 0.32 - i * 0.036));
+shield.save('shield', 0.76);
+const thunder = new Clip(1.41);
+thunder.noise(0, 0.11, 0.95, 810, 9200); thunder.drum(0.018, 55, 1.3);
+thunder.noise(0.012, 0.6, 0.82, 220, 2400); thunder.noise(0.03, 1.35, 1.05, 35, 235, 0.038);
+for (const t of [0.032, 0.068, 0.092, 0.146, 0.23, 0.34]) thunder.noise(t, 0.11, 0.57, 150, 4800);
+thunder.save('thunder', 0.8);
+
+for (const [name, f, dur] of [
+  ['slash1', 680, 0.34], ['slash2', 940, 0.27], ['heavy', 380, 0.52], ['thrust', 1320, 0.26],
+  ['dash', 310, 0.25], ['dodge', 560, 0.62], ['crow', 970, 0.56],
+] as const) {
+  const c = new Clip(dur + 0.12);
+  c.noise(0, dur, 0.82, f * 0.6, 4600, dur * 0.25);
+  c.noise(0.02, dur, 0.74, 100, f, dur * 0.32);
+  c.tone(0, dur, f, 0.23, f * 0.26, dur * 0.22);
+  if (name === 'heavy') c.drum(0.068, 86, 0.79);
+  if (name === 'slash1' || name === 'slash2' || name === 'thrust' || name === 'heavy') {
+    // Desir utama disusul desing pendek bilah.
+    c.tone(0.032, dur, f * 2.3, 0.16, f * 1.65, 0.029, 2.8);
+    c.tone(0.055, dur, f * 3.86, 0.08, f * 3.62, 0.004, 4);
+  }
+  c.save(name, 0.72);
+}
+for (const [name, f] of [['hit1', 115], ['hit2', 163], ['hurt', 77], ['kill', 62], ['slam', 49], ['horse', 98], ['tap', 430]] as const) {
+  const c = new Clip(name === 'horse' ? 0.92 : 0.54);
+  c.drum(0, f, 1); c.noise(0, 0.18, 0.64, 350, 3200);
+  if (name === 'horse') for (const t of [0.09, 0.31, 0.42]) c.drum(t, f * (0.8 + random() * 0.4), 0.9);
+  if (name === 'slam' || name === 'kill') c.noise(0, 0.49, 1, 80, 720);
+  c.save(name, name === 'tap' ? 0.38 : 0.82);
+}
+for (const [name, f, dur] of [['gong', 93, 2.8], ['block', 680, 0.72], ['curse', 114, 1.22], ['revive', 294, 2.1]] as const) {
+  const c = new Clip(dur);
+  c.bronze(0, dur, f, 0.8); c.bronze(0.014, dur * 0.7, f * (name === 'curse' ? 1.43 : 1.5), 0.42);
+  if (name === 'block') c.noise(0, 0.16, 1.22, 1300, 9800);
+  if (name === 'revive') [440, 587, 659, 880].forEach((n, i) => c.bronze(0.17 * i, 1.45, n, 0.51));
+  if (name === 'curse') c.drum(0, 64, 1.25);
+  c.save(name, 0.8);
+}
+const roar = new Clip(1.1);
+roar.noise(0, 1, 0.84, 110, 970, 0.1);
+roar.add(0, 1, 0.72, (t, u) => sin(TAU * t * (146 - 46 * u) + 2.5 * sin(190 * t)) * (0.6 + 0.4 * sin(103 * t)), 0.08, 2.6);
+roar.save('maung', 0.8);
+
+// Tiga aransemen motif lima nada. Satu putaran berisi delapan birama.
+const notes = [146.83, 174.61, 196, 220, 261.63, 293.66, 349.23, 392, 440, 523.25];
+const theme = [
+  [3, -1, 5, 4, 3, -1, 2, -1], [1, 2, 3, -1, 0, -1, -1, 2],
+  [3, -1, 5, 7, 6, -1, 5, 4], [3, -1, 2, -1, 1, 2, 0, -1],
+  [5, -1, 6, 7, 8, -1, 7, -1], [6, 5, 4, -1, 3, -1, 2, 3],
+  [4, -1, 3, 2, 3, 5, 4, 3], [2, 1, 2, -1, 0, -1, -1, -1],
+];
+for (const [name, bpm, intensity] of [['lirih', 80, 0], ['tarung', 120, 1], ['bos', 144, 2]] as const) {
+  const beat = 60 / bpm, c = new Clip(32 * beat);
+  theme.forEach((phrase, bar) => {
+    const base = [0, 0, 1, 3, 0, 1, 4, 0][bar], at = bar * 4 * beat;
+    c.bronze(at, beat * 4, notes[base] / 2, bar % 4 ? 0.36 : 0.66);
+    for (const ratio of [1, 1.5, 2.006]) c.tone(at, 4.5 * beat, notes[base] * ratio, 0.105, notes[base] * ratio + 0.65, 0.4, 0.88);
+    phrase.forEach((step, i) => {
+      const t = at + i * beat / 2;
+      if (step >= 0) c.bronze(t, 2.9 * beat, notes[step] * (intensity === 2 ? 1 : 2), i % 2 ? 0.19 : 0.32);
+      if (!intensity) return;
+      if (i === 0 || i === 5 || (i === 3 && bar % 2)) c.drum(t, 69, 0.83);
+      if (i === 2 || i === 6 || (i === 7 && bar % 2)) c.drum(t, 172, 0.48);
+      c.noise(t, 0.095, i % 2 ? 0.17 : 0.09, 4700, 9800);
+      if (i % 2) c.bronze(t + beat / 4, beat * 1.25, notes[base + 3] * 2, 0.15);
+      if (intensity === 2) {
+        c.tone(t, beat * 0.48, notes[base] / 2, 0.41, notes[base] / 2, 0.02, 2);
+        if (i % 2) c.drum(t + beat / 4, 123, 0.38);
+      }
+    });
+  });
+  c.save(name, intensity ? 0.53 : 0.41, true);
+}
+
+for (const name of ['hujan', 'hutan', 'malam']) {
+  const c = new Clip(10);
+  c.noise(0, 10, 0.47, 85, 550, 0.3, 0.1);
+  if (name === 'hujan') {
+    c.noise(0, 10, 0.52, 600, 5600, 0.14, 0.1);
+    for (let i = 0; i < 760; i++) c.noise(random() * 10, 0.065, 0.6 * random(), 900, 7300);
+  } else {
+    for (let i = 0; i < 14; i++) {
+      const t = random() * 10, f = 3050 + random() * 900;
+      for (let j = 0; j < 4; j++) c.tone(t + j * 0.077, 0.05, f, 0.13, f * 1.03, 0.015, 1.5);
+    }
+    if (name === 'hutan') for (const t of [1.26, 4.39, 8.13]) {
+      c.tone(t, 0.16, 1440, 0.37, 2420, 0.045, 1.2);
+      c.tone(t + 0.17, 0.23, 2200, 0.35, 1670, 0.078, 1.2);
+    }
+  }
+  c.save(name, 0.16, true);
+}
+// Pembuka 5,2 detik. Kendang menyambut masuknya logo, gong menutup frasa.
+const intro = new Clip(5.2);
+intro.bronze(0.015, 3.1, 73.42, 0.65);
+intro.noise(0, 1.96, 0.19, 230, 3200, 1.45, 0.55);
+for (const f of [146.83, 220, 294.6]) intro.tone(0, 5.18, f, 0.115, f + 0.52, 0.55, 0.9);
+for (const [at, n] of [[0.05, 0], [0.41, 2], [0.65, 3], [0.99, 5], [1.41, 7], [1.58, 6],
+  [1.75, 5], [2.04, 8], [2.73, 7], [2.88, 5], [3.15, 4], [3.49, 3], [3.84, 5]]) {
+  intro.bronze(at, Math.min(1.8, 5.2 - at), notes[n] * 2, 0.39);
+}
+for (const t of [0.36, 0.54, 1.39, 1.72, 1.88, 2.04, 3.14, 3.44, 3.63, 3.84]) intro.drum(t, t === 2.04 || t === 3.84 ? 68 : 156, 0.48);
+intro.bronze(2.04, 2.95, 110, 0.66); intro.bronze(3.84, 1.36, 73.42, 0.74);
+intro.save('intro', 0.68);
+
+const land = new Clip(0.36);
+land.drum(0, 93, 0.48); land.noise(0.013, 0.28, 0.94, 170, 2300);
+land.save('land', 0.56);
+const jump = new Clip(0.32);
+jump.noise(0, 0.3, 1, 98, 2200, 0.032); jump.tone(0, 0.23, 148, 0.26, 620, 0.03);
+jump.save('jump', 0.53);
+const roll = new Clip(0.46);
+for (const t of [0, 0.09, 0.18]) roll.noise(t, 0.27, 0.85, 100, 1350, 0.042);
+roll.drum(0.164, 96, 0.44); roll.save('guling', 0.58);
+const ready = new Clip(0.39);
+ready.tone(0, 0.24, 490, 0.37, 810); ready.bronze(0.072, 0.31, 880, 0.6);
+ready.save('warn', 0.49);
+const draw = new Clip(0.63);
+draw.noise(0, 0.4, 0.76, 1600, 6900, 0.08); draw.bronze(0.12, 0.5, 1175, 0.46);
+draw.save('swap', 0.67);
+const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
+writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

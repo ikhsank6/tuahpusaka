@@ -1,0 +1,34 @@
+import { TAU } from '../core/math.ts';
+import type { Entry } from '../game/lore.ts';
+import { Actor } from '../gfx/characters.ts';
+import { INK, cel, mat } from '../gfx/ink.ts';
+import { maung } from '../gfx/satwa.ts';
+import { ajianIcon, pusakaIcon } from './icons.ts';
+
+const TAMPANG = { keris: 'lurus', mood: 'angry', power: 0, seam: 0 } as const;
+
+/** Gambar pembuka tiap halaman Kitab Pusaka. Semuanya dilukis dari bentuk yang sama dengan yang ada di dalam babak. */
+export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
+  cv.width = e.pusaka === 'plered' ? 900 : e.pusaka ? 640 : e.id === 'maung' ? 560 : e.id === 'mentaok' ? 520 : 360; cv.height = 256;
+  if (e.pusaka) { pusakaIcon(cv, e.pusaka); return; }
+  if (e.ajian) { cv.width = 256; ajianIcon(cv, e.ajian, INK); return; }
+  const c = cv.getContext('2d')!; c.lineJoin = c.lineCap = 'round';
+  if (e.id === 'maung') { c.translate(300, 236); c.scale(1.9, 1.9); maung(c, 0.4, 'wind', 0); }
+  else if (e.id === 'rawarontek') { const a = new Actor('rontek'); for (let i = 0; i < 40; i++) a.update('idle', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.98, 0.98); a.draw(c, 0, 0, 1, TAMPANG); }
+  else if (e.id === 'mentaok') hutan(c);
+  else kawung(c);
+}
+/** Alas Mentaok: beringin rapat dengan satu celah tempat hutan mulai dibuka. */
+function hutan(c: CanvasRenderingContext2D) {
+  const batang = mat('#8a5c34', '#4a2a1c'), daun = [mat('#3f7a4c', '#1f4a38'), mat('#5c9a4e', '#2c5f3c')];
+  for (const [x, s, m] of [[166, 0.86, 0], [366, 0.92, 0], [88, 1.12, 1], [440, 1.18, 1]] as const) {
+    c.save(); c.translate(x, 250); c.scale(s, s); cel(c, new Path2D('M-15 0C-10 -40 -12 -70 -7 -112H9C12 -70 10 -40 18 0 8 -8 4 -8 0 0-4 -8 -8 -8 -15 0Z'), batang, 3, -4, 0);
+    cel(c, new Path2D('M-62 -104C-84 -122 -70 -152 -48 -150 -46 -184 -12 -196 4 -180 24 -202 58 -184 52 -156 78 -152 82 -118 58 -106 40 -92 22 -104 8 -96 -14 -86 -30 -104 -42 -96 -50 -94 -58 -98 -62 -104Z'), daun[m]!, 3, -7, -8); c.restore();
+  }
+  cel(c, new Path2D('M236 250C238 238 236 230 232 222H300C296 230 294 238 298 250Z'), batang, 3, -4, 0); c.fillStyle = '#e8c98a'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.ellipse(266, 220, 34, 9, 0, 0, TAU); c.fill(); c.stroke(); c.lineWidth = 1.8; for (const r of [0.62, 0.3]) { c.beginPath(); c.ellipse(266, 220, 34 * r, 9 * r, 0, 0, TAU); c.stroke(); }
+}
+/** Pancasona: titik hijau di pusat kelopak kawung, persis seperti di layar pertarungan. */
+function kawung(c: CanvasRenderingContext2D) {
+  c.translate(180, 128); c.lineWidth = 5; c.strokeStyle = INK; for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * TAU / 4); c.fillStyle = '#8e2a22'; c.beginPath(); c.ellipse(70, 0, 48, 34, 0, 0, TAU); c.fill(); c.stroke(); c.lineWidth = 3; c.beginPath(); c.moveTo(42, 0); c.lineTo(98, 0); c.stroke(); c.lineWidth = 5; c.restore(); }
+  c.rotate(TAU / 8); c.fillStyle = '#9be86a'; c.fillRect(-17, -17, 34, 34); c.strokeRect(-17, -17, 34, 34);
+}

@@ -1,0 +1,70 @@
+import { TAU, clamp, easeOut, easeOutBack, lerp } from '../core/math.ts';
+import { AJIAN } from '../game/data.ts';
+import { INK } from './ink.ts';
+
+type C2 = CanvasRenderingContext2D;
+/** Nama jurus: Latin, aksara Jawa, warna. */
+export interface Seru { latin: string; aksara: string; color: string; core: string; size?: number; y?: number }
+export const SERU: Record<string, Seru> = {
+  aji1: { latin: 'SEGARA GENI', aksara: 'ꦱꦼꦒꦫꦒꦼꦤꦶ', color: AJIAN[1].color, size: 0.74, y: 163, core: '#fff0b0' },
+  aji2: { latin: 'BRAJAMUSTI', aksara: 'ꦧꦿꦗꦩꦸꦱ꧀ꦠꦶ', color: AJIAN[2].color, size: 0.74, y: 163, core: '#fffbe0' },
+  aji3: { latin: 'LEMBU SEKILAN', aksara: 'ꦊꦩ꧀ꦧꦸꦱꦼꦏꦶꦭꦤ꧀', color: AJIAN[3].color, size: 0.74, y: 163, core: '#ffffff' },
+  dodge: { latin: 'SEPI ANGIN', aksara: 'ꦱꦼꦥꦶꦲꦔꦶꦤ꧀', color: '#6fdcff', core: '#ffffff', size: 0.72 },
+  revive: { latin: 'PANCASONA', aksara: 'ꦥꦚ꧀ꦕꦱꦺꦴꦤ', color: '#9be86a', core: '#fdffd8' },
+  wave: { latin: 'KOBARAN DENDAM', aksara: 'ꦏꦺꦴꦧꦫꦤ꧀ꦢꦼꦤ꧀ꦢꦩ꧀', color: '#ff3b2f', core: '#ffd9b8', size: 0.8 },
+  tujuh: { latin: 'TUJUH KERIS', aksara: 'ꦠꦸꦗꦸꦃꦏꦼꦫꦶꦱ꧀', color: '#ff3b2f', core: '#ffd9b8', size: 0.8 },
+  maung: { latin: 'MAUNG BODAS', aksara: 'ꦩꦲꦸꦁꦧꦺꦴꦢꦱ꧀', color: '#ffc02e', core: '#fffbe0', size: 0.8 },
+  cakar: { latin: 'CAKAR MAUNG', aksara: 'ꦕꦏꦂꦩꦲꦸꦁ', color: '#ffc02e', core: '#fffbe0', size: 0.8 },
+  hujan: { latin: 'HUJAN TOMBAK', aksara: 'ꦲꦸꦗꦤ꧀ꦠꦺꦴꦩ꧀ꦧꦏ꧀', color: '#4fc3ff', core: '#ffffff', size: 0.8 },
+  kuda: { latin: 'KUDA BETINA', aksara: 'ꦏꦸꦢꦧꦼꦠꦶꦤ', color: '#4fc3ff', core: '#ffffff', size: 0.8 },
+  crows: { latin: 'GAGAK KOBER', aksara: 'ꦒꦒꦏ꧀ꦏꦺꦴꦧꦼꦂ', color: '#a35bff', core: '#f1dcff', size: 0.8 },
+  rimang: { latin: 'GAGAK RIMANG', aksara: 'ꦒꦒꦏ꧀ꦫꦶꦩꦁ', color: '#a35bff', core: '#f1dcff', size: 0.8 },
+};
+
+interface Word { x: number; y: number; s: string; color: string; size: number; rot: number; t: number; life: number; j: number[] }
+interface Band { d: Seru; t: number; life: number; edge: number[]; drop: { x: number; y: number; r: number }[] }
+
+/** Satu huruf efek: garis luar terang, tinta tebal, isi bergradasi. */
+function glyph(c: C2, ch: string, z: number, color: string, core: string, rim: number) {
+  c.lineJoin = 'round'; if (rim > 0) { c.strokeStyle = '#fff'; c.lineWidth = z * 0.3 * rim; c.strokeText(ch, 0, 0); } c.strokeStyle = INK; c.lineWidth = z * 0.19; c.strokeText(ch, 0, 0);
+  const g = c.createLinearGradient(0, -z * 0.82, 0, z * 0.08); g.addColorStop(0, core); g.addColorStop(0.46, core); g.addColorStop(0.54, color); g.addColorStop(1, color); c.fillStyle = g; c.fillText(ch, 0, 0);
+}
+
+/** Teks jurus ala gim Jepang: nama ajian di sapuan tinta, dan bunyi komik di titik benturan. */
+export class Teriak {
+  private words: Word[] = []; private band: Band | null = null; private last = new Map<string, number>(); private now = 0;
+
+  clear() { this.words = []; this.band = null; this.last.clear(); }
+  /** Bunyi komik di dunia; `key` menahan bunyi sejenis supaya layar tidak penuh huruf. */
+  word(key: string, x: number, y: number, s: string, color: string, size = 54, gap = 0.3) {
+    if (this.now - (this.last.get(key) ?? -9) < gap) return;
+    const near = (w: Word) => w.t < 0.36 && Math.abs(w.x - x) < (w.size + size) * 1.7 && Math.abs(w.y - y) < (w.size + size) * 0.9; // satu titik, satu teriakan: yang terbesar menang
+    if (this.words.some((w) => near(w) && w.size >= size)) return; this.words = this.words.filter((w) => !near(w)); this.last.set(key, this.now);
+    this.words.push({ x, y, s, color, size, rot: (Math.random() - 0.5) * 0.34 - 0.06, t: 0, life: 0.62, j: [...s].map(() => Math.random() - 0.5) }); if (this.words.length > 7) this.words.shift();
+  }
+  name(key: string) {
+    const d = SERU[key]; if (!d) return; const n = 26;
+    this.band = { d, t: 0, life: 1.15, edge: Array.from({ length: n * 2 + 2 }, () => Math.random()), drop: Array.from({ length: 22 }, () => ({ x: (Math.random() - 0.5) * 1.15, y: (Math.random() - 0.5) * 2.5, r: 2 + Math.random() ** 3 * 13 })) };
+  }
+  update(dt: number) { this.now += dt; for (const w of this.words) w.t += dt; this.words = this.words.filter((w) => w.t < w.life); if (this.band && (this.band.t += dt) > this.band.life) this.band = null; }
+
+  world(c: C2) {
+    for (const w of this.words) {
+      const k = w.t < 0.1 ? lerp(0.35, 1.22, easeOut(w.t / 0.1)) : 1 + 0.22 * Math.exp(-(w.t - 0.1) * 16), out = clamp((w.life - w.t) * 7, 0, 1); c.save(); c.translate(w.x, w.y - w.t * 34); c.rotate(w.rot); c.scale(k, k); c.transform(1, 0, -0.14, 1, 0, 0); c.globalAlpha = out; c.font = `${w.size}px "Reggae One"`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      const ls = [...w.s], ws = ls.map((q) => c.measureText(q).width * 0.95), all = ws.reduce((a, b) => a + b, 0); let x = -all / 2;
+      ls.forEach((q, i) => { c.save(); c.translate(x + ws[i]! / 2, w.j[i]! * w.size * 0.26); c.rotate(w.j[i]! * 0.3); const z = 1 + w.j[i]! * 0.26 + (i === ls.length - 1 ? 0.12 : 0); c.scale(z, z); glyph(c, q, w.size, w.color, '#fffdf2', 0); c.restore(); x += ws[i]!; }); c.restore();
+    }
+  }
+
+  /** `view` adalah bagian lebar layar yang tampak, supaya nama jurus tetap utuh di ponsel tegak. */
+  screen(c: C2, view: number) {
+    const b = this.band; if (!b) return; const { d, t } = b, out = clamp((t - b.life + 0.2) / 0.2, 0, 1), z = 96; c.save(); c.translate(640 + out * out * 260, d.y ?? 206); const s = (d.size ?? 1) * Math.min(1, view * 1.12); c.scale(s, s * (1 - out * 0.5)); c.rotate(-0.085); c.globalAlpha = 1 - out;
+    c.font = `${z}px "Reggae One"`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const ls = [...d.latin], ws = ls.map((q) => (q === ' ' ? 34 : c.measureText(q).width + 1)), all = ws.reduce((a, q) => a + q, 0), W = all / 2 + 120, H = 66, n = b.edge.length / 2 - 1, grow = easeOut(clamp(t * 6.5, 0, 1));
+    // sapuan kuas: tepi bergerigi, ekor kering di kanan
+    c.save(); c.beginPath(); c.rect(-W - 60, -H * 3, (W * 2 + 160) * grow, H * 6); c.clip(); const brush = (h: number, dy: number) => { c.beginPath(); for (let i = 0; i <= n; i++) { const u = i / n, e = Math.sin(Math.min(1, u * 5) * Math.PI / 2) * (1 - u ** 7 * 0.85); c.lineTo(lerp(-W, W + 40, u), dy - h * e - b.edge[i]! * 11); } for (let i = n; i >= 0; i--) { const u = i / n, e = Math.sin(Math.min(1, u * 5) * Math.PI / 2) * (1 - u ** 7 * 0.85); c.lineTo(lerp(-W, W + 40, u) + (i === n ? 40 : 0), dy + h * e + b.edge[i + n]! * 11); } c.closePath(); c.fill(); };
+    c.fillStyle = d.color; brush(H * 0.8, 17); c.fillStyle = INK; brush(H * 0.84, 0); for (const q of b.drop) { c.beginPath(); c.arc(q.x * W, q.y * H * 0.8, q.r, 0, TAU); c.fill(); } c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; for (let i = 0; i < 5; i++) { const y = (b.edge[i]! - 0.5) * H * 1.5; c.beginPath(); c.moveTo(-W * (0.2 + b.edge[i + 5]! * 0.6), y); c.lineTo(W * (0.5 + b.edge[i + 9]! * 0.5), y); c.stroke(); } c.restore();
+    // aksara Jawa di bawah sapuan
+    const ka = clamp((t - 0.22) * 6, 0, 1); if (ka > 0) { c.save(); c.globalAlpha *= ka; c.font = '600 46px "Noto Sans Javanese"'; c.textAlign = 'right'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 11; c.strokeText(d.aksara, all / 2 + 70, 104); c.fillStyle = d.core; c.fillText(d.aksara, all / 2 + 70, 104); c.restore(); }
+    let x = -all / 2; ls.forEach((q, i) => { const u = clamp((t - 0.05 - i * 0.026) / 0.11, 0, 1); if (u > 0 && q !== ' ') { c.save(); const k = lerp(2.7, 1, easeOutBack(u)); c.translate(x + ws[i]! / 2, 34 + (i % 2 ? -5 : 4)); c.scale(k, k); c.rotate((b.edge[i % 20]! - 0.5) * 0.12); c.globalAlpha *= Math.min(1, u * 2); glyph(c, q, z * (i === 0 ? 1.18 : 1), d.color, d.core, 1); c.restore(); } x += ws[i]!; }); c.restore();
+  }
+}

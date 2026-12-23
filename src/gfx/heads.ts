@@ -1,0 +1,296 @@
+import { TAU } from '../core/math.ts';
+import { INK, cel, col, isOverride, line, mat, type Mat } from './ink.ts';
+
+type C2 = CanvasRenderingContext2D;
+/** Kepala digambar di ruang tinggi ~100 satuan (dagu di y=46), menghadap kanan 3/4. */
+export type Mood = 'calm' | 'angry' | 'hurt' | 'shout';
+export interface HeadOpts { mood: Mood; t: number; blink: boolean; big: boolean; glow?: string }
+
+const P = (d: string) => new Path2D(d);
+const FACE = P('M-30,-26 C-24,-52 34,-52 41,-18 C43,-8 40,-2 41,6 C42,18 33,34 20,45 C15,49 9,48 4,44 C-10,36 -20,24 -24,8 Z');
+const FACE_M = P('M-30,-26 C-24,-52 36,-52 42,-18 C44,-9 41,-3 43,6 C44,20 38,35 27,46 C20,52 10,51 2,46 C-12,37 -22,26 -25,8 Z');
+const EAR = P('M-24,-6 C-36,-14 -39,6 -30,14 C-26,18 -22,14 -21,8 Z');
+
+function eye(ctx: C2, x: number, y: number, w: number, h: number, iris: string, o: HeadOpts, near: boolean, stern: number) {
+  const ink = col(INK);
+  if (o.blink || o.mood === 'hurt') {
+    ctx.strokeStyle = ink; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath();
+    if (o.mood === 'hurt') { ctx.moveTo(x - w * 0.9, y - 5); ctx.lineTo(x + w * 0.7, y); ctx.lineTo(x - w * 0.8, y + 5); }
+    else { ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y + h * 0.7, x + w, y - 1); }
+    ctx.stroke(); return;
+  }
+  const top = new Path2D();
+  top.moveTo(x - w, y + h * 0.15);
+  top.quadraticCurveTo(x - w * 0.5, y - h * (1.05 - stern * 0.5), x + w * 0.35, y - h * (0.86 - stern * 0.25));
+  top.quadraticCurveTo(x + w * 1.02, y - h * 0.5, x + w, y + h * 0.1);
+  top.quadraticCurveTo(x + w * 0.4, y + h * 0.95, x - w * 0.45, y + h * 0.78);
+  top.closePath();
+  ctx.fillStyle = col('#fff6f0'); ctx.fill(top);
+  if (!isOverride()) {
+    ctx.save(); ctx.clip(top);
+    const ix = x + w * 0.12, iw = w * 0.62, ih = h * 0.98;
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ix, y, iw, ih, 0, 0, TAU); ctx.fill();
+    const g = ctx.createLinearGradient(0, y - ih, 0, y + ih);
+    g.addColorStop(0, '#1a0b22'); g.addColorStop(0.45, iris); g.addColorStop(1, '#fff1c9');
+    ctx.fillStyle = o.glow ?? g; ctx.beginPath(); ctx.ellipse(ix, y + 1, iw * 0.82, ih * 0.86, 0, 0, TAU); ctx.fill();
+    if (!o.glow) { ctx.fillStyle = '#1a0b22'; ctx.beginPath(); ctx.ellipse(ix, y, iw * 0.34, ih * 0.42, 0, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = 'rgba(60,20,50,.38)'; ctx.fillRect(x - w * 1.3, y - h * 1.3, w * 2.6, h * 0.62);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ix - iw * 0.34, y - ih * 0.36, iw * 0.3, ih * 0.26, -0.4, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ix + iw * 0.36, y + ih * 0.42, iw * 0.14, ih * 0.12, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  // bulu mata atas tebal
+  ctx.fillStyle = ink; ctx.beginPath();
+  ctx.moveTo(x - w * 1.12, y + h * 0.3);
+  ctx.quadraticCurveTo(x - w * 0.55, y - h * (1.12 - stern * 0.5), x + w * 0.35, y - h * (0.94 - stern * 0.25));
+  ctx.quadraticCurveTo(x + w * 1.05, y - h * 0.6, x + w * 1.08, y + h * 0.12);
+  ctx.quadraticCurveTo(x + w * 0.9, y - h * 0.3, x + w * 0.3, y - h * (0.66 - stern * 0.25));
+  ctx.quadraticCurveTo(x - w * 0.5, y - h * (0.74 - stern * 0.45), x - w * 1.12, y + h * 0.3);
+  ctx.fill();
+  if (near) { ctx.beginPath(); ctx.moveTo(x - w * 1.05, y + h * 0.1); ctx.lineTo(x - w * 1.5, y - h * 0.34); ctx.lineTo(x - w * 0.84, y - h * 0.3); ctx.fill(); }
+}
+
+function brow(ctx: C2, x0: number, y0: number, x1: number, y1: number, w: number, c: string) {
+  ctx.fillStyle = col(c); ctx.beginPath(); ctx.moveTo(x0, y0);
+  ctx.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - w, x1, y1);
+  ctx.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) + w * 0.5, x0, y0); ctx.fill();
+}
+
+function mouth(ctx: C2, x: number, y: number, o: HeadOpts, w = 9) {
+  ctx.strokeStyle = col('#5b1f2b'); ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  if (o.mood === 'shout' || o.mood === 'hurt') {
+    const m = P(`M${x - w},${y - 3} Q${x},${y - 7} ${x + w},${y - 4} Q${x + w * 0.7},${y + 12} ${x},${y + 12} Q${x - w * 0.8},${y + 11} ${x - w},${y - 3}Z`);
+    ctx.fillStyle = col('#5b1428'); ctx.fill(m); ctx.stroke(m);
+    if (!isOverride()) { ctx.fillStyle = '#fff'; ctx.fill(P(`M${x - w + 1},${y - 3} Q${x},${y - 6} ${x + w - 1},${y - 4} L${x + w - 2},${y - 1} Q${x},${y - 2} ${x - w + 2},${y}Z`)); ctx.fillStyle = '#e2707a'; ctx.beginPath(); ctx.ellipse(x, y + 8, w * 0.5, 3, 0, 0, TAU); ctx.fill(); }
+  } else {
+    ctx.beginPath(); ctx.moveTo(x - w * 0.6, y + (o.mood === 'angry' ? 1 : -1)); ctx.quadraticCurveTo(x, y + (o.mood === 'angry' ? -2 : 1), x + w * 0.6, y - 1); ctx.stroke();
+  }
+}
+
+function faceBase(ctx: C2, skin: Mat, male: boolean, o: HeadOpts) {
+  const f = male ? FACE_M : FACE;
+  cel(ctx, EAR, skin, 2.6, -2, -2);
+  cel(ctx, f, skin, 3, 0, 0);
+  if (isOverride()) return;
+  ctx.save(); ctx.clip(f);
+  ctx.fillStyle = skin.shade;
+  ctx.fill(P('M-40,-60 L50,-60 L50,-20 C30,-14 10,-20 -4,-10 C-14,-4 -14,14 -22,24 L-40,24Z')); // bayangan poni
+  ctx.fill(P('M-30,18 C-12,34 0,44 30,48 L30,60 L-30,60Z'));
+  if (!male) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#e8606a'; ctx.beginPath(); ctx.ellipse(3, 18, 8, 3.6, 0, 0, TAU); ctx.ellipse(33, 17, 5, 3.2, 0, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = '#7a3a35'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(male ? 27 : 25, 12); ctx.quadraticCurveTo(male ? 33 : 30, 18, male ? 26 : 25, 20); ctx.stroke();
+}
+
+const HAIR = mat('#4b3175', '#22143c');
+
+export function headRatri(ctx: C2, o: HeadOpts) {
+  const skin = mat('#f0bd93', '#c47f63'), gold = mat('#ffe08a', '#b3701f');
+  // volume rambut belakang
+  cel(ctx, P('M-8,-62 C-50,-62 -60,-20 -48,14 C-46,28 -38,34 -30,34 C-32,20 -26,8 -22,-4 L30,-40Z'), HAIR, 3, -6, -5);
+  faceBase(ctx, skin, false, o);
+  const stern = o.mood === 'angry' || o.mood === 'shout' ? 0.55 : 0.15;
+  eye(ctx, 6, 5.5, 11, 14.5, '#e08a2c', o, true, stern);
+  eye(ctx, 32, 4.5, 7.4, 13.6, '#e08a2c', o, false, stern);
+  const b = stern * 9;
+  brow(ctx, -5, -15 + (o.mood === 'hurt' ? 4 : -b * 0.3), 17, -14 + b * 0.8, 2.8, '#2d1a45');
+  brow(ctx, 25, -13 + b * 0.8, 39, -15 - b * 0.2, 2.4, '#2d1a45');
+  mouth(ctx, 21, 31, o, 7);
+  // anting
+  cel(ctx, P('M-29,15 C-33,15 -33,24 -29,25 C-25,24 -25,15 -29,15Z'), gold, 1.6, -1, -1);
+  // poni runcing
+  cel(ctx, P('M-34,-16 C-44,-52 -8,-72 20,-62 C44,-56 50,-34 46,-8 C42,-18 40,-24 36,-28 C36,-18 34,-10 28,-2 C28,-14 26,-22 20,-29 C18,-16 12,-6 3,1 C6,-12 5,-20 1,-28 C-6,-18 -10,-8 -14,6 C-16,18 -20,26 -26,32 C-24,14 -32,2 -34,-16Z'), HAIR, 3, -5, -5);
+  if (!isOverride()) {
+    // kilau rambut khas anime: pita terang bergerigi di atas ikat kepala dan di ujung poni
+    ctx.fillStyle = '#b79bf0';
+    ctx.fill(P('M-26,-46 C-14,-58 14,-62 30,-54 L27,-48 L22,-53 L18,-47 L12,-55 L7,-48 L0,-56 L-5,-48 L-11,-52 L-15,-44 L-20,-47 L-24,-40Z'));
+    ctx.fillStyle = '#7a55b8';
+    ctx.fill(P('M-20,-24 C-20,-8 -20,8 -25,22 C-22,6 -26,-8 -28,-22Z M-2,-26 C-6,-16 -10,-6 -12,2 C-10,-10 -10,-18 -9,-27Z M16,-28 C14,-18 11,-10 7,-5 C9,-14 9,-20 8,-28Z M33,-28 C33,-20 32,-14 29,-9 C29,-16 28,-22 26,-28Z'));
+    ctx.strokeStyle = '#1c0f22'; ctx.lineWidth = 1.2; ctx.stroke(P('M-28,-22 C-24,-8 -24,8 -26,22 M1,-28 C-3,-20 -7,-12 -10,-4 M20,-29 C19,-22 16,-14 11,-9'));
+  }
+  // ikat kepala merah berhias emas
+  cel(ctx, P('M-42,-34 C-30,-44 16,-50 45,-38 L46,-30 C18,-41 -26,-36 -43,-25Z'), mat('#e0393b', '#86152c'), 2.4, 0, -3);
+  cel(ctx, P('M24,-50 L34,-60 L42,-46 L44,-32 L34,-27 L25,-34Z'), gold, 2.2, -2, -3);
+  if (!isOverride()) { ctx.fillStyle = '#e0393b'; ctx.beginPath(); ctx.ellipse(35, -42, 3.4, 5, 0, 0, TAU); ctx.fill(); }
+  // pangkal kuncir
+  cel(ctx, P('M-40,-44 C-52,-54 -58,-46 -54,-36 C-52,-30 -44,-28 -40,-32Z'), gold, 2.2, -2, -3);
+}
+
+export function headBegal(ctx: C2, o: HeadOpts, v: number) {
+  const skin = v ? mat('#c98f66', '#8d5340') : mat('#d79c70', '#965a44');
+  const cloth = v ? mat('#4d7a5a', '#23423a') : mat('#6b4a8a', '#33244f');
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 9, 2, 8.5, 7.5, '#4a2a1a', { ...o, blink: false }, true, 0.9);
+  eye(ctx, 33, 1, 6, 7, '#4a2a1a', { ...o, blink: false }, false, 0.9);
+  brow(ctx, -4, -13, 18, -4, 6, INK); brow(ctx, 26, -4, 42, -12, 5, INK);
+  cel(ctx, P('M-36,-34 L48,-38 C48,-20 45,-13 43,-9 C38,-14 30,-15 24,-14 C10,-13 -4,-10 -13,-9 C-15,0 -18,8 -24,16 C-29,6 -35,-10 -36,-34Z'), mat('#2c2632', '#100c16'), 2, -2, -3);
+  // kain penutup mulut
+  cel(ctx, P('M-26,8 C-6,14 26,14 45,8 C46,24 38,42 24,52 C10,58 -6,50 -16,38 C-24,30 -28,18 -26,8Z'), cloth, 2.6, -3, -5);
+  // udeng
+  cel(ctx, P('M-36,-14 C-44,-58 8,-74 38,-50 C48,-40 48,-26 46,-18 C20,-32 -12,-30 -36,-8Z'), cloth, 3, -4, -6);
+  cel(ctx, P('M-34,-18 C-52,-26 -64,-12 -70,4 C-58,-4 -50,-4 -42,2 C-46,8 -48,16 -46,24 C-38,14 -32,2 -30,-8Z'), cloth, 2.6, -2, -4);
+  if (!isOverride()) line(ctx, [{ x: -32, y: -14 }, { x: 0, y: -30 }, { x: 44, y: -24 }], '#e9c46a', 2);
+}
+
+export function headPrajurit(ctx: C2, o: HeadOpts) {
+  const skin = mat('#cf9468', '#905540');
+  faceBase(ctx, skin, true, o);
+  const oo = { ...o, blink: false, glow: '#d9a8ff' };
+  eye(ctx, 9, 3, 8.5, 6.5, '#a24dff', oo, true, 0.9);
+  eye(ctx, 33, 2, 6, 6, '#a24dff', oo, false, 0.9);
+  brow(ctx, -4, -11, 18, -4, 5, INK); brow(ctx, 26, -4, 42, -11, 4.5, INK);
+  ctx.fillStyle = col(INK); ctx.fill(P('M12,26 C18,22 24,24 27,25 C32,23 38,25 41,28 C34,28 30,28 27,29 C22,29 16,29 12,26Z'));
+  mouth(ctx, 26, 35, o, 7);
+  cel(ctx, P('M-34,-16 L46,-22 C46,-16 45,-11 43,-7 C40,-12 36,-15 31,-16 C28,-12 24,-9 18,-8 C19,-12 18,-15 15,-17 C6,-12 -4,-9 -12,-8 C-15,4 -18,14 -23,24 C-29,12 -33,-2 -34,-16Z'), mat('#2c2632', '#100c16'), 2, -2, -3);
+  cel(ctx, P('M-38,-6 C-46,-56 0,-66 36,-50 C46,-44 49,-28 46,-16 C20,-28 -14,-26 -38,-6Z'), mat('#3c3f66', '#1c1b38'), 3, -4, -6);
+  cel(ctx, P('M-34,-10 C-14,-26 20,-28 47,-18 L47,-10 C20,-20 -14,-16 -34,-2Z'), mat('#c9a24f', '#77512a'), 2.2, 0, -3);
+  cel(ctx, P('M-36,-10 C-50,-14 -56,-2 -54,10 C-46,4 -40,2 -34,2Z'), mat('#3c3f66', '#1c1b38'), 2.4, -2, -3);
+}
+
+export function headRontek(ctx: C2, o: HeadOpts, seam: string) {
+  const skin = mat('#8a9a72', '#4a5a48');
+  const back = P('M-10,-66 C-64,-70 -74,-10 -62,40 C-50,30 -46,44 -40,56 C-34,40 -28,44 -20,50 L30,-40Z');
+  cel(ctx, back, mat('#3a2a35', '#190f1c'), 3.2, -6, -6);
+  const f = P('M-32,-26 C-26,-54 38,-54 46,-20 C48,-10 48,-2 50,8 C54,22 52,36 40,48 C28,58 2,58 -8,48 C-22,36 -28,20 -28,6Z');
+  cel(ctx, EAR, skin, 3, -2, -2); cel(ctx, f, skin, 3.2, -6, -6);
+  const oo: HeadOpts = { ...o, blink: false, glow: '#ff4a2a' };
+  eye(ctx, 9, -2, 9, 6.5, '#ff4a2a', oo, true, 1); eye(ctx, 35, -3, 7, 6, '#ff4a2a', oo, false, 1);
+  brow(ctx, -8, -18, 20, -7, 9, INK); brow(ctx, 26, -7, 48, -18, 8, INK);
+  cel(ctx, P('M20,6 C26,2 34,4 36,12 C38,18 32,20 26,20 C20,20 16,14 20,6Z'), skin, 2, -2, -3);
+  ctx.fillStyle = col('#3a0f1a'); ctx.fill(P('M2,30 C16,24 36,24 48,28 C46,44 34,48 24,48 C12,48 4,42 2,30Z'));
+  ctx.fillStyle = col('#f5e9c9');
+  ctx.fill(P('M8,38 L12,16 L18,40Z M36,42 L42,16 L45,38Z')); ctx.strokeStyle = col(INK); ctx.lineWidth = 2; ctx.stroke(P('M8,38 L12,16 L18,40 M36,42 L42,16 L45,38'));
+  ctx.fill(P('M20,30 L24,38 L28,29 L31,37 L35,29Z'));
+  cel(ctx, P('M-36,0 C-52,-60 16,-86 46,-46 C50,-38 50,-30 48,-24 C40,-34 32,-34 26,-26 C20,-36 8,-34 2,-22 C-6,-32 -16,-24 -18,-8 C-24,-6 -30,4 -36,14Z'), mat('#3a2a35', '#190f1c'), 3.2, -5, -7);
+  if (!isOverride()) { line(ctx, [{ x: -20, y: 40 }, { x: 6, y: 60 }, { x: 38, y: 56 }], seam, 3.4); }
+}
+
+/** Jamang: mahkota dahi emas berukir, puncak di tengah. */
+function jamang(ctx: C2, gold: Mat) {
+  cel(ctx, P('M-40,-27 C-34,-42 -26,-38 -23,-48 C-17,-42 -12,-44 -9,-55 C-2,-48 3,-50 8,-62 C14,-58 20,-66 26,-82 C32,-68 38,-62 45,-58 C46,-46 49,-38 47,-26 C36,-36 20,-39 4,-37 C-14,-35 -30,-30 -41,-18Z'), gold, 2.2, -3, -4);
+  if (isOverride()) return;
+  ctx.strokeStyle = '#a8691f'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+  ctx.stroke(P('M-34,-27 C-18,-36 0,-42 20,-43 C32,-43 40,-40 46,-35 M-22,-40 C-20,-36 -16,-36 -14,-40 M-8,-46 C-6,-41 -1,-41 1,-46 M9,-52 C11,-46 16,-46 18,-52 M34,-56 C35,-50 40,-50 42,-54'));
+  ctx.fillStyle = '#fff3c4'; for (const [x, y] of [[-28, -30], [-14, -36], [0, -40], [38, -41]] as const) { ctx.beginPath(); ctx.arc(x, y, 1.8, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#d8232e'; ctx.beginPath(); ctx.ellipse(25, -56, 4, 6.4, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffb0b0'; ctx.beginPath(); ctx.arc(23.6, -58, 1.3, 0, TAU); ctx.fill();
+}
+
+export function headPanji(ctx: C2, o: HeadOpts) {
+  const skin = mat('#e0a676', '#a4664a'), hair = mat('#2c2836', '#0f0c16'), gold = mat('#ffe08a', '#b3701f');
+  // gelung tinggi di puncak + rambut tersisir ke belakang
+  cel(ctx, P('M-34,-58 C-44,-82 -8,-92 0,-74 C2,-64 -6,-56 -16,-54Z'), hair, 2.6, -3, -4);
+  cel(ctx, P('M-34,-54 C-30,-62 -12,-66 -4,-60 L-8,-52 C-18,-56 -26,-54 -32,-48Z'), gold, 2, 0, -3);
+  cel(ctx, P('M-6,-60 C-46,-62 -58,-24 -46,8 C-42,18 -34,20 -28,14 L20,-40Z'), hair, 2.8, -6, -5);
+  faceBase(ctx, skin, true, o);
+  const st = o.mood === 'angry' || o.mood === 'shout' ? 0.8 : 0.5;
+  eye(ctx, 7, 3, 10.4, 9.6, '#a8642a', o, true, st); eye(ctx, 32.6, 2, 7, 9, '#a8642a', o, false, st);
+  brow(ctx, -7, -13, 18, -9 + st * 6, 5.4, '#1a1420'); brow(ctx, 25, -9 + st * 6, 42, -14, 4.8, '#1a1420');
+  mouth(ctx, 25, 33, o, 8);
+  // rambut depan: menutup seluruh dahi, poni runcing keluar dari bawah jamang
+  cel(ctx, P('M-34,-10 C-46,-54 -10,-74 20,-66 C46,-60 52,-36 47,-6 C44,-14 42,-20 38,-24 C38,-15 36,-8 31,-1 C30,-11 28,-18 23,-24 C22,-15 19,-8 13,-2 C14,-11 12,-19 8,-25 C3,-17 -3,-10 -9,-4 C-8,-11 -9,-17 -12,-21 C-15,-12 -16,-4 -17,4 C-17,15 -19,25 -24,34 C-30,22 -34,6 -34,-10Z'), hair, 2.6, -4, -4);
+  if (!isOverride()) {
+    ctx.fillStyle = '#5d5580';
+    ctx.fill(P('M-26,-22 C-25,-8 -25,8 -26,22 C-30,8 -31,-8 -30,-20Z M-2,-27 C-5,-19 -9,-13 -13,-9 C-12,-16 -11,-21 -10,-28Z M18,-27 C18,-19 17,-13 14,-8 C14,-15 13,-21 12,-28Z M35,-26 C35,-19 34,-13 32,-8 C32,-15 31,-21 29,-27Z'));
+    ctx.strokeStyle = '#0f0c16'; ctx.lineWidth = 1.3; ctx.stroke(P('M-20,-24 C-20,-10 -21,8 -24,24 M2,-28 C-1,-21 -5,-14 -9,-9 M24,-28 C24,-20 21,-13 16,-7'));
+  }
+  jamang(ctx, gold);
+  // sumping di telinga
+  cel(ctx, P('M-30,-14 C-46,-20 -54,-34 -50,-46 C-42,-38 -34,-34 -26,-22 C-24,-12 -26,2 -30,10 C-36,4 -36,-6 -30,-14Z'), gold, 2, -2, -3);
+}
+
+export function headArok(ctx: C2, o: HeadOpts) {
+  const skin = mat('#cf9060', '#8a4a3a'), hair = mat('#3a1c1a', '#180a10'), gold = mat('#ffdc7e', '#a85f18');
+  cel(ctx, P('M-10,-50 C-54,-54 -62,-10 -52,26 C-54,40 -62,50 -70,58 C-50,58 -36,46 -28,26 L20,-36Z'), hair, 3, -6, -6);
+  faceBase(ctx, skin, true, o);
+  const oo: HeadOpts = { ...o, blink: false, glow: '#ff9a2e' };
+  eye(ctx, 8, 1, 9.5, 6.4, '#ff9a2e', oo, true, 0.95); eye(ctx, 33, 0, 6.6, 6, '#ff9a2e', oo, false, 0.95);
+  brow(ctx, -8, -14, 19, -3, 9, '#180a10'); brow(ctx, 25, -3, 44, -14, 8, '#180a10');
+  ctx.fillStyle = col('#2a1014');
+  ctx.fill(P('M12,27 C18,23 24,24 27,26 C32,24 38,25 42,29 C36,28 31,28 28,29 C22,28 16,30 12,27Z M14,40 C20,43 32,43 38,39 C38,50 32,58 25,58 C18,56 14,50 14,40Z M-25,8 C-22,20 -14,32 -4,40 C-10,42 -20,34 -26,24Z'));
+  mouth(ctx, 26, 35, o.mood === 'calm' ? { ...o, mood: 'angry' } : o, 8);
+  if (!isOverride()) { ctx.strokeStyle = '#ff7a2a'; ctx.lineWidth = 2; ctx.stroke(P('M-6,14 L2,22 L-2,30 M-8,18 L-14,26')); }
+  cel(ctx, P('M-34,-8 C-40,-34 -20,-44 10,-44 C40,-44 50,-30 47,-8 C44,-16 41,-20 37,-22 C36,-15 34,-10 30,-6 C29,-13 27,-18 23,-22 C20,-15 16,-10 10,-7 C11,-13 10,-18 7,-22 C1,-16 -5,-11 -12,-7 C-14,4 -17,16 -23,28 C-29,18 -33,4 -34,-8Z'), hair, 2.4, -3, -4);
+  // kuluk tinggi berukir
+  cel(ctx, P('M-38,-22 C-40,-40 -34,-60 -28,-104 C-10,-114 20,-114 36,-104 C40,-70 46,-44 46,-22 C22,-34 -12,-34 -38,-22Z'), gold, 3, -8, -4);
+  if (!isOverride()) {
+    ctx.strokeStyle = '#a85f18'; ctx.lineWidth = 1.7;
+    ctx.stroke(P('M-36,-42 C-12,-52 22,-52 44,-42 M-32,-66 C-10,-75 20,-75 40,-66 M-29,-88 C-8,-96 18,-96 37,-88'));
+    ctx.fillStyle = '#a85f18'; for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) ctx.fill(P(`M${-22 + i * 17},${-56 - r * 23} l6,-8 l6,8 l-6,6Z`));
+  }
+  cel(ctx, P('M-41,-20 C-14,-36 24,-36 48,-20 L48,-32 C24,-46 -14,-46 -42,-32Z'), gold, 2.4, 0, -4);
+  cel(ctx, P('M14,-34 L27,-60 L40,-34 L27,-26Z'), gold, 2.2, -2, -3);
+  if (!isOverride()) { ctx.fillStyle = '#e8322e'; ctx.beginPath(); ctx.ellipse(27, -38, 4, 6, 0, 0, TAU); ctx.fill(); }
+  cel(ctx, P('M-30,-12 C-46,-20 -56,-38 -50,-54 C-42,-42 -32,-38 -24,-22 C-22,-8 -26,4 -31,10 C-37,4 -37,-6 -30,-12Z'), gold, 2.2, -2, -3);
+  cel(ctx, P('M-30,14 C-36,18 -36,32 -30,38 C-25,32 -25,20 -30,14Z'), gold, 1.8, -1, -2);
+}
+
+export function headPenangsang(ctx: C2, o: HeadOpts) {
+  const skin = mat('#e0b494', '#8f6272'), hair = mat('#2a2636', '#0c0a12'), silver = mat('#ffe08a', '#a8691f');
+  cel(ctx, P('M-10,-60 C-58,-60 -66,-10 -58,14 C-66,30 -58,44 -68,62 C-72,74 -80,82 -86,88 C-62,90 -42,74 -36,54 C-32,66 -34,76 -38,86 C-22,72 -18,50 -22,26 L20,-40Z'), hair, 3, -6, -6);
+  faceBase(ctx, skin, true, o);
+  const oo: HeadOpts = { ...o, blink: false, glow: '#cf7bff' };
+  eye(ctx, 8, 2, 9.6, 7, '#cf7bff', oo, true, 0.95); eye(ctx, 33, 1, 6.6, 6.6, '#cf7bff', oo, false, 0.95);
+  brow(ctx, -7, -14, 18, -5, 4.6, '#14122e'); brow(ctx, 25, -5, 43, -14, 4.4, '#14122e');
+  ctx.fillStyle = col('#14122e');
+  ctx.fill(P('M10,27 C16,22 23,23 27,25 C32,22 38,24 43,29 C36,28 30,28 27,28 C21,28 16,30 10,27Z M18,41 C22,40 30,40 33,41 L27,54Z'));
+  mouth(ctx, 26, 34, o.mood === 'calm' ? { ...o, mood: 'angry' } : o, 7);
+  cel(ctx, P('M-26,-20 C-20,-6 -18,10 -24,34 C-30,22 -36,6 -34,-14Z'), hair, 2.4, -2, -3);
+  cel(ctx, P('M-38,-36 L48,-36 C47,-20 45,-7 43,-2 C41,-9 38,-14 33,-17 C32,-11 29,-6 25,-3 C25,-9 23,-14 19,-17 C13,-11 5,-7 -3,-6 C-1,-10 -1,-14 -3,-17 C-12,-12 -18,-6 -22,2 C-28,-2 -36,-14 -38,-36Z'), hair, 2, -2, -3);
+  // serban gelap
+  cel(ctx, P('M-42,-16 C-56,-62 -4,-84 30,-64 C50,-52 52,-32 47,-14 C24,-30 -10,-32 -42,-16Z'), mat('#4a3226', '#1a0f12'), 3, -5, -7);
+  if (!isOverride()) {
+    line(ctx, [{ x: -44, y: -30 }, { x: -6, y: -52 }, { x: 44, y: -44 }], '#c99a45', 2.4);
+    line(ctx, [{ x: -36, y: -50 }, { x: 4, y: -66 }, { x: 40, y: -56 }], '#c99a45', 2);
+  }
+  cel(ctx, P('M24,-54 L36,-66 L46,-50 L42,-34 L32,-34Z'), silver, 2.2, -2, -3);
+  cel(ctx, P('M-40,-22 C-58,-20 -68,2 -66,30 C-56,16 -44,8 -34,-6Z'), mat('#4a3226', '#1a0f12'), 2.6, -2, -4);
+  if (!isOverride()) { ctx.fillStyle = '#a24dff'; ctx.beginPath(); ctx.ellipse(36, -50, 3.4, 5, 0, 0, TAU); ctx.fill(); }
+}
+
+
+/** Prabu Siliwangi: mahkota emas bersusun dengan sayap di kedua sisi, terinspirasi mahkota Binokasih. */
+export function headSiliwangi(ctx: C2, o: HeadOpts) {
+  const skin = mat('#d9a271', '#8f5a48'), hair = mat('#3a3542', '#121019'), gold = mat('#ffe08a', '#b3701f'), jade = mat('#5fd0a8', '#1c6a5a');
+  cel(ctx, P('M-10,-52 C-52,-54 -60,-14 -52,20 C-54,40 -64,54 -74,66 C-50,66 -34,48 -27,24 L20,-36Z'), hair, 3, -6, -6);
+  faceBase(ctx, skin, true, o);
+  const oo: HeadOpts = { ...o, blink: o.blink, glow: '#ffe9a8' };
+  eye(ctx, 8, 2, 9.6, 6.8, '#ffe9a8', oo, true, 0.85); eye(ctx, 33, 1, 6.6, 6.4, '#ffe9a8', oo, false, 0.85);
+  brow(ctx, -7, -13, 18, -6, 5.6, '#121019'); brow(ctx, 25, -6, 43, -13, 5.2, '#121019');
+  ctx.fillStyle = col('#1b1622'); // kumis melintang dan jenggot pendek
+  ctx.fill(P('M27,25 C20,20 10,22 2,31 C10,30 18,31 27,29 C35,31 41,30 49,30 C44,22 34,20 27,25Z M19,42 C23,40 31,40 35,42 C34,50 31,56 27,58 C23,56 20,50 19,42Z'));
+  mouth(ctx, 26, 35, o, 7);
+  cel(ctx, P('M-34,-8 C-42,-40 -14,-50 14,-48 C42,-46 50,-30 47,-8 C44,-17 40,-21 35,-23 C32,-14 28,-9 22,-6 C22,-13 20,-18 16,-22 C9,-14 0,-9 -11,-7 C-14,6 -18,18 -24,30 C-30,18 -33,4 -34,-8Z'), hair, 2.4, -3, -4);
+  // susunan mahkota
+  cel(ctx, P('M-8,-96 C-6,-112 2,-120 7,-136 C12,-120 20,-112 22,-96Z'), gold, 2.2, -3, -3);
+  cel(ctx, P('M-20,-78 C-20,-94 -8,-100 7,-101 C22,-100 34,-94 34,-78Z'), gold, 2.4, -5, -3);
+  cel(ctx, P('M-32,-54 C-32,-74 -14,-82 7,-83 C28,-82 45,-74 45,-54Z'), gold, 2.6, -6, -4);
+  cel(ctx, P('M-40,-22 C-42,-42 -32,-56 -26,-60 C-4,-66 24,-66 40,-59 C46,-52 49,-38 47,-22 C22,-35 -12,-35 -40,-22Z'), gold, 3, -7, -4);
+  if (!isOverride()) {
+    ctx.strokeStyle = '#a8691f'; ctx.lineWidth = 1.7; ctx.stroke(P('M-36,-40 C-12,-51 22,-51 45,-40 M-26,-62 C-4,-70 24,-70 40,-62 M-16,-84 C0,-90 16,-90 30,-84'));
+    ctx.fillStyle = '#fff3c4'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(-26 + i * 12.6, -53 - Math.sin(i / 5 * Math.PI) * 4, 2, 0, TAU); ctx.fill(); }
+  }
+  // sayap kiri kanan mahkota
+  cel(ctx, P('M-34,-34 C-54,-38 -66,-54 -66,-78 C-56,-70 -50,-70 -44,-74 C-44,-62 -38,-54 -28,-50Z'), gold, 2.4, -3, -4);
+  cel(ctx, P('M40,-34 C50,-38 58,-48 60,-66 C53,-61 49,-62 45,-66 C43,-56 40,-50 34,-46Z'), gold, 2, -2, -3);
+  cel(ctx, P('M16,-34 L27,-58 L38,-34 L27,-26Z'), gold, 2.2, -2, -3); cel(ctx, P('M22,-38 L27,-49 L32,-38 L27,-33Z'), jade, 1.4, -1, -2);
+  cel(ctx, P('M-30,12 C-37,16 -37,32 -30,40 C-24,32 -24,18 -30,12Z'), gold, 1.8, -1, -2);
+}
+
+/** Danang Sutawijaya: masih belia, iket prada dengan ujung berkibar, rambut panjang. */
+export function headSutawijaya(ctx: C2, o: HeadOpts) {
+  const skin = mat('#e6b287', '#a56a50'), hair = mat('#33404f', '#101722'), kain = mat('#17697a', '#0a2f45'), gold = mat('#ffe08a', '#b3701f');
+  cel(ctx, P('M-10,-56 C-52,-58 -62,-18 -52,14 C-50,34 -56,50 -66,68 C-44,66 -30,48 -26,22 L20,-40Z'), hair, 3, -6, -6);
+  faceBase(ctx, skin, true, o);
+  const st = o.mood === 'angry' || o.mood === 'shout' ? 0.75 : 0.42;
+  eye(ctx, 7, 3, 10.6, 10.4, '#3fc0e8', o, true, st); eye(ctx, 32.8, 2, 7, 9.8, '#3fc0e8', o, false, st);
+  brow(ctx, -7, -14, 18, -9 + st * 5, 5, '#101722'); brow(ctx, 25, -9 + st * 5, 42, -15, 4.6, '#101722');
+  mouth(ctx, 25, 33, o, 8);
+  cel(ctx, P('M-34,-8 C-44,-48 -12,-60 18,-56 C44,-52 51,-34 47,-4 C44,-12 41,-18 37,-21 C37,-12 34,-5 29,1 C29,-8 27,-15 22,-21 C20,-12 15,-4 7,1 C9,-8 8,-15 4,-21 C-3,-14 -8,-8 -13,-3 C-15,10 -19,22 -25,33 C-30,20 -34,6 -34,-8Z'), hair, 2.6, -4, -4);
+  if (!isOverride()) { ctx.fillStyle = '#6f8ba4'; ctx.fill(P('M-26,-20 C-25,-6 -25,10 -26,24 C-30,8 -31,-6 -30,-18Z M10,-24 C9,-16 5,-9 0,-4 C2,-12 3,-18 2,-25Z M32,-24 C32,-16 30,-10 28,-5 C28,-13 27,-19 24,-25Z')); }
+  // ujung iket berkibar di belakang
+  cel(ctx, P('M-36,-34 C-58,-42 -74,-32 -90,-16 C-72,-18 -62,-14 -52,-6 C-60,4 -66,12 -76,18 C-54,16 -40,2 -32,-16Z'), kain, 2.6, -3, -4);
+  cel(ctx, P('M-40,-22 C-50,-64 -6,-80 28,-64 C48,-54 52,-36 47,-20 C22,-36 -12,-36 -40,-22Z'), kain, 3, -5, -6);
+  if (!isOverride()) { line(ctx, [{ x: -42, y: -30 }, { x: 0, y: -45 }, { x: 47, y: -34 }], '#ffd873', 3); ctx.fillStyle = '#ffd873'; for (let i = 0; i < 5; i++) ctx.fill(P(`M${-26 + i * 15},${-52 - Math.sin((i + 0.6) / 5 * Math.PI) * 9} l4,-6 l4,6 l-4,6Z`)); }
+  cel(ctx, P('M18,-50 L30,-70 L41,-50 L39,-34 L22,-34Z'), gold, 2.2, -2, -3);
+  if (!isOverride()) { ctx.fillStyle = '#4fc3ff'; ctx.beginPath(); ctx.ellipse(30, -46, 4, 6, 0, 0, TAU); ctx.fill(); }
+}

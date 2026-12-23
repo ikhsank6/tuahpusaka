@@ -1,0 +1,243 @@
+import { TAU, clamp, mix, pick, range, rng, type Rng } from '../core/math.ts';
+import type { Stage, StageId } from '../game/stages.ts';
+import { INK, cel, mat, smoothPath } from './ink.ts';
+import { flame, glow, FIRE } from './fx.ts';
+
+type C2 = CanvasRenderingContext2D;
+type Ramp = readonly [string, string, string, string];
+export interface Layer { img: HTMLCanvasElement; par: number; w: number; y: number }
+export interface Grade { tint: [number, number, number]; lift: [number, number, number]; sat: number; vig: number; bloom: number }
+
+export const VW = 1280, VH = 720, GY = 596;
+
+const PAL: Record<StageId, {
+  sky: [number, string][]; far: string; haze: string; leafFar: Ramp; leafMid: Ramp; leafNear: Ramp; trunk: string; trunkLit: string;
+  grass: Ramp; earth: [string, string, string]; fore: string; sun: { x: number; y: number; r: number; c: string }; grade: Grade; ambient: string; dust: string; kabut?: string;
+}> = {
+  tumapel: {
+    sky: [[0, '#0d3136'], [0.4, '#1f6a5a'], [0.72, '#7fb573'], [1, '#e6e08f']], far: '#3f8a76', haze: 'rgba(190,226,150,.30)',
+    leafFar: ['#1f5a4c', '#2f7a5c', '#4a9a68', '#7cbd74'], leafMid: ['#10332c', '#1f5a34', '#3c8436', '#7fb23c'], leafNear: ['#1d4a24', '#3f8a2e', '#7fc23f', '#d8ee74'],
+    trunk: '#1c2c33', trunkLit: '#4a6a6c', grass: ['#22401f', '#4a7a2a', '#8fb63c', '#dce878'], earth: ['#3b3224', '#1c1a22', '#0c0b14'], fore: '#071a1a',
+    sun: { x: 0.56, y: 0.42, r: 520, c: 'rgba(240,255,170,.62)' }, grade: { tint: [1.04, 1.06, 0.94], lift: [0.0, 0.012, 0.016], sat: 1.12, vig: 0.5, bloom: 0.75 }, ambient: 'rain', dust: '#a9b98a',
+  },
+  jipang: {
+    sky: [[0, '#0b0a26'], [0.38, '#2a1d5e'], [0.68, '#7a3a86'], [0.9, '#e0746a'], [1, '#ffc27a']], far: '#3d2f72', haze: 'rgba(236,140,170,.24)',
+    leafFar: ['#241c52', '#33286a', '#4a3a86', '#6a52a4'], leafMid: ['#140f33', '#201a4a', '#2f2a66', '#5a4a92'], leafNear: ['#12122e', '#222a55', '#3a4a7a', '#8a8ac0'],
+    trunk: '#120e2c', trunkLit: '#4a3a7c', grass: ['#15183a', '#273463', '#46568c', '#a9a2e0'], earth: ['#221b3a', '#120f26', '#080714'], fore: '#07061a',
+    sun: { x: 0.64, y: 0.33, r: 430, c: 'rgba(255,226,196,.55)' }, grade: { tint: [1.05, 0.98, 1.08], lift: [0.012, 0.002, 0.03], sat: 1.12, vig: 0.55, bloom: 0.95 }, ambient: 'firefly', dust: '#8a84b8',
+  },
+  sancang: {
+    sky: [[0, '#2f5f7c'], [0.4, '#6fa8b4'], [0.74, '#cfe3cc'], [1, '#fff0c6']], far: '#5f9aa0', haze: 'rgba(236,246,222,.42)',
+    leafFar: ['#4a7f7c', '#649a8c', '#86b498', '#b4d2a6'], leafMid: ['#1f4a44', '#33695a', '#5a9270', '#a3c47c'], leafNear: ['#24503a', '#4a8048', '#8db458', '#e6ea94'],
+    trunk: '#2c4044', trunkLit: '#7c9a92', grass: ['#2c4f34', '#5a8640', '#a0bc56', '#eef0a4'], earth: ['#5a4a34', '#2a2622', '#121214'], fore: '#10282a',
+    sun: { x: 0.36, y: 0.5, r: 600, c: 'rgba(255,250,214,.8)' }, grade: { tint: [1.03, 1.03, 0.97], lift: [0.012, 0.016, 0.02], sat: 1.12, vig: 0.42, bloom: 0.7 }, ambient: 'daun', dust: '#c9c49a', kabut: 'rgba(244,250,236,.34)',
+  },
+  mentaok: {
+    sky: [[0, '#03121c'], [0.42, '#0a3340'], [0.78, '#24716c'], [1, '#8fd0a6']], far: '#1f5a5e', haze: 'rgba(120,220,196,.24)',
+    leafFar: ['#0f3a40', '#17504f', '#2a6f64', '#4f9a7e'], leafMid: ['#06201f', '#0d3834', '#1c5a4c', '#3f8f6c'], leafNear: ['#0a2a26', '#17503c', '#36805a', '#86c98a'],
+    trunk: '#08191f', trunkLit: '#2f6266', grass: ['#0d2c2a', '#1c5240', '#3c8060', '#9adca0'], earth: ['#1d2a2a', '#0d1618', '#05090c'], fore: '#020b0f',
+    sun: { x: 0.7, y: 0.27, r: 420, c: 'rgba(214,255,232,.5)' }, grade: { tint: [0.96, 1.05, 1.03], lift: [0.0, 0.012, 0.02], sat: 1.12, vig: 0.58, bloom: 0.95 }, ambient: 'firefly', dust: '#7fa89a', kabut: 'rgba(120,214,196,.2)',
+  },
+  gelanggang: {
+    sky: [[0, '#3a1236'], [0.4, '#a8323f'], [0.74, '#f58a3c'], [1, '#ffe08a']], far: '#8a3a4a', haze: 'rgba(255,190,110,.28)',
+    leafFar: ['#5a2438', '#7a3340', '#a04a44', '#d8784a'], leafMid: ['#2c1226', '#4a1c30', '#74303a', '#c05a3a'], leafNear: ['#2a1420', '#5a2a2a', '#a0502c', '#f0a040'],
+    trunk: '#240f22', trunkLit: '#7a3a3c', grass: ['#3a2228', '#7a4a30', '#b8803a', '#f0c860'], earth: ['#4a3230', '#22161f', '#100a12'], fore: '#1a0816',
+    sun: { x: 0.5, y: 0.6, r: 560, c: 'rgba(255,240,170,.75)' }, grade: { tint: [1.07, 1.0, 0.94], lift: [0.02, 0.004, 0.016], sat: 1.1, vig: 0.5, bloom: 0.85 }, ambient: 'ember', dust: '#d8a878',
+  },
+};
+const kawi = (...n: number[]) => String.fromCodePoint(...n.map((q) => 0x11f00 + q));
+const KAWI = [kawi(0x31, 0x42, 0x2e, 0x31, 0x42, 0x21, 0x36), kawi(0x2f, 0x12, 0x2e), kawi(0x02, 0x30, 0x34), kawi(0x21, 0x37, 0x21)];
+export const palette = (id: StageId) => PAL[id];
+
+const canvas = (w: number, h: number, s: number): [HTMLCanvasElement, C2] => { const c = document.createElement('canvas'); c.width = Math.ceil(w * s); c.height = Math.ceil(h * s); const x = c.getContext('2d')!; x.scale(s, s); return [c, x]; };
+
+function leaf(c: C2, x: number, y: number, a: number, l: number, col: string, fat = 0.42) {
+  c.fillStyle = col; const ca = Math.cos(a), sa = Math.sin(a), h = l * fat; c.beginPath(); c.moveTo(x, y);
+  c.quadraticCurveTo(x + ca * l * 0.42 - sa * h, y + sa * l * 0.42 + ca * h, x + ca * l, y + sa * l); c.quadraticCurveTo(x + ca * l * 0.42 + sa * h, y + sa * l * 0.42 - ca * h, x, y); c.fill();
+}
+/** Gerumbul daun gaya lukisan: gelap di dasar, terang di sisi atas-kiri. */
+function foliage(c: C2, r: Rng, x: number, y: number, w: number, h: number, p: Ramp, n: number, size = 17, light = 1) {
+  for (let i = 0; i < 9; i++) { c.fillStyle = p[0]; c.beginPath(); c.ellipse(x + range(r, -0.5, 0.5) * w, y + range(r, -0.4, 0.45) * h, w * range(r, 0.2, 0.36), h * range(r, 0.24, 0.42), 0, 0, TAU); c.fill(); }
+  for (let i = 0; i < n; i++) {
+    const t = i / n, a = r() * TAU, d = Math.sqrt(r()), px = x + Math.cos(a) * d * w * 0.62, py = y + Math.sin(a) * d * h * 0.62;
+    const lit = clamp((-(py - y) / h * 0.9 - (px - x) / w * 0.35 + 0.36 + t * 0.34 + range(r, -0.22, 0.22)) * light, 0, 0.999);
+    const k = lit * 3, i0 = Math.floor(k); leaf(c, px, py, Math.PI / 2 + (px - x) / w * 1.7 * -1 + range(r, -0.75, 0.75), size * range(r, 0.6, 1.25), mix(p[i0]!, p[Math.min(3, i0 + 1)]!, k - i0), 0.44);
+  }
+}
+function branch(c: C2, r: Rng, x: number, y: number, a: number, l: number, w: number, col: string, lit: string, d: number, out: [number, number][]) {
+  const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l, mx = (x + x2) / 2 + range(r, -0.12, 0.12) * l, my = (y + y2) / 2 + range(r, -0.12, 0.12) * l; c.lineCap = 'round';
+  c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(mx, my, x2, y2); c.stroke();
+  if (w > 3) { c.strokeStyle = lit; c.lineWidth = w * 0.24; c.beginPath(); c.moveTo(x - w * 0.27, y); c.quadraticCurveTo(mx - w * 0.27, my - w * 0.1, x2 - w * 0.12, y2 - w * 0.1); c.stroke(); }
+  if (d <= 0) { out.push([x2, y2]); return; }
+  const n = d > 2 ? 3 : 2; for (let i = 0; i < n; i++) branch(c, r, x2, y2, a + range(r, -0.75, 0.75) + (i - (n - 1) / 2) * 0.55, l * range(r, 0.62, 0.82), w * 0.62, col, lit, d - 1, out);
+}
+/** Beringin dengan akar gantung. */
+function banyan(c: C2, r: Rng, x: number, gy: number, h: number, p: Ramp, trunk: string, lit: string, leaves: number, size: number) {
+  const tips: [number, number][] = [], w = h * 0.13;
+  c.fillStyle = trunk; c.beginPath(); c.moveTo(x - w * 1.9, gy); c.quadraticCurveTo(x - w * 0.62, gy - h * 0.1, x - w * 0.5, gy - h * 0.42); c.lineTo(x + w * 0.5, gy - h * 0.42); c.quadraticCurveTo(x + w * 0.66, gy - h * 0.1, x + w * 2, gy); c.fill();
+  c.strokeStyle = lit; c.lineWidth = w * 0.12; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(x - w * (1.2 - i * 0.4), gy); c.quadraticCurveTo(x - w * (0.46 - i * 0.2), gy - h * 0.14, x - w * (0.38 - i * 0.2), gy - h * 0.4); c.stroke(); }
+  for (const a of [-2.35, -1.85, -1.35, -0.8]) branch(c, r, x + (a + 1.57) * w * 0.3, gy - h * 0.4, a, h * 0.26, w * 0.62, trunk, lit, 2, tips);
+  c.lineWidth = 2; c.strokeStyle = trunk; for (let i = 0; i < 16; i++) { const rx = x + range(r, -0.55, 0.55) * h, ry = gy - h * range(r, 0.5, 0.8); c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(rx + range(r, -12, 12), ry + h * 0.2, rx + range(r, -8, 8), ry + h * range(r, 0.2, 0.5)); c.stroke(); }
+  tips.sort((a, b) => a[1] - b[1]); for (const [tx, ty] of tips) foliage(c, r, tx, ty, h * range(r, 0.34, 0.5), h * range(r, 0.24, 0.34), p, leaves, size);
+}
+function palm(c: C2, r: Rng, x: number, gy: number, h: number, p: Ramp, trunk: string, lit: string) {
+  const lean = range(r, -0.16, 0.16) * h, tx = x + lean, ty = gy - h; c.lineCap = 'round'; c.strokeStyle = trunk; c.lineWidth = h * 0.036; c.beginPath(); c.moveTo(x, gy); c.quadraticCurveTo(x + lean * 0.15, gy - h * 0.5, tx, ty); c.stroke(); c.strokeStyle = lit; c.lineWidth = h * 0.008; c.beginPath(); c.moveTo(x - h * 0.01, gy); c.quadraticCurveTo(x + lean * 0.15 - h * 0.01, gy - h * 0.5, tx - h * 0.01, ty); c.stroke();
+  for (let i = 0; i < 11; i++) { const a = -Math.PI + i / 10 * Math.PI + range(r, -0.12, 0.12), l = h * range(r, 0.3, 0.42), ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l * 0.55 + l * 0.32, mx = tx + Math.cos(a) * l * 0.5, my = ty + Math.sin(a) * l * 0.75 - l * 0.1;
+    for (let k = 0; k <= 15; k++) { const u = k / 15, bx = (1 - u) ** 2 * tx + 2 * u * (1 - u) * mx + u * u * ex, by = (1 - u) ** 2 * ty + 2 * u * (1 - u) * my + u * u * ey; for (const s of [-1, 1]) leaf(c, bx, by, Math.PI / 2 + s * 0.55 * (1 - u) + (ex > tx ? -0.3 : 0.3), l * 0.32 * Math.sin(u * Math.PI * 0.86 + 0.25), s < 0 ? p[1] : p[Math.sin(a) < -0.6 ? 3 : 2], 0.13); } }
+}
+function bamboo(c: C2, r: Rng, x: number, gy: number, h: number, p: Ramp, n: number) {
+  for (let i = 0; i < n; i++) { const bx = x + range(r, -0.16, 0.16) * h, lx = bx + range(r, -0.2, 0.2) * h, H = h * range(r, 0.7, 1), col = pick(r, [p[0], p[1], p[1], p[2]]); c.strokeStyle = col; c.lineWidth = h * 0.017; c.lineCap = 'butt';
+    for (let k = 0; k < 9; k++) { const u0 = k / 9, u1 = (k + 0.93) / 9, q = (u: number): [number, number] => [bx + (lx - bx) * u * u, gy - H * u]; c.beginPath(); c.moveTo(...q(u0)); c.lineTo(...q(u1)); c.stroke(); if (k > 3) for (let m = 0; m < 5; m++) { const [px, py] = q(u1); leaf(c, px, py, range(r, 0.2, 2.9), h * range(r, 0.05, 0.1), pick(r, p), 0.2); } } }
+}
+/** Siluet candi bertingkat. */
+function candi(c: C2, x: number, gy: number, h: number, base: string, lit: string, hot = false) {
+  const lv: [number, number][] = [[0.46, 0.1], [0.4, 0.05], [0.33, 0.28], [0.39, 0.05], [0.3, 0.12], [0.33, 0.03], [0.22, 0.1], [0.25, 0.03], [0.14, 0.1], [0.16, 0.02], [0.07, 0.12]]; let y = gy;
+  for (const [w, t] of lv) { c.fillStyle = base; c.fillRect(x - w * h, y - t * h - 1, w * h * 2, t * h + 1); c.fillStyle = lit; c.fillRect(x - w * h, y - t * h - 1, w * h * 0.34, t * h * 0.92); if (t < 0.06) { c.fillStyle = base; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(x + i * w * h * 0.3 - h * 0.02, y - t * h); c.lineTo(x + i * w * h * 0.3, y - t * h - h * 0.05); c.lineTo(x + i * w * h * 0.3 + h * 0.02, y - t * h); c.fill(); } } y -= t * h; }
+  c.fillStyle = hot ? '#ffb04a' : base; c.beginPath(); c.moveTo(x - h * 0.08, gy - h * 0.15); c.lineTo(x - h * 0.08, gy - h * 0.33); c.quadraticCurveTo(x, gy - h * 0.43, x + h * 0.08, gy - h * 0.33); c.lineTo(x + h * 0.08, gy - h * 0.15); c.fill();
+}
+function gapura(c: C2, x: number, gy: number, h: number, base: string, lit: string) {
+  for (const s of [-1, 1]) { c.save(); c.translate(x + s * h * 0.13, gy); c.scale(s, 1); c.fillStyle = base; const p = new Path2D(`M0,0 L0,${-h} L${h * 0.06},${-h * 0.95} L${h * 0.08},${-h * 0.8} L${h * 0.15},${-h * 0.77} L${h * 0.15},${-h * 0.62} L${h * 0.23},${-h * 0.58} L${h * 0.23},${-h * 0.42} L${h * 0.31},${-h * 0.38} L${h * 0.31},${-h * 0.14} L${h * 0.37},${-h * 0.11} L${h * 0.37},0Z`); c.fill(p); c.strokeStyle = lit; c.lineWidth = h * 0.012; for (const k of [0.14, 0.38, 0.58, 0.77]) { c.beginPath(); c.moveTo(h * 0.01, -h * k); c.lineTo(h * (0.4 - k * 0.34), -h * k); c.stroke(); } c.restore(); }
+}
+function joglo(c: C2, x: number, gy: number, w: number, roof: string, lit: string, lampu: string) {
+  const h = w * 0.62; c.fillStyle = roof; for (const o of [-0.4, -0.2, 0.2, 0.4]) c.fillRect(x + o * w - 4, gy - h * 0.42, 8, h * 0.42);
+  c.fillStyle = lampu; c.fillRect(x - w * 0.16, gy - h * 0.34, w * 0.32, h * 0.34); c.fillStyle = roof; c.fillRect(x - w * 0.02, gy - h * 0.34, w * 0.04, h * 0.34); c.fillRect(x - w * 0.48, gy - h * 0.05, w * 0.96, h * 0.05);
+  const p = new Path2D(`M${x - w * 0.62},${gy - h * 0.36} Q${x - w * 0.34},${gy - h * 0.52} ${x - w * 0.22},${gy - h * 0.62} L${x - w * 0.13},${gy - h} L${x + w * 0.13},${gy - h} L${x + w * 0.22},${gy - h * 0.62} Q${x + w * 0.34},${gy - h * 0.52} ${x + w * 0.62},${gy - h * 0.36} L${x + w * 0.58},${gy - h * 0.31} L${x - w * 0.58},${gy - h * 0.31}Z`); c.fill(p); c.save(); c.clip(p); c.fillStyle = lit; c.globalAlpha = 0.55; c.beginPath(); c.moveTo(x - w * 0.62, gy - h * 0.36); c.lineTo(x - w * 0.13, gy - h); c.lineTo(x - w * 0.02, gy - h); c.lineTo(x - w * 0.3, gy - h * 0.31); c.fill(); c.restore();
+}
+function mountains(c: C2, r: Rng, w: number, y: number, h: number, col: string, peaks: number) {
+  c.fillStyle = col; c.beginPath(); c.moveTo(0, VH); c.lineTo(0, y); for (let i = 0; i < peaks; i++) { const x0 = i / peaks * w, x1 = (i + 1) / peaks * w, m = (x0 + x1) / 2, H = h * range(r, 0.6, 1); c.bezierCurveTo(x0 + (m - x0) * 0.6, y - H * 0.25, m - (x1 - x0) * 0.1, y - H, m, y - H); c.bezierCurveTo(m + (x1 - x0) * 0.1, y - H, m + (x1 - m) * 0.4, y - H * 0.25, x1, y); } c.lineTo(w, VH); c.fill();
+}
+function cloud(c: C2, r: Rng, x: number, y: number, w: number, base: string, lit: string) {
+  for (const [col, o] of [[base, 0], [lit, -1]] as const) { c.fillStyle = col; for (let i = 0; i < 13; i++) { const u = i / 12, h = Math.sin(u * Math.PI) * w * 0.17 + 8; c.beginPath(); c.arc(x + (u - 0.5) * w + o * 5, y - h * 0.5 * range(r, 0.6, 1.1) + o * 9, h * range(r, 0.55, 0.9) * (o ? 0.82 : 1), 0, TAU); c.fill(); } }
+}
+
+/** Ubinkan supaya sambungan kiri-kanan mulus: gambar dua kali dengan geser satu lebar. */
+function tiled(w: number, s: number, f: (c: C2) => void): HTMLCanvasElement { const [img, c] = canvas(w, VH, s); for (const o of [-w, 0, w]) { c.save(); c.translate(o, 0); f(c); c.restore(); } return img; }
+
+export interface Prop { x: number; draw: (c: C2, t: number) => void; light?: { y: number; r: number; c: string }; back?: boolean }
+
+export class Scenery {
+  sky: HTMLCanvasElement; layers: Layer[] = []; fore: Layer; props: Prop[] = []; private chunks = new Map<number, HTMLCanvasElement>(); private s: number; readonly stage: Stage; readonly p: (typeof PAL)[StageId];
+  constructor(stage: Stage, scale: number) {
+    this.stage = stage; this.s = scale; const p = (this.p = PAL[stage.id]), id = stage.id, r = rng({ tumapel: 11, sancang: 53, jipang: 23, mentaok: 71, gelanggang: 37 }[id]), malam = id === 'jipang' || id === 'mentaok';
+    { const [img, c] = canvas(VW, VH, 1); this.sky = img; const g = c.createLinearGradient(0, 0, 0, VH * 0.86); for (const [o, col] of p.sky) g.addColorStop(o, col); c.fillStyle = g; c.fillRect(0, 0, VW, VH);
+      if (malam) { for (let i = 0; i < 130; i++) { c.globalAlpha = range(r, 0.2, 0.9); c.fillStyle = '#fff'; c.beginPath(); c.arc(r() * VW, r() ** 1.5 * 380, range(r, 0.5, 1.7), 0, TAU); c.fill(); } c.globalAlpha = 1; }
+      glow(c, VW * p.sun.x, VH * p.sun.y, p.sun.r, p.sun.c);
+      if (id !== 'tumapel' && id !== 'sancang') {
+        const [mx, my, mr] = [VW * p.sun.x, VH * p.sun.y, id === 'jipang' ? 118 : id === 'mentaok' ? 84 : 96]; c.fillStyle = id === 'jipang' ? '#fff0dc' : id === 'mentaok' ? '#eafff2' : '#fff6cf'; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill();
+        if (malam) { c.fillStyle = id === 'jipang' ? 'rgba(226,190,196,.55)' : 'rgba(160,214,200,.5)'; for (const [x, y, q] of [[-40, -30, 26], [22, 18, 34], [44, -46, 16], [-26, 46, 18], [-68, 12, 12]] as const) { c.beginPath(); c.arc(mx + x * mr / 118, my + y * mr / 118, q * mr / 118, 0, TAU); c.fill(); } }
+        const awan = id === 'jipang' ? ['#4a2f78', '#a3528c'] : id === 'mentaok' ? ['#0d3d48', '#2c7a78'] : ['#c8503f', '#ffb060']; for (let i = 0; i < 6; i++) cloud(c, r, r() * VW, range(r, 150, 400), range(r, 240, 460), awan[0]!, awan[1]!);
+      }
+      else for (let i = 0; i < 7; i++) { c.save(); c.globalCompositeOperation = 'lighter'; c.translate(VW * 0.62, -80); c.rotate(-0.5 + i * 0.17); const lg = c.createLinearGradient(0, 0, 0, 800); lg.addColorStop(0, 'rgba(230,255,170,.17)'); lg.addColorStop(1, 'rgba(230,255,170,0)'); c.fillStyle = lg; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-60 - i * 5, 820); c.lineTo(50, 820); c.lineTo(16, 0); c.fill(); c.restore(); } }
+
+    const haze = (c: C2, w: number, y0: number) => { const g = c.createLinearGradient(0, y0, 0, GY + 20); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, p.haze); c.fillStyle = g; c.fillRect(0, y0, w, VH - y0); };
+    const seeded = (n: number) => rng(n * 131 + id.length);
+    // lapis 1: gunung dan siluet jauh
+    this.layers.push({ par: 0.07, w: 1600, y: 0, img: tiled(1600, 0.8, (c) => { const q = seeded(1); mountains(c, q, 1600, 520, 270, mix(p.far, p.sky[2]![1], 0.45), 3); mountains(c, q, 1600, 560, 150, mix(p.far, p.sky[1]![1], 0.3), 5); }) });
+    this.layers.push({ par: 0.18, w: 1800, y: 0, img: tiled(1800, 0.9, (c) => {
+      const q = seeded(2), b = mix(p.far, p.trunk, 0.34), l = mix(p.far, p.sky[2]![1], 0.3);
+      if (id === 'tumapel') { candi(c, 1240, 600, 300, b, l); for (let i = 0; i < 7; i++) banyan(c, q, 60 + i * 260 + range(q, -40, 40), 610, range(q, 380, 520), p.leafFar, b, l, 90, 20); }
+      else if (id === 'jipang') { c.fillStyle = '#5a3a86'; c.fillRect(0, 512, 1800, 220); for (let i = 0; i < 90; i++) { c.fillStyle = pick(q, ['#ffc9a0', '#c97aa8', '#8a5ab8']); c.globalAlpha = range(q, 0.25, 0.8); c.fillRect(q() * 1800, 520 + q() ** 1.4 * 80, range(q, 20, 110), 2.2); } c.globalAlpha = 1; for (let i = 0; i < 6; i++) { joglo(c, 150 + i * 310, 520, range(q, 130, 190), b, l, '#ffc06a'); palm(c, q, 40 + i * 310, 524, range(q, 150, 230), p.leafFar, b, l); } }
+      else if (id === 'sancang') { // laut selatan di sela hutan
+        c.fillStyle = '#8fc0c0'; c.fillRect(0, 516, 1800, 220); for (let i = 0; i < 80; i++) { c.fillStyle = pick(q, ['#ffffff', '#d6ecdf', '#b4d8d2']); c.globalAlpha = range(q, 0.25, 0.8); c.fillRect(q() * 1800, 522 + q() ** 1.4 * 70, range(q, 20, 120), 2.2); } c.globalAlpha = 1; for (let i = 0; i < 6; i++) { palm(c, q, 70 + i * 310 + range(q, -40, 40), 556, range(q, 200, 300), p.leafFar, b, l); if (i % 2) banyan(c, q, 220 + i * 300, 606, range(q, 300, 380), p.leafFar, b, l, 80, 18); }
+      }
+      else if (id === 'mentaok') { candi(c, 500, 604, 260, b, l); for (let i = 0; i < 8; i++) banyan(c, q, 40 + i * 230 + range(q, -40, 40), 612, range(q, 420, 560), p.leafFar, b, l, 80, 20); }
+      else { candi(c, 420, 610, 400, b, l); candi(c, 980, 610, 520, b, l); candi(c, 1520, 610, 380, b, l); }
+      haze(c, 1800, 300);
+    }) });
+    this.layers.push({ par: 0.4, w: 2200, y: 0, img: tiled(2200, scale, (c) => {
+      const q = seeded(3), b = p.trunk, l = mix(p.trunk, p.trunkLit, 0.6);
+      if (id === 'tumapel') { for (let i = 0; i < 5; i++) banyan(c, q, 160 + i * 440 + range(q, -50, 50), 620, range(q, 560, 680), p.leafMid, b, l, 200, 21); gapura(c, 1120, 612, 230, '#22383a', '#5d8a70'); }
+      else if (id === 'jipang') { for (let i = 0; i < 6; i++) palm(c, q, 80 + i * 370 + range(q, -40, 40), 620, range(q, 400, 560), p.leafMid, b, l); joglo(c, 640, 608, 380, '#191238', '#6a4a9a', '#ffb45a'); joglo(c, 1720, 608, 320, '#191238', '#6a4a9a', '#ffb45a'); bamboo(c, q, 1250, 620, 460, p.leafMid, 15); }
+      else if (id === 'sancang') { for (const x of [190, 760, 1330, 1900]) bamboo(c, q, x, 620, range(q, 480, 600), p.leafMid, 17); banyan(c, q, 480, 622, 560, p.leafMid, b, l, 190, 21); banyan(c, q, 1620, 622, 600, p.leafMid, b, l, 190, 21); palm(c, q, 1060, 620, 470, p.leafMid, b, l); }
+      else if (id === 'mentaok') { for (let i = 0; i < 5; i++) banyan(c, q, 220 + i * 440 + range(q, -60, 60), 624, range(q, 580, 720), p.leafMid, b, l, 190, 21); gapura(c, 900, 612, 190, '#0b2428', '#2f6a66'); joglo(c, 1990, 608, 250, '#07191d', '#235250', '#ffc56a'); }
+      else { gapura(c, 1100, 612, 470, '#4a1c30', '#c05a3a'); for (const x of [330, 1870]) candi(c, x, 612, 360, '#3a1428', '#8a3a3a', true); for (const x of [620, 1600]) banyan(c, q, x, 620, 480, p.leafMid, b, l, 150, 20); }
+      haze(c, 2200, 340);
+    }) });
+    this.layers.push({ par: 0.72, w: 2800, y: 0, img: tiled(2800, scale, (c) => {
+      const q = seeded(4);
+      if (id === 'tumapel') { banyan(c, q, 720, 626, 760, p.leafNear, p.trunk, p.trunkLit, 230, 23); banyan(c, q, 2120, 626, 700, p.leafMid, p.trunk, p.trunkLit, 200, 22); bamboo(c, q, 1440, 626, 560, p.leafMid, 16); }
+      else if (id === 'jipang') { palm(c, q, 420, 626, 640, p.leafNear, p.trunk, p.trunkLit); palm(c, q, 540, 626, 520, p.leafNear, p.trunk, p.trunkLit); bamboo(c, q, 1360, 626, 640, p.leafNear, 18); banyan(c, q, 2200, 626, 700, p.leafMid, p.trunk, p.trunkLit, 190, 22); }
+      else if (id === 'sancang') { bamboo(c, q, 380, 626, 660, p.leafNear, 20); bamboo(c, q, 1500, 626, 620, p.leafMid, 18); banyan(c, q, 2240, 626, 740, p.leafNear, p.trunk, p.trunkLit, 220, 23); palm(c, q, 960, 626, 600, p.leafNear, p.trunk, p.trunkLit); }
+      else if (id === 'mentaok') { banyan(c, q, 520, 628, 800, p.leafMid, p.trunk, p.trunkLit, 220, 23); banyan(c, q, 1500, 628, 720, p.leafNear, p.trunk, p.trunkLit, 200, 22); banyan(c, q, 2360, 628, 780, p.leafMid, p.trunk, p.trunkLit, 220, 23); }
+      else { bamboo(c, q, 160, 626, 460, p.leafNear, 12); bamboo(c, q, 2560, 626, 460, p.leafNear, 12); }
+      for (let i = 0; i < 26; i++) foliage(c, q, q() * 2800, 612 + range(q, -8, 14), range(q, 90, 190), range(q, 46, 96), i % 3 ? p.leafMid : p.leafNear, 60, 17, 0.9);
+    }) });
+    // siluet depan
+    this.fore = { par: 1.32, w: 2400, y: 0, img: tiled(2400, 0.6, (c) => { const q = seeded(5); c.filter = 'blur(1.5px)'; const R: Ramp = [p.fore, p.fore, p.fore, mix(p.fore, p.trunkLit, 0.22)]; for (let i = 0; i < 9; i++) { const x = q() * 2400; for (let k = 0; k < 24; k++) leaf(c, x + range(q, -60, 60), VH + 14, -Math.PI / 2 + range(q, -0.75, 0.75), range(q, 60, 150), pick(q, R), 0.09); } for (const x of [120, 1500]) foliage(c, q, x, 6, 460, 130, R, 190, 40, 0.7); for (const x of [760, 2050]) { c.strokeStyle = p.fore; c.lineWidth = 5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(x + i * 26, 0); c.quadraticCurveTo(x + i * 26 + 10, 60, x + i * 24, range(q, 70, 170)); c.stroke(); } } }) };
+    this.makeProps(r);
+  }
+
+  private makeProps(r: Rng) {
+    const { stage, p } = this, id = stage.id, malam = id === 'jipang' || id === 'mentaok', far = (x: number) => stage.stones.every((s) => Math.abs(s.x - x) > 130) && stage.platforms.every((q) => Math.abs(q.x - x) > q.w / 2 + 40);
+    const sprite = (w: number, h: number, f: (c: C2) => void) => { const [img, c] = canvas(w, h, this.s); c.translate(w / 2, h - 12); f(c); return (g: C2) => g.drawImage(img, -w / 2, -h + 12, w, h); };
+    const bush = [0, 1, 2, 3].map(() => sprite(240, 150, (c) => foliage(c, r, 0, -34, range(r, 120, 190), range(r, 66, 96), malam ? p.leafMid : p.leafNear, 120, 17)));
+    const wood = id === 'jipang' ? mat('#5a4a7a', '#241c3e') : id === 'mentaok' ? mat('#4a6a62', '#1a2f30') : mat('#b8a060', '#5e4a2a');
+    const fence = sprite(330, 120, (c) => { for (const y of [-64, -34]) cel(c, smoothPath([{ x: -156, y: y - 4 }, { x: 0, y: y + 1 }, { x: 156, y: y - 3 }, { x: 156, y: y + 4 }, { x: 0, y: y + 7 }, { x: -156, y: y + 4 }]), wood, 1.8, 0, -3); for (let i = -2; i <= 2; i++) cel(c, new Path2D(`M${i * 66 - 6},6 L${i * 66 - 5},-90 Q${i * 66},-98 ${i * 66 + 5},-90 L${i * 66 + 6},6Z`), wood, 1.8, -3, 0); });
+    const lamp = sprite(130, 270, (c) => { const m = mat('#7a5a3a', '#3a2622'); cel(c, new Path2D('M-34,6 L-31,-220 L-22,-220 L-20,6Z'), m, 2, -3, 0); cel(c, new Path2D('M-42,-206 L42,-218 L43,-210 L-42,-197Z'), m, 2, 0, -3); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(34, -212); c.lineTo(34, -190); c.stroke(); cel(c, new Path2D('M20,-190 L48,-190 L54,-180 L46,-144 L22,-144 L14,-180Z'), mat('#fff3b0', '#ffb03a'), 2.2, -3, -3); c.strokeStyle = '#7a4a22'; c.lineWidth = 2.4; c.stroke(new Path2D('M27,-190 L28,-144 M41,-190 L40,-144 M16,-172 L52,-172')); });
+    const reeds = sprite(190, 200, (c) => { for (let i = 0; i < 30; i++) leaf(c, range(r, -60, 60), 8, -Math.PI / 2 + range(r, -0.5, 0.5), range(r, 70, 165), pick(r, p.grass.slice(0, 3)), 0.055); if (id === 'tumapel' || id === 'sancang') for (let i = 0; i < 5; i++) { const x = range(r, -50, 50), y = -range(r, 100, 160); c.strokeStyle = p.grass[1]; c.lineWidth = 2; c.beginPath(); c.moveTo(x * 0.6, 0); c.lineTo(x, y); c.stroke(); leaf(c, x, y + 10, -Math.PI / 2 + range(r, -0.3, 0.3), 42, '#e8d070', 0.22); } });
+    const banner = (hue: string, d: string) => (c: C2, t: number) => { cel(c, new Path2D('M-4,8 L-3,-300 Q18,-344 44,-322 L42,-318 Q18,-334 3,-298 L4,8Z'), wood, 1.8, -2, 0); const w = (k: number) => Math.sin(t * 2.4 + k) * 7; cel(c, new Path2D(`M4,-292 Q24,-320 40,-316 C${44 + w(0)},-240 ${40 + w(1)},-180 ${46 + w(2)},-120 L${24 + w(2)},-96 L${8 + w(1)},-124 C10,-180 6,-240 4,-292Z`), mat(hue, d), 2, -5, -3); c.fillStyle = '#ffd873'; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(24 + w(i * 0.5) * 0.6, -266 + i * 40, 6, 9, 0.7, 0, TAU); c.fill(); } };
+    const torch = (c: C2, t: number) => { cel(c, new Path2D('M-6,6 L-4,-128 L4,-128 L6,6Z'), mat('#6a4632', '#33201e'), 2, -3, 0); cel(c, new Path2D('M-20,-132 L20,-132 L12,-108 L-12,-108Z'), mat('#c99a45', '#6d4420'), 2, -2, -4); c.save(); c.translate(0, -130); flame(c, 72, t, 1.3, FIRE); c.restore(); };
+    for (let x = 120; x < stage.length; x += range(r, 120, 240)) {
+      if (!far(x)) continue; const k = r();
+      if (id === 'gelanggang') { continue; }
+      if (k < 0.34) { const b = pick(r, bush); this.props.push({ x, draw: b, back: true }); }
+      else if (k < 0.52) this.props.push({ x, draw: fence, back: true });
+      else if (k < 0.7) this.props.push({ x, draw: reeds, back: true });
+      else if (k < 0.86) this.props.push({ x, draw: lamp, light: { y: -168, r: 190, c: 'rgba(255,170,70,.3)' }, back: true });
+      else if (malam) this.props.push({ x, draw: id === 'jipang' ? banner('#7a3fc0', '#33195e') : banner('#1f8a9a', '#0b3a4a'), back: true });
+      else this.props.push({ x, draw: pick(r, bush), back: true });
+    }
+    if (id === 'gelanggang') for (const x of [180, 520, 1180, 1520]) this.props.push({ x, draw: torch, light: { y: -160, r: 240, c: 'rgba(255,160,60,.6)' }, back: true });
+    if (stage.boss) {
+      const bx = stage.boss.x;
+      for (const o of [-640, -330, 330, 640]) this.props.push({ x: bx + o, draw: torch, light: { y: -160, r: 240, c: { arok: 'rgba(255,140,50,.62)', siliwangi: 'rgba(255,214,120,.5)', penangsang: 'rgba(200,110,255,.5)', sutawijaya: 'rgba(110,210,255,.5)' }[stage.boss.k] }, back: true });
+      if (id === 'tumapel') this.props.push({ x: bx, back: true, light: { y: -70, r: 330, c: 'rgba(255,110,30,.7)' }, draw: sprite(560, 380, (c) => { // besalen: bengkel tempa Mpu Gandring
+        const m = mat('#6a4a34', '#2c1c20'); for (const x of [-190, 190]) cel(c, new Path2D(`M${x - 9},6 L${x - 8},-220 L${x + 8},-220 L${x + 9},6Z`), m, 2.2, -3, 0); cel(c, new Path2D('M-256,-206 L-120,-330 L120,-330 L256,-206 L240,-194 L-240,-194Z'), mat('#a08048', '#4a3424'), 2.6, -10, -8); c.strokeStyle = '#4a3424'; c.lineWidth = 2; for (let i = -9; i <= 9; i++) { c.beginPath(); c.moveTo(i * 12, -328); c.lineTo(i * 25, -198); c.stroke(); }
+        cel(c, new Path2D('M-70,6 L-62,-66 L62,-66 L70,6Z'), mat('#7a6a68', '#352a34'), 2.4, -6, -6); c.fillStyle = '#ffb040'; c.fill(new Path2D('M-40,4 L-34,-44 Q0,-66 34,-44 L40,4Z')); c.fillStyle = '#fff0a8'; c.fill(new Path2D('M-22,4 L-18,-26 Q0,-44 18,-26 L22,4Z')); cel(c, new Path2D('M104,6 L112,-22 L98,-30 L96,-40 L168,-40 L160,-28 L142,-22 L150,6Z'), mat('#6c7084', '#2b2c3c'), 2.2, -3, -5);
+      }) });
+      else if (id === 'sancang') this.props.push({ x: bx, back: true, light: { y: -150, r: 300, c: 'rgba(255,236,170,.5)' }, draw: sprite(620, 420, (c) => { // batu petilasan berpayung emas
+        const st = mat('#8a9a8e', '#3a4a48'), g = mat('#ffe08a', '#b3701f'); for (const x of [-210, 210]) { cel(c, new Path2D(`M${x - 4},6 L${x - 4},-300 L${x + 4},-300 L${x + 4},6Z`), mat('#8a5a34', '#44261c'), 2, -2, 0); for (const [y, w] of [[-240, 62], [-282, 46], [-318, 28]] as const) { cel(c, new Path2D(`M${x - w},${y} Q${x},${y - w * 0.9} ${x + w},${y} L${x + w - 4},${y + 12} Q${x},${y + 2} ${x - w + 4},${y + 12}Z`), y === -282 ? mat('#f6ecd2', '#a89a7c') : g, 2.2, -4, -4); } }
+        cel(c, new Path2D('M-150,8 L-140,-40 L140,-40 L150,8Z'), st, 2.6, -6, -8); cel(c, new Path2D('M-104,-36 L-96,-76 L96,-76 L104,-36Z'), st, 2.6, -6, -8); cel(c, new Path2D('M-46,-72 C-56,-140 -46,-196 -8,-214 C34,-220 56,-170 48,-72Z'), st, 2.8, -10, -6);
+        c.strokeStyle = '#3a4a48'; c.lineWidth = 3; for (const o of [0, 9, 18]) c.stroke(new Path2D(`M${-22 + o},-170 q6,20 -4,40`)); foliage(c, r, -120, -30, 110, 50, p.leafNear, 60, 14); foliage(c, r, 132, -22, 120, 46, p.leafNear, 60, 14);
+      }) });
+      else if (id === 'mentaok') this.props.push({ x: bx, back: true, light: { y: -120, r: 330, c: 'rgba(255,196,110,.42)' }, draw: sprite(640, 420, (c) => { // pendapa pertama di hutan yang baru dibuka
+        const k = mat('#7a5638', '#33221e'); for (const x of [-220, -80, 80, 220]) cel(c, new Path2D(`M${x - 10},6 L${x - 8},-190 L${x + 8},-190 L${x + 10},6Z`), k, 2.2, -3, 0); cel(c, new Path2D('M-262,8 L-256,-22 L256,-22 L262,8Z'), mat('#8f9a94', '#3b4648'), 2.4, -4, -6);
+        cel(c, new Path2D('M-306,-176 C-190,-206 -150,-236 -120,-300 L-78,-372 L78,-372 L120,-300 C150,-236 190,-206 306,-176 L286,-160 L-286,-160Z'), mat('#8a5a3c', '#3a201e'), 2.8, -14, -10); c.strokeStyle = '#3a201e'; c.lineWidth = 1.8; for (let i = -9; i <= 9; i++) { c.beginPath(); c.moveTo(i * 8.4, -370); c.quadraticCurveTo(i * 15, -240, i * 31, -164); c.stroke(); }
+        cel(c, new Path2D('M-82,-374 L82,-374 L74,-386 L-74,-386Z'), mat('#ffd873', '#a86a1f'), 2, -2, -3); for (const x of [-150, 0, 150]) { c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x, -160); c.lineTo(x, -138); c.stroke(); cel(c, new Path2D(`M${x - 13},-138 L${x + 13},-138 L${x + 17},-126 L${x + 10},-98 L${x - 10},-98 L${x - 17},-126Z`), mat('#fff3b0', '#ffb03a'), 2, -2, -3); }
+      }) });
+      else for (const o of [-480, 0, 480]) this.props.push({ x: bx + o, draw: banner('#2e2440', '#0f0a1c'), back: true });
+    }
+  }
+
+  /** Tanah digambar per potong 640px dan disimpan. */
+  ground(i: number): HTMLCanvasElement {
+    let img = this.chunks.get(i); if (img) return img;
+    const W = 640, H = 340, [cv, c] = canvas(W + 40, H, this.s); img = cv; const p = this.p, r = rng(i * 77 + 9), gy = (x: number) => 90 + this.stage.ground(i * W + x); c.translate(20, 0);
+    const top = new Path2D(); top.moveTo(-20, H); for (let x = -20; x <= W + 20; x += 10) top.lineTo(x, gy(x)); top.lineTo(W + 20, H); top.closePath();
+    const g = c.createLinearGradient(0, 80, 0, H); g.addColorStop(0, p.earth[0]); g.addColorStop(0.3, p.earth[1]); g.addColorStop(1, p.earth[2]); c.fillStyle = g; c.fill(top);
+    const q = rng(4242); void q; for (let k = 0; k < 16; k++) { const x = range(r, 10, W - 10), y = gy(x) + range(r, 36, 170); c.fillStyle = mix(p.earth[1], p.earth[0], range(r, 0.2, 0.9)); c.beginPath(); c.ellipse(x, y, range(r, 5, 26), range(r, 3, 11), range(r, -0.4, 0.4), 0, TAU); c.fill(); }
+    if (this.stage.id === 'gelanggang') { for (let x = -20; x < W + 20; x += 80) { c.fillStyle = x / 80 % 2 ? '#8a5a48' : '#7a4c42'; c.fillRect(x, 88, 78, 26); c.fillStyle = '#c08058'; c.fillRect(x, 88, 78, 5); c.fillStyle = '#5a3438'; c.fillRect(x + 20, 116, 78, 20); } }
+    else {
+      const band = new Path2D(); band.moveTo(-20, gy(-20) - 4); for (let x = -20; x <= W + 20; x += 10) band.lineTo(x, gy(x) - 5); for (let x = W + 20; x >= -20; x -= 10) band.lineTo(x, gy(x) + 15 + Math.sin((x + i * W) / 17) * 5 + Math.sin((x + i * W) / 7) * 2.4); c.fillStyle = p.grass[1]; c.fill(band);
+      for (let k = 0; k < 420; k++) { const t = k / 420, x = range(r, -10, W + 10), y = gy(x) + 14 - (1 - t) * 10; leaf(c, x, y, -Math.PI / 2 + range(r, -0.55, 0.55), range(r, 9, 25), t < 0.3 ? p.grass[0] : r() < 0.2 ? p.grass[3] : r() < 0.55 ? p.grass[2] : p.grass[1], 0.14); }
+      for (let k = 0; k < 9; k++) { const x = range(r, 0, W), y = gy(x) - 7; c.fillStyle = this.stage.id === 'jipang' ? '#c9a0ff' : this.stage.id === 'mentaok' ? '#a8f0e0' : pick(r, ['#fff6c0', '#ff9a7a', '#fff']); for (let a = 0; a < 5; a++) { c.beginPath(); c.arc(x + Math.cos(a / 5 * TAU) * 2.6, y + Math.sin(a / 5 * TAU) * 2.6, 2, 0, TAU); c.fill(); } }
+    }
+    this.chunks.set(i, img); return img;
+  }
+
+  platform(c: C2, w: number) {
+    const id = this.stage.id, st = id === 'jipang' ? mat('#5a5288', '#221c42') : id === 'mentaok' ? mat('#4a7070', '#16302f') : id === 'gelanggang' ? mat('#b06a4a', '#4a2430') : mat('#7d8a78', '#33403f'), h = w / 2;
+    cel(c, new Path2D(`M${-h},0 L${h},0 L${h - 8},20 L${h - 26},24 L${h - 34},38 L${-h + 34},38 L${-h + 26},24 L${-h + 8},20Z`), st, 2.4, -3, -7);
+    c.strokeStyle = st.shade; c.lineWidth = 2; for (let x = -h + 30; x < h - 10; x += 38) { c.beginPath(); c.moveTo(x, 3); c.lineTo(x - 3, 18); c.stroke(); }
+    if (id !== 'gelanggang') { const p = this.p.grass; const r = rng(w); for (let i = 0; i < w / 5; i++) leaf(c, -h + r() * w, 3, -Math.PI / 2 + range(r, -0.7, 0.7), range(r, 6, 17), pick(r, p.slice(1)), 0.16); c.strokeStyle = p[1]; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const x = -h + 14 + r() * (w - 28); c.beginPath(); c.moveTo(x, 20); c.quadraticCurveTo(x + 5, 40, x - 2, 44 + r() * 30); c.stroke(); } }
+  }
+
+  /** Prasasti bertulis; menyala sebelum dibaca. */
+  stone(c: C2, t: number, read: boolean) {
+    const m = mat('#8d938c', '#3d4448'); cel(c, new Path2D('M-46,8 L-50,-8 L50,-8 L46,8Z'), m, 2.4, -3, -4); cel(c, new Path2D('M-36,-6 C-42,-60 -40,-104 -26,-120 C-12,-134 14,-134 28,-120 C42,-104 42,-60 36,-6Z'), m, 2.6, -7, -4);
+    // rumusan pembuka prasasti Jawa Kuno, "swasti sakawarsatita", dalam aksara Kawi
+    c.fillStyle = read ? '#454d52' : '#ffc94e'; c.font = '15px "Noto Sans Kawi"'; c.textAlign = 'center'; if (!read) { c.shadowColor = '#ff9a20'; c.shadowBlur = 9 + Math.sin(t * 3) * 4; }
+    KAWI.forEach((q, r) => c.fillText(q, 0, -96 + r * 21));
+    c.shadowBlur = 0;
+  }
+}

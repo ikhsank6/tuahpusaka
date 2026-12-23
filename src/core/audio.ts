@@ -1,0 +1,123 @@
+import type { Ev, World } from '../game/world.ts';
+
+export interface Volumes { music: number; sfx: number; voice: number }
+interface Manifest { files: string[] }
+/** nama dasar -> [volume, variasi nada, jeda minimum antar bunyi (dtk)] */
+const SFX: Record<string, [number, number, number]> = {
+  warn: [0.45, 0, 0.25], land: [0.54, 0.1, 0.085], jump: [0.66, 0.09, 0.05], guling: [0.64, 0.1, 0.08], swap: [0.55, 0.05, 0.1],
+  slash1: [0.5, 0.12, 0.03], slash2: [0.5, 0.12, 0.03], heavy: [0.75, 0.08, 0.05], thrust: [0.6, 0.1, 0.05], hit1: [0.62, 0.14, 0.04], hit2: [0.62, 0.14, 0.04], hurt: [0.7, 0.08, 0.1], curse: [0.95, 0.05, 0.1], geni: [0.9, 0.05, 0.1], braja: [1, 0.04, 0.1],
+  thunder: [0.73, 0.08, 0.065], shield: [0.8, 0.03, 0.1], block: [0.75, 0.1, 0.06], maung: [0.95, 0.06, 0.2], dodge: [0.8, 0.04, 0.2], dash: [0.42, 0.12, 0.05], slam: [0.9, 0.08, 0.08], revive: [0.9, 0, 0.5], gong: [0.8, 0, 0.3], horse: [0.95, 0.04, 0.3], crow: [0.7, 0.1, 0.25], kill: [0.7, 0.1, 0.05], tap: [0.5, 0.05, 0.03],
+};
+
+/** Pemutar WebAudio. Berkas yang tidak ada dilewati, gim tetap jalan. */
+export class Sound {
+  private ctx: AudioContext | null = null; private bus: Record<keyof Volumes, GainNode> | null = null; private master!: GainNode; private buf = new Map<string, AudioBuffer>(); private last = new Map<string, number>();
+  private music: { name: string; src: AudioBufferSourceNode; g: GainNode } | null = null; private amb: { name: string; src: AudioBufferSourceNode; g: GainNode } | null = null; private speech: AudioBufferSourceNode | null = null; private wantMusic = ''; private wantAmb = '';
+  vol: Volumes = { music: 0.55, sfx: 0.8, voice: 1 }; muted = false; have = new Set<string>(); private an: AnalyserNode | null = null; private wave = new Uint8Array(256);
+
+  async load(base: string, onProgress: (done: number, all: number) => void) {
+    if (typeof OfflineAudioContext === 'undefined') return;
+    let list: string[];
+    try {
+      const r = await fetch(`${base}audio/manifest.json`);
+      if (!r.ok) return;
+      list = ((await r.json()) as Manifest).files;
+      if (!Array.isArray(list) || !list.length) return;
+    } catch { return; }
+    // Dekode saat memuat, terlepas dari kapan ketukan pertama membuka keluaran audio.
+    const decoder = new OfflineAudioContext(1, 1, 44100);
+    let n = 0; onProgress(0, list.length);
+    await Promise.all(list.map(async (f) => {
+      try {
+        const r = await fetch(`${base}audio/${f}.mp3`);
+        if (!r.ok) return;
+        this.buf.set(f, await decoder.decodeAudioData(await r.arrayBuffer()));
+        this.have.add(f);
+      } catch { /* satu berkas rusak tidak menghentikan pemuatan yang lain */ }
+      finally { onProgress(++n, list.length); }
+    }));
+    this.playMusic(this.wantMusic);
+    this.ambience(this.wantAmb);
+  }
+  /** Jika autoplay dibatasi, ketukan atau tombol pertama melanjutkan konteks yang sama. */
+  async unlock() {
+    if (typeof AudioContext === 'undefined') return;
+    if (this.ctx) { if (this.ctx.state === 'suspended') await this.ctx.resume(); return; }
+    const c = (this.ctx = new AudioContext());
+    this.master = c.createGain();
+    const lim = c.createDynamicsCompressor(), output = c.createGain();
+    lim.threshold.value = -10; lim.ratio.value = 8;
+    output.gain.value = 0.78; // Sisakan ruang untuk hentakan serentak sesudah kompresi.
+    this.master.connect(lim).connect(output).connect(c.destination);
+    const g = () => { const n = c.createGain(); n.connect(this.master); return n; }; this.bus = { music: g(), sfx: g(), voice: g() }; this.an = c.createAnalyser(); this.an.fftSize = 256; this.bus.voice.connect(this.an);
+    this.master.gain.value = this.muted ? 0 : 1;
+    for (const k of ['music', 'sfx', 'voice'] as const) this.bus[k].gain.value = this.vol[k] ** 1.5;
+    this.playMusic(this.wantMusic);
+    this.ambience(this.wantAmb);
+    if (c.state === 'suspended') await c.resume();
+  }
+  apply() { if (!this.ctx || !this.bus) return; const t = this.ctx.currentTime; for (const k of ['music', 'sfx', 'voice'] as const) this.bus[k].gain.setTargetAtTime(this.vol[k] ** 1.5, t, 0.05); this.master.gain.setTargetAtTime(this.muted ? 0 : 1, t, 0.03); }
+  sleep(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
+
+  sfx(name: string, x = 0, gain = 1) {
+    const { ctx: c, bus } = this, b = this.buf.get(name); if (!c || !bus || !b) return; const [v, det, gap] = SFX[name] ?? [0.7, 0, 0.03], t = c.currentTime; if (t - (this.last.get(name) ?? -9) < gap) return; this.last.set(name, t);
+    const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = b; s.playbackRate.value = 1 + (Math.random() * 2 - 1) * det; g.gain.value = v * gain; p.pan.value = Math.max(-0.8, Math.min(0.8, x)); s.connect(g).connect(p).connect(bus.sfx); s.start();
+  }
+  private track(name: string, to: GainNode, vol: number, fade: number, loop = true) { const c = this.ctx!, src = c.createBufferSource(), g = c.createGain(); src.buffer = this.buf.get(name)!; src.loop = loop; g.gain.value = 0; g.gain.setTargetAtTime(vol, c.currentTime, fade); src.connect(g).connect(to); src.start(); return { name, src, g }; }
+  private stop(o: { src: AudioBufferSourceNode; g: GainNode } | null, fade: number) { if (!o || !this.ctx) return; const t = this.ctx.currentTime; o.g.gain.setTargetAtTime(0, t, fade); o.src.stop(t + fade * 6); }
+  playMusic(name: string) {
+    this.wantMusic = name;
+    if (!this.ctx || !this.bus || this.music?.name === name) return;
+    this.stop(this.music, 0.5);
+    const opening = name === 'intro';
+    this.music = this.buf.has(name) ? this.track(name, this.bus.music, 1, opening ? 0.04 : 0.7, !opening) : null;
+    if (opening && this.music) {
+      const intro = this.music;
+      intro.src.onended = () => {
+        // Jangan timpa musik babak jika pemain langsung mulai bertarung.
+        if (this.music !== intro) return;
+        this.music = null;
+        this.playMusic('lirih');
+      };
+    }
+  }
+  ambience(name: string) { this.wantAmb = name; if (!this.ctx || !this.bus || this.amb?.name === name) return; this.stop(this.amb, 0.5); this.amb = this.buf.has(name) ? this.track(name, this.bus.sfx, 0.5, 0.8) : null; }
+  // Suara tokoh. Lamanya diketahui dari daftar, berkasnya baru diambil saat akan dipakai, jadi pembuka tetap cepat dan memori ponsel aman.
+  private lama: Record<string, number> = {}; private akar = ''; private rekaman = new Map<string, Promise<AudioBuffer | null>>(); private giliran = 0;
+  async daftarSuara(base: string) { try { const r = await fetch(`${base}audio/suara/daftar.json`); if (r.ok) { this.lama = (await r.json()) as Record<string, number>; this.akar = `${base}audio/suara/`; } } catch { /* tanpa rekaman, percakapan tetap terbaca */ } }
+  /** Ambil lebih dulu baris yang sebentar lagi diucapkan. */
+  siapkan(...nama: string[]) {
+    for (const n of nama) if (this.lama[n] && !this.rekaman.has(n)) this.rekaman.set(n, fetch(`${this.akar}${n}.mp3`).then((r) => r.arrayBuffer()).then((b) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(b)).catch(() => null));
+    for (const n of this.rekaman.keys()) { if (this.rekaman.size <= 24) break; this.rekaman.delete(n); }
+  }
+  /** Kembalikan durasi bicara dalam detik, 0 bila rekamannya tidak ada. */
+  say(name: string): number {
+    this.hush(); const c = this.ctx, d = this.lama[name]; if (!c || !d) return 0; const g = this.giliran; this.siapkan(name);
+    void this.rekaman.get(name)!.then((b) => { if (!b || !this.bus || g !== this.giliran) return; const s = c.createBufferSource(); s.buffer = b; s.connect(this.bus.voice); s.start(); this.speech = s; this.duck(true); s.onended = () => { if (this.speech === s) { this.speech = null; this.duck(false); } }; }); return d;
+  }
+  hush() { this.giliran++; try { this.speech?.stop(); } catch { /* sudah selesai */ } this.speech = null; this.duck(false); }
+  get speaking() { return !!this.speech; }
+  /** Kekerasan suara saat ini, dipakai menggerakkan mulut potret. */
+  level() { if (!this.an || !this.speech) return 0; this.an.getByteTimeDomainData(this.wave); let m = 0; for (const v of this.wave) m = Math.max(m, Math.abs(v - 128)); return Math.min(1, m / 60); }
+  private duck(on: boolean) { if (this.music && this.ctx) this.music.g.gain.setTargetAtTime(on ? 0.4 : 1, this.ctx.currentTime, 0.12); }
+
+  event(e: Ev, w: World, cam: number, hero: string) {
+    const pan = 'x' in e ? (e.x - cam) / 900 : 0;
+    switch (e.type) {
+      case 'slash': this.sfx(e.heavy ? 'heavy' : Math.random() < 0.5 ? 'slash1' : 'slash2', pan, e.who ? 0.7 : 1); break; case 'thrust': this.sfx('thrust', pan); break;
+      case 'hit': this.sfx(e.onPlayer ? 'hurt' : e.heavy || Math.random() < 0.5 ? 'hit1' : 'hit2', pan, e.ajian ? 0.55 : e.heavy ? 1.2 : e.dmg <= 3 ? 0.34 : 0.9); break; case 'echo': this.sfx('slash2', pan, 0.6); break;
+      case 'curse': case 'geni': case 'braja': case 'shield': case 'block': case 'maung': case 'dodge': case 'dash': case 'slam': case 'revive': this.sfx(e.type, pan); break;
+      case 'bolt': this.sfx('thunder', pan); break; case 'plunge': this.sfx('slam', pan); break; case 'tusuk': this.sfx('heavy', pan, 0.8); break;
+      case 'jump': case 'land': case 'guling': case 'swap': case 'warn': this.sfx(e.type, pan); break;
+      case 'fell': this.sfx('slam', pan, 0.6); break;
+      case 'rise': this.sfx('curse', pan, 0.55); break;
+      case 'heal': this.sfx('shield', pan, 0.4); break;
+      case 'clear': this.sfx('revive', 0, 0.68); break;
+      case 'dead': this.sfx('gong', 0, 0.72); break;
+      case 'fizzle': this.sfx('tap', pan); break;
+      case 'kill': this.sfx('kill', pan); break; case 'keris': this.sfx('thrust', pan); break; case 'stun': this.sfx('gong', pan); break; case 'wave': case 'boss': this.sfx('gong'); break; case 'phase': this.sfx('thunder', pan); break; case 'blink': this.sfx('dodge', pan, 0.7); break;
+      case 'summon': this.sfx(({ rimang: 'horse', kuda: 'horse', crows: 'crow', maung: 'maung', cakar: 'maung', hujan: 'thrust' } as Record<string, string>)[e.act ?? ''] ?? 'geni', pan); break; case 'cakar': this.sfx('heavy', pan); break; case 'tombak': this.sfx('thrust', pan); break; case 'lore': this.sfx('gong', 0, 0.5); break; case 'hadiah': this.sfx('gong'); break; case 'spit': this.sfx('geni', pan, 0.4); break;
+      case 'cast': this.sfx(`tarik${e.ajian}`, pan); if (e.ajian !== 4) this.say(`${hero}-aji${e.ajian}`); break; case 'cutin': this.say(`${hero}-aji4`); break; default: break;
+    }
+  }
+}
