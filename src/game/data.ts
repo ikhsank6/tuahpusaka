@@ -6,16 +6,20 @@ export type HeroId = keyof typeof PENJAGA;
 export const HEROES = Object.keys(PENJAGA) as HeroId[];
 
 export type AjianId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
-export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | Bos;
-export type Bos = 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya';
+export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | 'bhayangkara' | Bos;
+export type Bos = 'arok' | 'gajahmada' | 'siliwangi' | 'penangsang' | 'sutawijaya';
 /** Pusaka yang direbut dari tiap tokoh. */
-export const HADIAH: Record<Bos, PusakaId> = { arok: 'gandring', siliwangi: 'kujang', penangsang: 'kober', sutawijaya: 'plered' };
+export const HADIAH: Record<Bos, PusakaId> = { arok: 'gandring', gajahmada: 'palapa', siliwangi: 'kujang', penangsang: 'kober', sutawijaya: 'plered' };
 /** Ajian yang ikut berpindah tangan: ajian yang tadi dipakai tokoh itu melawanmu. */
-export const WARISAN: Record<Bos, AjianId> = { arok: 5, siliwangi: 6, penangsang: 9, sutawijaya: 11 };
+export const WARISAN: Record<Bos, AjianId> = { arok: 5, gajahmada: 4, siliwangi: 6, penangsang: 9, sutawijaya: 11 };
+/** Semua tokoh, menurut urutan ceritanya. */
+export const TOKOH = Object.keys(HADIAH) as Bos[];
 /** Punggawa: lawan bernama di tengah babak. Lebih liat, tidak mudah goyah, lebih rapat menyerang, dan menjaga satu ajian. */
 export const PUNGGAWA = { hp: 3.2, poise: 48, jeda: 0.7 };
 /** Musuh menguat tiap babak, seiring naiknya kesaktian pemain. */
 export const TANGGUH = { hp: 0.11, dmg: 0.12, sigap: 0.06 };
+/** Negeri yang disebut dalam sumpah Gajah Mada menurut Pararaton; tiap nama satu tombak. */
+export const NEGERI = ['Gurun', 'Seran', 'Tanjungpura', 'Haru', 'Pahang', 'Dompo', 'Bali', 'Sunda', 'Palembang', 'Tumasik'] as const;
 /** Tokoh yang ditebas beruntun akan menangkis lalu membalas. `kesal`: jumlah tebasan sebelum ia menangkis, di atas dan di bawah separuh nyawa.
  *  `tegar`: tambahan keseimbangannya tiap kali pernah dipatahkan. */
 export const TANGKIS = { kesal: [7, 5], lama: 0.8, balas: 0.22, tegar: 0.35 } as const;
@@ -57,11 +61,14 @@ export const PUSAKA: Record<PusakaId, { name: string; dmg: number; speed: number
   lurus: { name: 'Keris Tanpa Nama', dmg: 1, speed: 1, reach: 0.96, color: '#dfe8f2', core: '#ffffff', desc: 'Keris biasa tanpa riwayat. Cukup tajam untuk merebut pusaka pertamamu.' },
   kujang: { name: 'Kujang Kembar Siliwangi', dmg: 0.9, speed: 1.12, reach: 0.95, color: '#ffe2a0', core: '#ffffff', desc: 'Sepasang bilah putih dan hitam. Putih mengumpulkan tenaga, hitam melukai lebih dalam. Tebasan penutup memanggil maung bodas.' },
   gandring: { name: 'Keris Mpu Gandring', dmg: 1.2, speed: 0.95, reach: 1, color: '#ff6a1f', core: '#ffe2a8', desc: 'Berat dan membara. Setiap tebasan ketujuh meledakkan kutukan, dengan bayaran darah pemegangnya.' },
+  palapa: { name: 'Tombak Emas Gajah Mada', dmg: 1.08, speed: 0.92, reach: 1.24, color: '#2fd6b4', core: '#fff3c0', desc: 'Tombak berlapis emas dengan perisai bertatah intan. Perisainya menahan satu pukulan dari depan, lalu pulih sendiri.' },
   kober: { name: 'Keris Setan Kober', dmg: 0.85, speed: 1.25, reach: 1, color: '#9a4dff', core: '#f1d8ff', desc: 'Cepat dan haus. Bayangannya menebas dua kali, dan makin tajam saat pemegangnya terluka.' },
   plered: { name: 'Tombak Kiai Plered', dmg: 1.05, speed: 0.88, reach: 1.38, color: '#4fc3ff', core: '#ffffff', desc: 'Ujung tombak melukai lebih dalam. Jurus Pacu Kuda kini terbuka untuk semua pusaka.' },
 };
 
 export const PACU = { name: 'Pacu Kuda', cost: 40, duration: 4, speed: 620 };
+/** Perisai Gajah Mada: berapa detik ia pulih sesudah menahan satu pukulan. */
+export const TAMENG = 8;
 export const SHIELD_DURATION = 5.5;
 /** Berapa kali Pancasona membangkitkan dalam satu percobaan, dan nyawa yang kembali. */
 export const PANCASONA = { kali: 1, hp: 55 };
@@ -97,7 +104,7 @@ export function pasang(susun: readonly AjianId[], kelopak: number, id: AjianId):
 export function tempati(susun: readonly AjianId[], punya: ReadonlySet<AjianId>, id: AjianId): AjianId[] | null { if (susun.includes(id)) return [...susun]; const i = susun.findIndex((q) => !punya.has(q)); return i < 0 ? null : pasang(susun, i, id); }
 
 export interface Strike { wind: number; windClip: string; clip: string; dur: number; a0: number; a1: number; box: Box; dmg: number; kb: number; lunge: number; heavy?: boolean; arc?: Arc }
-export interface EnemyDef { hp: number; w: number; h: number; speed: number; range: number; poise: number; boss?: boolean; fly?: boolean; beast?: boolean; name: string; title?: string; strikes: Strike[]; rest: number }
+export interface EnemyDef { hp: number; w: number; h: number; speed: number; range: number; poise: number; boss?: boolean; fly?: boolean; beast?: boolean; /** memegang perisai: tebasan ringan dari depan tertahan */ perisai?: boolean; name: string; title?: string; strikes: Strike[]; rest: number }
 
 const arcA = (r: number, w: number): Arc => ({ r, from: 236, to: Math.max(14, Math.acos(Math.min(1, 118 / r)) * 57.3), w, cx: 10, cy: -112 });
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
@@ -111,6 +118,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     { wind: 0.86, windClip: 'ancang', clip: 'terjang', dur: 0.94, a0: 0.035, a1: 0.64, box: [-24, -148, 119, -10], dmg: 15, kb: 530, lunge: 850, heavy: true },
   ] },
   prajurit: { name: 'Prajurit Jipang', hp: 58, w: 46, h: 196, speed: 180, range: 205, poise: 0, rest: 1.3, strikes: [{ wind: 0.52, windClip: 'windB', clip: 'hitB', dur: 0.46, a0: 0.06, a1: 0.17, box: [10, -164, 236, -114], dmg: 11, kb: 280, lunge: 380 }, { wind: 0.56, windClip: 'windA', clip: 'hitA', dur: 0.5, a0: 0.07, a1: 0.17, box: [-10, -180, 190, -10], dmg: 12, kb: 280, lunge: 240, arc: arcA(176, 32) }] },
+  bhayangkara: { name: 'Bhayangkara', hp: 60, w: 50, h: 198, speed: 165, range: 195, poise: 0, rest: 1.35, perisai: true, strikes: [{ wind: 0.54, windClip: 'windB', clip: 'hitB', dur: 0.46, a0: 0.06, a1: 0.17, box: [10, -164, 226, -114], dmg: 10, kb: 260, lunge: 360 }, { wind: 0.5, windClip: 'windA', clip: 'hitA', dur: 0.5, a0: 0.07, a1: 0.17, box: [-10, -180, 180, -10], dmg: 11, kb: 300, lunge: 300, arc: arcA(168, 30) }] },
   banaspati: { name: 'Banaspati', hp: 34, w: 60, h: 70, speed: 210, range: 330, poise: 0, rest: 1.7, fly: true, strikes: [] },
   maung: { name: 'Maung Sancang', hp: 50, w: 92, h: 104, speed: 250, range: 270, poise: 0, rest: 1.25, beast: true, strikes: [{ wind: 0.55, windClip: 'windB', clip: 'hitB', dur: 0.56, a0: 0.05, a1: 0.32, box: [-20, -118, 96, 0], dmg: 11, kb: 280, lunge: 860 }] },
   rontek: { name: 'Buto Rontek', hp: 130, w: 86, h: 240, speed: 96, range: 175, poise: 55, rest: 1.4, strikes: [
@@ -120,6 +128,10 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     { wind: 0.46, windClip: 'windA', clip: 'hitA', dur: 0.3, a0: 0.06, a1: 0.16, box: [-20, -230, 190, 0], dmg: 14, kb: 200, lunge: 420, arc: arcA(172, 50) },
     { wind: 0.2, windClip: 'windB', clip: 'hitB', dur: 0.3, a0: 0.05, a1: 0.16, box: [0, -180, 220, -114], dmg: 14, kb: 200, lunge: 620 },
     { wind: 0.34, windClip: 'windSlam', clip: 'hitSlam', dur: 0.6, a0: 0.09, a1: 0.22, box: [-60, -240, 220, 20], dmg: 20, kb: 460, lunge: 220, heavy: true, arc: { r: 190, from: 262, to: 50, w: 64, cx: 10, cy: -118 } }] },
+  gajahmada: { name: 'Bayangan Gajah Mada', title: 'Mahapatih Majapahit', hp: 1150, w: 60, h: 232, speed: 205, range: 235, poise: 125, boss: true, rest: 0.72, strikes: [
+    { wind: 0.44, windClip: 'windB', clip: 'hitB', dur: 0.3, a0: 0.05, a1: 0.15, box: [20, -174, 285, -114], dmg: 13, kb: 200, lunge: 460 },
+    { wind: 0.24, windClip: 'windA', clip: 'hitA', dur: 0.32, a0: 0.05, a1: 0.15, box: [-30, -230, 230, 0], dmg: 13, kb: 200, lunge: 340, arc: arcA(206, 48) },
+    { wind: 0.36, windClip: 'windSlam', clip: 'hitSlam', dur: 0.6, a0: 0.09, a1: 0.22, box: [-60, -240, 240, 20], dmg: 19, kb: 480, lunge: 260, heavy: true, arc: { r: 208, from: 262, to: 50, w: 60, cx: 10, cy: -118 } }] },
   siliwangi: { name: 'Bayangan Prabu Siliwangi', title: 'Raja Pajajaran', hp: 1350, w: 58, h: 232, speed: 225, range: 172, poise: 125, boss: true, rest: 0.68, strikes: [
     { wind: 0.4, windClip: 'windA', clip: 'hitA', dur: 0.24, a0: 0.05, a1: 0.14, box: [-20, -230, 190, 0], dmg: 12, kb: 160, lunge: 430, arc: arcA(170, 44) },
     { wind: 0.13, windClip: 'windB', clip: 'hitB', dur: 0.24, a0: 0.05, a1: 0.14, box: [0, -180, 210, -114], dmg: 12, kb: 160, lunge: 600 },

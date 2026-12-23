@@ -2,7 +2,7 @@
 
 [Mainkan di GitHub Pages](https://ikhsank6.github.io/tuahpusaka/)
 
-Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Ratri, atau Jaka mendatangi bayangan Ken Arok, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, lalu memulangkan pusaka mereka satu per satu.
+Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Ratri, atau Jaka mendatangi bayangan Ken Arok, Gajah Mada, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, lalu memulangkan pusaka mereka satu per satu.
 
 Seluruh gambar dilukis lewat kode (Canvas 2D dan WebGL), tanpa berkas gambar.
 
@@ -47,6 +47,7 @@ Permainan dimulai dengan keris biasa dan satu ajian, Segara Geni. Sisanya direbu
 | Babak | Punggawa dan ajiannya | Tokoh | Pusaka dan ajiannya | Yang khas |
 |---|---|---|---|---|
 | Bara Lulumbang | Penunggu Lulumbang: Brajamusti | Ken Arok | Keris Mpu Gandring, Rengkah Gunung | Keris kutukan jatuh di jalan |
+| Lapangan Bubat | Bekel Bhayangkara: Lembu Sekilan | Gajah Mada, sesudah bertemu Hayam Wuruk | Tombak Sumpah Palapa, Gelap Ngampar | Perisai surya menahan tebasan, petir menyambar di jalan |
 | Maung Sancang | Maung Tua Sancang: Aji Gineng | Prabu Siliwangi | Kujang Kembar Siliwangi, Ajian Halimun | Cakar gaib menyambar di jalan |
 | Sungai Merah Jipang | Senapati Bengawan: Mliwis Putih | Arya Penangsang | Keris Setan Kober, Ngrogoh Sukma | Kuda menerjang di antara pertarungan |
 | Alas Mentaok | Bertahan sampai fajar | Sutawijaya | Tombak Kiai Plered, Ajian Dasendria | Tombak jatuh di jalan, lalu kepungan 42 detik |
@@ -80,6 +81,7 @@ Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar 
 ### Supaya tidak cukup asal tebas
 
 - Tokoh yang ditebas beruntun akan menangkis lalu membalas. Tahan dirimu, serang dari belakang, atau remukkan dengan Brajamusti.
+- Perisai surya Bhayangkara menahan tebasan ringan dari depan. Lewati dari belakang, angkat, atau pakai ajian. Tombak Sumpah Palapa memberimu perisai yang sama: menahan satu pukulan, lalu pulih sendiri.
 - Musuh menguat tiap babak, seiring naiknya kesaktianmu.
 - Pendekar Pamor menyusul tusukan tinggi dengan tebasan. Wira Turangga menerjang mengikuti panah di tanah: bergulinglah melewatinya.
 - Kendi ramuan jarang: hanya satu, menunggu di jalan menuju tokoh, sekali pakai, dan memulihkan 50 nyawa. Di Gelanggang Tanpa Akhir kendinya turun bersama tokoh, tiap lima gelombang.
@@ -95,6 +97,8 @@ Kesulitannya diukur dengan bot: `node tools/ukur.ts` menamatkan tiap babak berka
 Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, lakon wayang, atau tradisi lisan.
 
 - Kisah Mpu Gandring hanya ada di Pararaton, yang ditulis jauh sesudah zamannya.
+- Peristiwa Bubat (1357) diceritakan Pararaton dan kidung-kidung Sunda yang ditulis kemudian. Nagarakretagama, yang ditulis delapan tahun sesudahnya, tidak menyebutnya, dan sebagian sejarawan meragukannya.
+- Sumpah Palapa hanya ada di Pararaton. Penyesalan Gajah Mada dan permintaan Hayam Wuruk di gim ini rekaan kami, begitu pula nama tombaknya.
 - Kisah Siliwangi, maung, dan Sancang adalah tutur, dan versinya lebih dari satu.
 - Belum ditemukan sumber tertulis untuk Segara Geni, Gelap Ngampar, dan pasangan kujang hitam putih.
 - Dasendria menyatukan lima indra pengenal (buddhindriya) dan lima indra pelaku (karmendriya) dari ajaran Hindu. Aji Gineng dan Mliwis Putih diambil dari kisah Angling Dharma. Selebihnya adalah nama ajian dalam tutur dan cerita silat, dan bentuk jurusnya di gim ini rekaan kami.

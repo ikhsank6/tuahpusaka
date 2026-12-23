@@ -45,6 +45,8 @@ export const CLIPS: Record<string, Clip> = {
     { t: 0.55, p: { ...pelana, lean: 18, aF: [63, 60], wpn: 40 } },
     { t: 1, p: pelana, e: easeOut },
   ] },
+  // Orang yang ditemui di jalan: berdiri tegak, tangan satu di dada.
+  berdiri: breathe({ lean: 0, chest: 0, head: 0, aF: [-10, 24], aB: [18, 128], wpn: 10, lF: [-7, -10], lB: [10, 2] }, 1),
   jagaPamor: breathe({ lean: 2, chest: 0, aF: [44, 128], aB: [10, 50], wpn: 158, lF: [-18, -26], lB: [25, -6] }),
   jagaJaka: breathe({ lean: 4, chest: 0, head: 3, aF: [-40, 26], wpn: 66, aB: [46, 164], lF: [-42, -36], lB: [48, -8] }),
   run: run(24, true),
@@ -162,5 +164,7 @@ export const CLIPS: Record<string, Clip> = {
   windSlam: { dur: 0.6, keys: [{ t: 0, p: {} }, { t: 0.5, p: { lean: -18, chest: -26, aF: [186, 200], wpn: 250, aB: [178, 196], ...wide }, e: easeOut }, { t: 1, p: { lean: -22, chest: -30, y: -6, aF: [194, 210], wpn: 262, aB: [186, 206], ...wide } }] },
   hitSlam: { dur: 0.6, keys: [{ t: 0, p: { lean: -22, chest: -30, aF: [194, 210], wpn: 262, aB: [186, 206], ...wide } }, { t: 0.16, p: { lean: 50, chest: 56, head: -20, aF: [34, 14], wpn: 10, aB: [44, 20], lF: [-40, -84], lB: [84, -14] }, e: easeIn }, { t: 1, p: { lean: 46, chest: 50, head: -14, aF: [32, 14], wpn: 10, aB: [42, 20], lF: [-40, -84], lB: [82, -14] } }] },
   leap: { dur: 0.7, keys: [{ t: 0, p: { g: false, lean: 10, chest: 0, aF: [200, 220], wpn: 260, aB: [190, 210], lF: [60, -40], lB: [20, -70], tF: 30, tB: 40 } }, { t: 1, p: { g: false, lean: 4, chest: -16, aF: [222, 250], wpn: 292, aB: [200, 226], lF: [70, -50], lB: [30, -80], tF: 30, tB: 40 } }] },
+  // Pembawa tombak memanggil dengan mata tombak ke langit; dengan klip `summon` matanya akan menembus tanah.
+  seruTombak: { dur: 0.8, keys: [{ t: 0, p: {} }, { t: 0.4, p: { lean: -8, chest: -14, head: -12, aF: [58, 136], wpn: 178, aB: [0, 52], ...wide }, e: easeOut }, { t: 1, p: { lean: -10, chest: -16, head: -14, aF: [62, 142], wpn: 180, aB: [2, 56], ...wide } }] },
   summon: { dur: 0.8, keys: [{ t: 0, p: {} }, { t: 0.4, p: { lean: -8, chest: -14, head: -10, aF: [-40, -20], wpn: -20, aB: [150, 170], ...wide }, e: easeOut }, { t: 1, p: { lean: -10, chest: -16, head: -12, aF: [-44, -24], wpn: -24, aB: [158, 176], ...wide } }] },
 };

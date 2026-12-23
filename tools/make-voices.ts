@@ -10,7 +10,7 @@ import { DIALOG, KITAB, SHOUT, type Line } from '../src/game/lore.ts';
 
 const KUNCI = process.env.ELEVENLABS_API_KEY; if (!KUNCI) throw new Error('ELEVENLABS_API_KEY belum ada di .env.local');
 const API = 'https://api.elevenlabs.io/v1', DIR = join(import.meta.dirname, '../public/audio/suara'), PERIKSA = !process.argv.includes('--tanpa-periksa');
-const SUARA = { narator: 'JBFqnCBsd6RMkjVDRZzb', panji: 'SOYHLrjzK2X1ezoPC6cr', ratri: 'EXAVITQu4vr4xnSDxMaL', jaka: 'IKne3meq5aSn9XLyUdCD', arok: 'pNInz6obpgDQGcFmaJgB', siliwangi: 'pqHfZKP75CvOlQylNhV4', penangsang: 'N2lVS1w4EtoT3dr4eOWO', sutawijaya: 'TX3LPaxmHKxFdv7VOQHJ' };
+const SUARA = { narator: 'JBFqnCBsd6RMkjVDRZzb', panji: 'SOYHLrjzK2X1ezoPC6cr', ratri: 'EXAVITQu4vr4xnSDxMaL', jaka: 'IKne3meq5aSn9XLyUdCD', arok: 'pNInz6obpgDQGcFmaJgB', gajahmada: 'nPczCjzI2devNBz1zQrb', hayamwuruk: 'cjVigY5qzO86Huf0OWal', siliwangi: 'pqHfZKP75CvOlQylNhV4', penangsang: 'N2lVS1w4EtoT3dr4eOWO', sutawijaya: 'TX3LPaxmHKxFdv7VOQHJ' };
 type Tokoh = keyof typeof SUARA;
 const NADA: Record<string, string> = { calm: 'calm, resolute', angry: 'angry', shout: 'shouting', hurt: 'weak' };
 

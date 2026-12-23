@@ -2,6 +2,8 @@ import { TAU } from '../core/math.ts';
 import type { Entry } from '../game/lore.ts';
 import { Actor } from '../gfx/characters.ts';
 import { INK, cel, mat } from '../gfx/ink.ts';
+import { bertangkai } from '../gfx/keris.ts';
+import { lukisan } from '../gfx/pelaminan.ts';
 import { maung } from '../gfx/satwa.ts';
 import { ajianIcon, pusakaIcon } from './icons.ts';
 
@@ -9,13 +11,15 @@ const TAMPANG = { keris: 'lurus', mood: 'angry', power: 0, seam: 0 } as const;
 
 /** Gambar pembuka tiap halaman Kitab Pusaka. Semuanya dilukis dari bentuk yang sama dengan yang ada di dalam babak. */
 export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
-  cv.width = e.pusaka === 'plered' ? 900 : e.pusaka ? 640 : e.id === 'maung' ? 560 : e.id === 'mentaok' ? 520 : 360; cv.height = 256;
+  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' ? 560 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : 360; cv.height = 256;
   if (e.pusaka) { pusakaIcon(cv, e.pusaka); return; }
   if (e.ajian) { cv.width = 256; ajianIcon(cv, e.ajian, INK); return; }
   const c = cv.getContext('2d')!; c.lineJoin = c.lineCap = 'round';
   if (e.id === 'maung') { c.translate(300, 236); c.scale(1.9, 1.9); maung(c, 0.4, 'wind', 0); }
   else if (e.id === 'rawarontek') { const a = new Actor('rontek'); for (let i = 0; i < 40; i++) a.update('idle', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.98, 0.98); a.draw(c, 0, 0, 1, TAMPANG); }
   else if (e.id === 'mentaok') hutan(c);
+  else if (e.id === 'sumpah') { const a = new Actor('gajahmada'); for (let i = 0; i < 40; i++) a.update('tegak', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.74, 0.74); a.draw(c, 0, 0, 1, { ...TAMPANG, keris: 'palapa' }); }
+  else if (e.id === 'bubat') { c.save(); c.translate(150, 250); c.scale(1.24, 1.24); lukisan(c); c.restore(); const a = new Actor('hayamwuruk'); for (let i = 0; i < 40; i++) a.update('berdiri', 0.4, 0, 0, -1, 1 / 40, 0); c.translate(330, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, -1, { ...TAMPANG, mood: 'calm' }); }
   else if (e.id === 'saipi') angin(c);
   else kawung(c);
 }

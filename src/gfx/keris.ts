@@ -2,7 +2,10 @@ import { TAU } from '../core/math.ts';
 import { INK, cel, col, isOverride, limbPath, mat, poly } from './ink.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered';
+export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa';
+
+/** Pusaka bertangkai panjang; ukuran gambar dan gerak menangnya berbeda dari bilah genggam. */
+export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa';
 
 export const PUSAKA_LOOK = {
   // Senjata awal: keris lurus biasa, tanpa kinatah dan tanpa daya.
@@ -77,10 +80,46 @@ export function drawPlered(ctx: C2, t: number, power = 0) {
   if (!isOverride()) { ctx.strokeStyle = '#ffd873'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(106, 0); ctx.lineTo(176, 0.5); ctx.stroke(); ctx.strokeStyle = '#c9f4ff'; ctx.lineWidth = 1; ctx.stroke(PLERED); }
 }
 
+const PALAPA = new Path2D('M104,-6 C112,-17 126,-17 142,-11 C160,-5 176,-2 194,0 C176,2 160,5 142,11 C126,17 112,17 104,6Z');
+/** Tombak Gajah Mada: mata daun lebar berlapis emas dan landean pernis hijau tua. Kidung Sundayana menyebut tombaknya berlapis emas. */
+export function drawPalapa(ctx: C2, t: number, power = 0) {
+  halo(ctx, PALAPA, '#2fd6b4', t, power);
+  cel(ctx, limbPath({ x: -88, y: 0 }, { x: 96, y: 0 }, 3, 3.2), mat('#1f6a62', '#0b2c33'), 1.9, 0, -2);
+  cel(ctx, poly([[-96, -2.4], [-86, -4.6], [-80, -4], [-80, 4], [-86, 4.6], [-96, 2.4]]), mat('#ffd873', '#a86a1f'), 1.4, 0, -2.6);
+  for (const x of [-46, -40, 34, 40, 76]) cel(ctx, poly([[x - 2.4, -4], [x + 2.4, -4], [x + 2.4, 4], [x - 2.4, 4]]), mat('#ffd873', '#a86a1f'), 1.2, 0, -2);
+  // dua pita merah dan putih di leher tombak
+  for (const [i, m] of [[0, mat('#e0393b', '#86152c')], [1, mat('#fff6e4', '#c2b396')]] as const) { const w = Math.sin(t * 4.4 + i * 1.3) * 5; cel(ctx, new Path2D(`M${90 - i * 5},1 C${80 - i * 6 + w},12 ${72 - i * 8 - w},20 ${60 - i * 10 + w},${34 - i * 5} C${70 - i * 8 - w},${30 - i * 5} ${86 - i * 6 + w},18 ${97 - i * 5},3Z`), m, 1.3, -1, -2); }
+  cel(ctx, new Path2D('M84,-4 C90,-10 98,-9 108,-7 L108,7 C98,9 90,10 84,4Z'), mat('#ffe9a8', '#b3701f'), 1.8, 0, -3);
+  cel(ctx, PALAPA, mat('#ffe08a', '#b06f22'), 2, 0, -5);
+  if (isOverride()) return;
+  ctx.save(); ctx.clip(PALAPA); ctx.strokeStyle = '#8a5216'; ctx.lineWidth = 1.2;
+  ctx.stroke(new Path2D('M110,-1 C118,-10 126,-10 134,-4 M110,1 C118,10 126,10 134,4 M134,-4 C142,-8 150,-6 156,-1 M134,4 C142,8 150,6 156,1')); ctx.restore();
+  ctx.strokeStyle = '#fff8dc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(106, 0); ctx.lineTo(186, 0); ctx.stroke(); ctx.lineWidth = 1; ctx.stroke(PALAPA);
+}
+const BUNDAR = (() => { const p = new Path2D(); p.arc(0, 0, 33, 0, TAU); return p; })();
+/** Perisai bundar bertatah intan dengan delapan sinar surya. `redup` 1 = baru menahan pukulan dan belum pulih. */
+export function drawPerisai(ctx: C2, power = 0, redup = 0) {
+  if (!redup) halo(ctx, BUNDAR, '#2fd6b4', 0, power * 0.6);
+  cel(ctx, BUNDAR, redup ? mat('#8b8577', '#4a4450') : mat('#ffd873', '#a86a1f'), 2.2, -3, -4);
+  const dalam = new Path2D(); dalam.arc(0, 0, 26, 0, TAU); cel(ctx, dalam, redup ? mat('#3c5558', '#1c2a33') : mat('#1f8578', '#0b3a42'), 1.6, -3, -4);
+  const sinar: [number, number][] = []; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU - Math.PI / 2, r = i % 2 ? 9 : 22; sinar.push([Math.cos(a) * r, Math.sin(a) * r]); }
+  cel(ctx, poly(sinar), redup ? mat('#8b8577', '#4a4450') : mat('#ffe08a', '#b3701f'), 1.3, -1, -2);
+  const pusat = new Path2D(); pusat.arc(0, 0, 7.4, 0, TAU); cel(ctx, pusat, redup ? mat('#6b6670', '#38323f') : mat('#f2fffb', '#7fd8c8'), 1.5, -2, -2.4);
+  if (isOverride()) return;
+  ctx.fillStyle = redup ? '#6b6670' : '#eafff9'; for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU; ctx.fill(poly([[29.5, -2.8], [32, 0], [29.5, 2.8], [27, 0]].map(([x, y]) => [x! * Math.cos(a) - y! * Math.sin(a), x! * Math.sin(a) + y! * Math.cos(a)] as [number, number]))); }
+}
+const TAMENG = new Path2D('M0,-56 C12,-48 19,-32 20,-12 C21,14 16,38 0,56 C-16,38 -21,14 -20,-12 C-19,-32 -12,-48 0,-56Z');
+/** Tameng prajurit Bhayangkara: kayu lonjong merah tua dengan jalur putih dan tonjolan besi. */
+export function drawTameng(ctx: C2) {
+  cel(ctx, TAMENG, mat('#b2332f', '#5a1522'), 2.4, -4, -3); if (!isOverride()) { ctx.save(); ctx.clip(TAMENG); ctx.fillStyle = '#efe1c2'; ctx.fillRect(-30, -9, 60, 4); ctx.fillRect(-30, 6, 60, 4); ctx.fillStyle = '#5a1522'; ctx.fillRect(-1, -60, 2, 120); ctx.restore(); ctx.strokeStyle = '#e0b260'; ctx.lineWidth = 2; ctx.stroke(new Path2D('M0,-50 C9,-43 14,-30 15,-12 C16,12 12,33 0,49 C-12,33 -16,12 -15,-12 C-14,-30 -9,-43 0,-50Z')); }
+  const p = new Path2D(); p.ellipse(0, 1, 8.6, 10, 0, 0, TAU); cel(ctx, p, mat('#cfd3dc', '#565c6e'), 1.8, -2.4, -3);
+}
+
 /** Digambar pada ruang senjata: genggaman di (0,0), bilah ke arah +x. */
 export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'kujang') return drawKujang(ctx, true, t, power);
   if (id === 'plered') return drawPlered(ctx, t, power);
+  if (id === 'palapa') return drawPalapa(ctx, t, power);
   const k = PUSAKA_LOOK[id], p = blade(id);
   if (id !== 'lurus') halo(ctx, p, k.glow, t, power);
   cel(ctx, p, mat(k.lit, k.shade), 2, 0, -3);

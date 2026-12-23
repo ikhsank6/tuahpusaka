@@ -1,10 +1,10 @@
 import type { AjianId, Bos } from './data.ts';
 import type { PusakaId } from '../gfx/keris.ts';
 
-export type Who = 'narator' | 'hero' | Bos;
+export type Who = 'narator' | 'hero' | 'hayamwuruk' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', arok: 'Bayangan Ken Arok', siliwangi: 'Bayangan Prabu Siliwangi', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', arok: 'Bayangan Ken Arok', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
@@ -23,6 +23,25 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'arok', text: 'Senja itu aku sedang makan. Keris ini juga yang mengakhiriku. Ambillah, sebelum ia memilih raja berikutnya.', mood: 'hurt', dir: 'weak' },
     { who: 'hero', text: 'Kubawa. Kutukannya berhenti di sini.', mood: 'calm' },
     { who: 'narator', text: 'Nama Mpu Gandring hanya kita kenal dari Pararaton, kitab yang ditulis jauh sesudahnya. Selebihnya, ia hidup di mulut orang yang bercerita.' },
+  ],
+  introMajapahit: [{ who: 'narator', text: 'Lapangan Bubat, tahun 1357. Dari sini rombongan pengantin Sunda tidak pernah pulang.', dir: 'hushed' }],
+  hayamTemu: [
+    { who: 'hayamwuruk', text: 'Berhenti sebentar. Kau menginjak lapangan tempat aku semestinya menikah.', mood: 'calm', dir: 'sad, calm' },
+    { who: 'hero', text: 'Apa yang terjadi di sini?', mood: 'calm', dir: 'calm' },
+    { who: 'hayamwuruk', text: 'Dyah Pitaloka datang sebagai calon permaisuri. Patihku menyebutnya tanda takluk. Ayahnya memilih bertempur, dan semuanya gugur.', mood: 'hurt', dir: 'grieving' },
+    { who: 'hayamwuruk', text: 'Gajah Mada masih berjaga di ujung lapangan, terikat sumpahnya. Tolong, lepaskan ia.', mood: 'calm', dir: 'pleading' },
+  ],
+  gajahBefore: [
+    { who: 'gajahmada', text: 'Sebelum Nusantara kalah, aku tidak akan menikmati palapa. Aku belum boleh berhenti.', mood: 'angry', dir: 'stern' },
+    { who: 'hero', text: 'Yang membayarnya seorang pengantin.', mood: 'angry', dir: 'angry' },
+    { who: 'gajahmada', text: 'Sumpah tetap sumpah! Lewati perisaiku kalau kau sanggup!', mood: 'shout', dir: 'shouting' },
+  ],
+  gajahMid: [{ who: 'gajahmada', text: 'Sepuluh negeri kusebut, sepuluh tombak menjawab!', mood: 'shout', dir: 'shouting' }],
+  gajahAfter: [
+    { who: 'gajahmada', text: 'Aku menghitung negeri yang tunduk. Aku lupa menghitung yang kehilangan.', mood: 'hurt', dir: 'weak' },
+    { who: 'hayamwuruk', text: 'Letakkan, Gajah Mada. Sekarang kau boleh beristirahat.', mood: 'calm', dir: 'gentle' },
+    { who: 'hero', text: 'Tombakmu kupakai untuk menjaga.', mood: 'calm', dir: 'calm' },
+    { who: 'narator', text: 'Kisah Bubat datang dari Pararaton dan kidung. Nagarakretagama tidak menyebutnya, dan orang masih memperdebatkannya.', dir: 'hushed' },
   ],
   introSancang: [
     { who: 'narator', text: 'Leuweung Sancang. Menurut tutur Sunda, di hutan ini Prabu Siliwangi menghilang.' },
@@ -80,10 +99,22 @@ export const KITAB: Entry[] = [
     text: 'Ken Angrok memesan keris kepada Mpu Gandring di Lulumbang, lalu merebutnya sebelum selesai dan menikam sang empu. Hulunya masih kayu cangkring, lengkap dengan durinya. Kutukannya: Angrok, anak, dan cucunya, tujuh raja, akan mati oleh keris itu. Hanya Pararaton yang menceritakannya, dan kitab itu ditulis jauh sesudah zamannya.',
     singkat: 'Ken Arok memesannya, lalu menikam pembuatnya dengan keris itu juga.',
     play: 'Tebasan ketujuh meledakkan kutukan. Bayarannya darahmu sendiri.', source: 'Pararaton, edisi Brandes' },
+  { id: 'palapa', name: 'Tombak Emas Gajah Mada', basis: 'Naskah', pusaka: 'palapa',
+    text: 'Kidung Sundayana menggambarkan Gajah Mada di Bubat dengan lempeng dada emas, tombak berlapis emas, dan perisai bertatah intan. Kidung itu ditulis jauh sesudah peristiwanya. Tombaknya tidak diberi nama, jadi di sini kami menyebutnya menurut pemiliknya.',
+    singkat: 'Tombak berlapis emas milik Gajah Mada, beserta perisainya.',
+    play: 'Perisainya menahan satu pukulan dari depan, lalu pulih dalam delapan detik. Yang jatuh dari langit tetap harus kauhindari.', source: 'Kidung Sundayana lewat Wikipedia' },
   { id: 'kujang', name: 'Kujang Kembar Siliwangi', basis: 'Tradisi lisan', pusaka: 'kujang',
     text: 'Kujang adalah senjata khas Sunda. Dalam cerita tutur, maung bodas penjaga Prabu Siliwangi berdiam di hulunya, dan sang prabu menghilang di hutan Sancang. Pasangan hitam dan putih kami ambil dari tutur; sumber tertulisnya belum kami temukan.',
     singkat: 'Pusaka Prabu Siliwangi. Konon maung bodas berdiam di hulunya.',
     play: 'Bilah putih mengisi tenaga, bilah hitam melukai lebih dalam. Tebasan penutup memanggil maung bodas.', source: 'Good News From Indonesia; detikJabar' },
+  { id: 'bubat', name: 'Lapangan Bubat', basis: 'Naskah',
+    text: 'Pada 1357, menurut Pararaton, rombongan Kerajaan Sunda mengantar Dyah Pitaloka untuk dinikahi Hayam Wuruk. Gajah Mada menuntutnya sebagai tanda takluk, dan rombongan itu gugur di Bubat. Carita Parahyangan dan Kidung Sunda ikut mengisahkannya. Nagarakretagama, yang selesai pada 1365, sama sekali tidak menyebutnya, sehingga sebagian sejarawan meragukannya.',
+    singkat: 'Di lapangan ini rombongan pengantin Sunda gugur.',
+    play: 'Bhayangkara menahan tebasan ringan dari depan. Pakai tebasan keempat, ajian, atau serang dari belakang.', source: 'Pararaton, Carita Parahyangan, dan Kidung Sunda lewat Wikipedia' },
+  { id: 'sumpah', name: 'Sumpah Palapa', basis: 'Naskah',
+    text: 'Pararaton mencatat Gajah Mada bersumpah tidak akan amukti palapa sebelum Nusantara kalah: Gurun, Seran, Tanjungpura, Haru, Pahang, Dompo, Bali, Sunda, Palembang, dan Tumasik. Arti amukti palapa masih diperdebatkan. Ada yang membacanya sebagai rempah, ada yang membacanya sebagai istirahat.',
+    singkat: 'Gajah Mada pantang menikmati palapa sebelum Nusantara kalah.',
+    play: 'Di babak kedua ia menyebut sepuluh negeri. Tiap nama satu tombak, jatuh dalam dua barisan. Berdirilah di celahnya.', source: 'Pararaton lewat Wikipedia dan detikJatim' },
   { id: 'maung', name: 'Maung Sancang', basis: 'Tradisi lisan',
     text: 'Dalam tutur Sunda, Prabu Siliwangi masuk ke Leuweung Sancang di Garut dan menghilang. Ia dipercaya menjelma maung bodas, dan para pengikutnya menjadi maung penjaga hutan. Ada beberapa versi tentang siapa yang mengejarnya.',
     singkat: 'Para pengikut sang prabu dipercaya menjelma menjadi maung penjaga hutan.',

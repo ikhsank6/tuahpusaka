@@ -1,6 +1,6 @@
 import { approach, clamp, damp, lerp, rng, sign, type Rng } from '../core/math.ts';
 import type { PusakaId } from '../gfx/keris.ts';
-import { AIR_CHAIN, AJIAN, ENEMIES, GROUND_CHAIN, HADIAH, JURUS, LAMA, PACU, PANCASONA, PUNGGAWA, PUSAKA, RAMUAN, MOVES, SAKTI, SHIELD_DURATION, TAHAN, TANGGUH, TANGKIS, WARISAN, type AjianId, type Arc, type Bos, type Box, type EnemyDef, type EnemyKind, type Move, type MoveId, type Strike } from './data.ts';
+import { AIR_CHAIN, AJIAN, ENEMIES, GROUND_CHAIN, HADIAH, JURUS, LAMA, PACU, PANCASONA, PUNGGAWA, PUSAKA, RAMUAN, MOVES, NEGERI, SAKTI, SHIELD_DURATION, TAHAN, TAMENG, TANGGUH, TANGKIS, WARISAN, type AjianId, type Arc, type Bos, type Box, type EnemyDef, type EnemyKind, type Move, type MoveId, type Strike } from './data.ts';
 import { STAGES, URUT, bekalAjian, endlessWave, warisan, type Encounter, type Punggawa, type Spawn, type Stage, type StageId } from './stages.ts';
 
 export interface Cmd { mx: number; up: boolean; down: boolean; attack: boolean; attackHeld: boolean; jump: boolean; jumpHeld: boolean; dash: boolean; swap: boolean; ride: boolean; ajian: 0 | AjianId }
@@ -45,7 +45,7 @@ export interface Player {
   /** menunduk; serangan setinggi dada lewat di atasnya */
   duck: boolean; /** menghindar di tanah: berguling, bukan melesat */ roll: boolean; /** waktu sejak tolakan dari tanah */ lompatT: number;
   /** sisa detik tiap ajian penguat diri */ halimun: number; sukma: number; gineng: number; dasa: number;
-  /** lama tebasan ditahan */ isi: number; /** Kitiran sudah dipakai di lompatan ini */ kitiran: boolean;
+  /** lama tebasan ditahan */ isi: number; /** Kitiran sudah dipakai di lompatan ini */ kitiran: boolean; /** detik sampai perisai Gajah Mada pulih; 0 berarti siap */ tameng: number;
 }
 type EState = 'spawn' | 'move' | 'wind' | 'act' | 'rest' | 'hurt' | 'air' | 'down' | 'getup' | 'rontek' | 'stun' | 'leap' | 'dash' | 'cast' | 'dead';
 export interface Enemy {
@@ -59,14 +59,14 @@ export interface Enemy {
 export interface Shot { id: number; kind: 'geni' | 'maung' | 'tusuk' | 'ember' | 'crow' | 'wave' | 'keris' | 'horse' | 'rengkah' | 'mliwis' | 'purnama'; x: number; y: number; vx: number; vy: number; t: number; life: number; foe: boolean; dmg: number; hit: Set<number>; hp: number; dist: number; ajian?: AjianId }
 export interface Ramuan { x: number; y: number; vx: number; vy: number; t: number }
 export interface Fire { x: number; t: number; life: number; foe: boolean; tick: number; size: number }
-export interface Mark { x: number; t: number; dur: number; kind: 'keris' | 'cakar' | 'tombak' | 'leap' | 'horse' | 'line'; dir: number; w: number }
+export interface Mark { x: number; t: number; dur: number; kind: 'keris' | 'cakar' | 'tombak' | 'petir' | 'leap' | 'horse' | 'line'; dir: number; w: number; /** negeri yang disebut bersama tombaknya */ nama?: string }
 
 /** Jarak sukma dari raganya. */
 export const SUKMA = 128;
 const G = 2300, GULING = 0.36;
 /** Serangan yang dibawa binatang; Aji Gineng membuatnya lewat begitu saja. */
 const HEWAN = new Set<Shot['kind']>(['maung', 'crow', 'horse']);
-const AURA: Partial<Record<EnemyKind, string>> = { pamor: '#ffbe48', arok: '#ff5a1c', siliwangi: '#ffe2a0', penangsang: '#9a4dff', sutawijaya: '#4fc3ff' };
+const AURA: Partial<Record<EnemyKind, string>> = { pamor: '#ffbe48', arok: '#ff5a1c', gajahmada: '#2fd6b4', siliwangi: '#ffe2a0', penangsang: '#9a4dff', sutawijaya: '#4fc3ff' };
 const over = (ax0: number, ay0: number, ax1: number, ay1: number, bx0: number, by0: number, bx1: number, by1: number) => ax0 < bx1 && ax1 > bx0 && ay0 < by1 && ay1 > by0;
 
 export interface Save { enc: number; x: number; ajian: AjianId[]; read: string[]; keris: PusakaId[]; held: PusakaId; panca: boolean }
@@ -92,7 +92,7 @@ export class World {
     const x = from?.x ?? (this.stage.endless ? 850 : 120);
     this.p = {
       x, y: this.stage.ground(x), vx: 0, vy: 0, face: 1, ground: true, st: 'free', t: 0, hp: nyawa, maxHp: nyawa, energy: 50, keris: from?.held ?? this.keris[this.keris.length - 1]!, hits7: 0, black: false,
-      move: null, hitSet: new Set(), chain: 0, chainT: 0, airJumps: 1, airSwings: 0, airDash: true, dashCd: 0, inv: 0.5, dodgeLock: false, shield: 0, ajian: 0, fired: false, pancasona: PANCASONA.kali, anim: 'idle', animT: 0, landT: 0, duck: false, roll: false, lompatT: 9, halimun: 0, sukma: 0, gineng: 0, dasa: 0, isi: 0, kitiran: false,
+      move: null, hitSet: new Set(), chain: 0, chainT: 0, airJumps: 1, airSwings: 0, airDash: true, dashCd: 0, inv: 0.5, dodgeLock: false, shield: 0, ajian: 0, fired: false, pancasona: PANCASONA.kali, anim: 'idle', animT: 0, landT: 0, duck: false, roll: false, lompatT: 9, halimun: 0, sukma: 0, gineng: 0, dasa: 0, isi: 0, kitiran: false, tameng: 0,
     };
   }
 
@@ -138,6 +138,8 @@ export class World {
       p.hp = Math.min(p.maxHp, p.hp + 35); p.energy = Math.min(100, p.energy + 30);
       this.ev({ type: 'lore', id: st.lore, unlock: baru });
     }
+    const temu = s.temu?.find((q) => !this.read.has(q.dialog) && Math.abs(p.x - q.x) < 130);
+    if (temu && !this.arena && p.ground && p.st !== 'down') { this.read.add(temu.dialog); p.vx = 0; p.move = null; this.setP('free'); this.anim('idle'); p.face = sign(temu.x + 60 - p.x); this.ev({ type: 'dialog', id: temu.dialog }); }
     const enc: Encounter | undefined = s.encounters[this.enc];
     if (!enc && s.boss && !this.kendi) { this.kendi = true; const x = s.boss.x - RAMUAN.jarak; this.ramuan = [{ x, y: this.floor(x), vx: 0, vy: 0, t: 0 }]; }
     if (!this.arena) {
@@ -182,7 +184,7 @@ export class World {
   private rintangan(dt: number) {
     const p = this.p, r = this.stage.rintang?.find((q) => p.x > q.x0 && p.x < q.x1); if (!r || p.st === 'down' || (this.rintangT -= dt) > 0) return; this.rintangT = r.tiap;
     if (r.jenis === 'kuda') { this.marks.push({ x: p.x + 1100, t: 0, dur: 0.85, kind: 'horse', dir: -1, w: 1900 }); this.ev({ type: 'warn', x: p.x + 420, y: this.floor(p.x + 420) - 250, kind: 'turangga' }); this.tunda.push({ t: 0.8, f: () => this.shoot('horse', this.p.x + 1050, 0, -1050, 0, 2.2, true, 13) }); }
-    else this.marks.push({ x: p.x + p.vx * 0.55, t: 0, dur: 0.72, kind: r.jenis, dir: 1, w: r.jenis === 'cakar' ? 56 : 44 });
+    else this.marks.push({ x: p.x + p.vx * 0.55, t: 0, dur: 0.72, kind: r.jenis, dir: 1, w: r.jenis === 'cakar' ? 56 : r.jenis === 'petir' ? 62 : 44 });
   }
 
   /** Pusaka milik tokoh yang rebah berpindah tangan; keris biasa pun disimpan. */
@@ -209,7 +211,7 @@ export class World {
 
   private stepPlayer(dt: number, c: Cmd) {
     const p = this.p, b = this.buf, k = PUSAKA[p.keris];
-    p.t += dt; p.animT += dt; p.inv = Math.max(0, p.inv - dt); p.dashCd = Math.max(0, p.dashCd - dt); p.shield = Math.max(0, p.shield - dt); p.landT = Math.max(0, p.landT - dt); p.lompatT += dt;
+    p.t += dt; p.animT += dt; p.inv = Math.max(0, p.inv - dt); p.dashCd = Math.max(0, p.dashCd - dt); p.shield = Math.max(0, p.shield - dt); p.landT = Math.max(0, p.landT - dt); p.tameng = Math.max(0, p.tameng - dt); p.lompatT += dt;
     p.halimun = Math.max(0, p.halimun - dt); p.sukma = Math.max(0, p.sukma - dt); p.gineng = Math.max(0, p.gineng - dt); p.dasa = Math.max(0, p.dasa - dt);
     p.energy = Math.min(100, p.energy + dt * 2.2 * (1 + SAKTI.tenaga * this.tingkat)); p.chainT -= dt; if (p.chainT <= 0) p.chain = 0;
     const act = !this.over && p.st !== 'dead' && p.st !== 'down';
@@ -408,6 +410,8 @@ export class World {
       if (o.ajian === 2) { e.poise = 0; this.goyah(e, dir); } // Brajamusti meremukkan pertahanan
       else if (!o.ajian && dir === -e.face) { this.hitstop = Math.max(this.hitstop, 0.06); p.vx = -dir * 380; this.ev({ type: 'block', x: hx, y: hy, dir: -dir }); if (!e.hitDone) { e.hitDone = true; e.t = Math.max(e.t, TANGKIS.lama - 0.16); } return; }
     }
+    // Perisai Bhayangkara: tebasan ringan dari depan tertahan. Tebasan berat, angkatan, ajian, atau pukulan dari belakang menembusnya.
+    if (e.def.perisai && o.blade && !o.heavy && !o.launcher && dir === -e.face && p.halimun <= 0 && (e.st === 'move' || e.st === 'rest' || e.st === 'wind')) { this.hitstop = Math.max(this.hitstop, 0.03); p.vx = -dir * 170; this.ev({ type: 'block', x: hx - dir * 20, y: hy, dir: -dir }); return; }
     if (o.blade) {
       if (p.keris === 'kober') { dmg *= 1 + (1 - p.hp / p.maxHp) * 0.8; this.echoes.push({ t: 0.13, id: e.id, dmg: dmg * 0.32 }); if (p.hp < p.maxHp * 0.5) { p.hp = Math.min(p.maxHp, p.hp + dmg * 0.07); } }
       else if (p.keris === 'plered') { if (Math.abs(e.x - p.x) > 165) { dmg *= 1.45; o = { ...o, heavy: true }; } }
@@ -453,7 +457,7 @@ export class World {
   private kill(e: Enemy, dir: number, rontek = false) {
     this.setE(e, 'dead'); e.anim = e.def.boss ? 'kneel' : 'air'; e.strike = null; this.kills++; this.p.energy = Math.min(100, this.p.energy + 6);
     this.ev({ type: 'kill', x: e.x, y: e.y - (e.def.fly ? 0 : e.def.h * 0.5), dir, kind: e.kind, rontek });
-    if (e.def.boss) { if (!this.keris.includes(HADIAH[e.kind as Bos])) this.naik = 0.6; this.hitstop = 0.3; this.slow = 1.6; this.shots = this.shots.filter((s) => !s.foe); this.fires = this.fires.filter((f) => !f.foe); this.marks = []; if (this.stage.endless) this.anugerah(e.kind as Bos); }
+    if (e.def.boss) { if (!this.keris.includes(HADIAH[e.kind as Bos])) this.naik = 0.6; this.hitstop = 0.3; this.slow = 1.6; this.shots = this.shots.filter((s) => !s.foe); this.fires = this.fires.filter((f) => !f.foe); this.marks = []; if (this.stage.endless) this.anugerah(e.kind as Bos); else for (const o of this.foes) if (o !== e && o.st !== 'dead') { const d = sign(o.x - e.x); this.kill(o, d); o.vx = d * 420; o.vy = -360; o.ground = false; o.y -= 3; } }
     if (e.pun) this.rebutAjian(e.pun, e);
   }
 
@@ -502,11 +506,13 @@ export class World {
     if (id === 4) { const c = this.arena ? (this.arena.x0 + this.arena.x1) / 2 : p.x; const alive = this.foes.filter((e) => e.st !== 'dead'); for (let i = 0; i < 9; i++) { const t = alive[i % Math.max(1, alive.length)]; this.bolts.push({ t: i * 0.09, x: t && i < 6 ? t.x + (this.r() - 0.5) * 40 : c + (this.r() - 0.5) * 1200 }); } }
   }
 
-  hurtPlayer(dmg: number, dir: number, kb: number, src?: Enemy): boolean {
+  /** `atas`: jatuh dari langit atau membakar dari tanah, jadi tidak bisa ditahan perisai. */
+  hurtPlayer(dmg: number, dir: number, kb: number, src?: Enemy, atas = false): boolean {
     const p = this.p; if (this.over || p.st === 'down' || p.st === 'dead') return false;
     if (p.st === 'dash') { if (!p.dodgeLock && p.t < 0.2) { p.dodgeLock = true; this.slow = 1; p.inv = 0.5; p.energy = Math.min(100, p.energy + 14); this.ev({ type: 'dodge', x: p.x, y: p.y - 110, dir: p.face }); } return false; }
     if (p.inv > 0) return false;
     if (p.shield > 0) { p.inv = 0.2; this.hitstop = 0.06; this.ev({ type: 'block', x: p.x - dir * 50, y: p.y - 110, dir }); if (src && !src.def.boss) this.push(src, -dir, 420, 0); else if (src) src.poise -= 22; return true; }
+    if (p.keris === 'palapa' && p.tameng <= 0 && !atas && dir === -p.face && p.st !== 'ride') { p.tameng = TAMENG; p.inv = 0.4; p.vx = dir * 240; this.hitstop = 0.08; this.ev({ type: 'block', x: p.x - dir * 46, y: p.y - 110, dir }); if (src && !src.def.boss) this.push(src, -dir, 340, 0); return true; }
     dmg = Math.round(dmg * this.galak); p.hp -= dmg; this.taken += dmg; p.inv = 0.75; this.combo = 0; this.hitstop = 0.07; p.move = null; this.ev({ type: 'hit', x: p.x, y: p.y - 110, dir, dmg, heavy: dmg > 13, color: '#ff3b4a', onPlayer: true });
     p.vx = dir * kb; p.face = -dir;
     if (p.hp <= 0) {
@@ -594,6 +600,7 @@ export class World {
   private bossPick(e: Enemy, dist: number) {
     const p2 = e.phase === 2, far = dist > 220, opts = ({
       arok: [['combo', dist < 260 ? 4 : 0.6], ['leap', far ? 3 : 1], ['wave', far ? 2 : 0.6], ['rengkah', p2 ? 2.4 : 1.2], ['tujuh', p2 ? 2.2 : 0]],
+      gajahmada: [['combo', dist < 320 ? 4 : 0.6], ['blink', far ? 2.6 : 1.2], ['gelap', p2 ? 2 : 1.5], ['sumpah', p2 ? 3 : 0], ['laskar', this.foes.some((o) => o.kind === 'bhayangkara' && o.st !== 'dead') ? 0 : p2 ? 1.6 : 1.1]],
       siliwangi: [['combo', dist < 260 ? 4 : 0.5], ['maung', far ? 2.8 : 1.2], ['leap', far ? 2.2 : 0.9], ['cakar', p2 ? 2 : 0.9], ['halimun', p2 ? 2.6 : 1.1]],
       penangsang: [['combo', dist < 260 ? 4 : 0.5], ['blink', 2.6], ['crows', far ? 2 : 0.8], ['rimang', p2 ? 2.2 : 1.1], ['sukma', e.sukma > 0 ? 0 : p2 ? 3 : 1]],
       sutawijaya: [['combo', dist < 340 ? 4 : 0.6], ['blink', 2], ['hujan', p2 ? 2.6 : 1.2], ['kuda', p2 ? 2 : 1], ['dasa', e.dasa > 0 ? 0 : p2 ? 3 : 0.8]],
@@ -605,7 +612,7 @@ export class World {
     this.setE(e, act === 'leap' ? 'leap' : act === 'blink' ? 'dash' : 'cast'); this.ev({ type: 'warn', x: e.x, y: e.y - e.def.h - 14, kind: e.kind });
     if (act === 'leap') { e.anim = 'windSlam'; e.tx = e.x; }
     if (act === 'blink') { e.anim = 'windB'; }
-    if (act !== 'leap' && act !== 'blink') { e.anim = 'summon'; this.ev({ type: 'summon', x: e.x, y: e.y - 200, kind: e.kind, dir: e.face, act }); }
+    if (act !== 'leap' && act !== 'blink') { e.anim = e.kind === 'gajahmada' || e.kind === 'sutawijaya' ? 'seruTombak' : 'summon'; this.ev({ type: 'summon', x: e.x, y: e.y - 200, kind: e.kind, dir: e.face, act }); }
   }
 
   private bossAct(e: Enemy, dt: number, dir: number) {
@@ -644,6 +651,15 @@ export class World {
     } else if (e.act === 'dasa') { // sepuluh indra menyatu: semua geraknya lebih cepat
       e.vx = 0; e.face = dir; if (!e.count && e.t > 0.6) { e.count = 1; e.dasa = p2 ? 7 : 5; this.ev({ type: 'dasa', x: e.x, y: e.y - 105, dir: e.face }); }
       if (e.t > 1) done(0.4);
+    } else if (e.act === 'gelap') { // sumpah yang menggelegar: petir memburu tempat pemain berdiri
+      e.vx = 0; e.face = dir; const n = p2 ? 5 : 3; if (e.count < n && e.t > 0.55 + e.count * 0.34) { e.count++; this.marks.push({ x: clamp(p.x + p.vx * 0.3, a.x0 + 20, a.x1 - 20), t: 0, dur: 0.64, kind: 'petir', dir: 1, w: 62 }); }
+      if (e.t > 1.05 + n * 0.34) done();
+    } else if (e.act === 'sumpah') { // sepuluh negeri, sepuluh tombak: dua barisan, dengan celah selebar satu langkah
+      e.vx = 0; e.face = dir; if (e.count < 2 && e.t > 0.7 + e.count * 1.15) { for (let i = 0; i < 5; i++) this.marks.push({ x: clamp(p.x + p.vx * 0.15 + (i - 2) * 152, a.x0 + 20, a.x1 - 20), t: -i * 0.05, dur: 0.86, kind: 'tombak', dir: 1, w: 44, nama: NEGERI[e.count * 5 + i] }); e.count++; }
+      if (e.t > 3) done(1.2);
+    } else if (e.act === 'laskar') { // memanggil dua Bhayangkara
+      e.vx = 0; e.face = dir; if (!e.count && e.t > 0.6) { e.count = 1; for (const s of [-1, 1]) this.spawn({ k: 'bhayangkara', dx: s * 430 }, p.x); }
+      if (e.t > 1.1) done(1.1);
     } else if (e.act === 'maung') {
       e.vx = 0; if (e.t < 0.6) e.face = dir;
       const n = p2 ? 2 : 1; if (e.count < n && e.t > 0.7 + e.count * 0.55) { e.count++; e.face = dir; e.anim = 'hitA'; e.animT = 0; this.shoot('maung', e.x + e.face * 70, this.floor(e.x), e.face * 840, 0, 1.3, true, 15); this.ev({ type: 'maung', x: e.x, y: e.y, dir: e.face }); }
@@ -741,7 +757,7 @@ export class World {
     const p = this.p;
     for (const f of this.fires) {
       f.t += dt; f.tick -= dt; if (f.t < 0.06 || f.t > f.life - 0.25) continue;
-      if (f.foe) { if (Math.abs(p.x - f.x) < 30 && p.y > this.floor(f.x) - 60) this.hurtPlayer(7, sign(p.x - f.x), 180); }
+      if (f.foe) { if (Math.abs(p.x - f.x) < 30 && p.y > this.floor(f.x) - 60) this.hurtPlayer(7, sign(p.x - f.x), 180, undefined, true); }
       else if (f.tick <= 0) { f.tick = 0.38; for (const e of this.foes) if (e.st !== 'dead' && e.st !== 'rontek' && e.st !== 'spawn' && e.burn <= 0 && Math.abs(e.x - f.x) < 40 && e.y > this.floor(f.x) - 90) { e.burn = 0.38; e.hp -= 3; e.flash = 0.05; this.ev({ type: 'hit', x: e.x, y: e.y - 60, dir: 1, dmg: 3, heavy: false, color: '#ff8a2a' }); if (e.hp <= 0) this.finish(e, sign(e.x - p.x), { launcher: false, lift: 200, kb: 100 }); } }
     }
     this.fires = this.fires.filter((f) => f.t < f.life);
@@ -759,7 +775,7 @@ export class World {
     this.gema = this.gema.filter((q) => q.t > 0);
     for (const b of this.bolts) { b.t -= dt; if (b.t <= 0) { this.ev({ type: 'bolt', x: b.x, y: this.floor(b.x) }); for (const e of [...this.foes]) if (e.st !== 'dead' && e.st !== 'spawn' && Math.abs(e.x - b.x) < 95) this.strikeFoe(e, 19, sign(e.x - this.p.x), { kb: 80, lift: 420, heavy: true, stop: 0.03, launcher: true, blade: false, ajian: 4 }); } }
     this.bolts = this.bolts.filter((b) => b.t > 0);
-    for (const m of this.marks) { m.t += dt; if (m.t >= m.dur && (m.kind === 'keris' || m.kind === 'cakar' || m.kind === 'tombak')) { this.ev({ type: m.kind, x: m.x, y: this.floor(m.x) }); if (Math.abs(this.p.x - m.x) < (m.kind === 'cakar' ? 52 : 40) && (m.kind !== 'cakar' || this.p.y > this.floor(m.x) - 150)) this.hurtPlayer(11, sign(this.p.x - m.x), 160); } }
+    for (const m of this.marks) { m.t += dt; if (m.t >= m.dur && (m.kind === 'keris' || m.kind === 'cakar' || m.kind === 'tombak' || m.kind === 'petir')) { this.ev({ type: m.kind === 'petir' ? 'bolt' : m.kind, x: m.x, y: this.floor(m.x) }); if (Math.abs(this.p.x - m.x) < (m.kind === 'cakar' ? 52 : m.kind === 'petir' ? 56 : 40) && (m.kind !== 'cakar' || this.p.y > this.floor(m.x) - 150)) this.hurtPlayer(m.kind === 'petir' ? 13 : 11, sign(this.p.x - m.x), 160, undefined, true); } }
     this.marks = this.marks.filter((m) => m.t < m.dur);
   }
 }

@@ -44,7 +44,7 @@ export function charge(c: C2, hero: Actor, id: AjianId, keris: PusakaId, t: numb
   const diri = id === 3 || id === 6 || id === 9 || id === 11, langit = id === 4 || id === 8;
   if (diri) { x = 0; y = id === 11 ? -250 : -108; }
   if (langit) {
-    const len = keris === 'plered' ? 191 : keris === 'kujang' ? 122 : PUSAKA_LOOK[keris].len + 9;
+    const len = keris === 'plered' || keris === 'palapa' ? 191 : keris === 'kujang' ? 122 : PUSAKA_LOOK[keris].len + 9;
     const { b } = hero.weaponTip(0, 0, 1, len, keris === 'kujang' ? 32 : 0);
     x = b.x; y = b.y;
   }

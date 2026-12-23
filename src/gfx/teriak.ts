@@ -29,6 +29,9 @@ export const SERU: Record<string, Seru> = {
   cakar: { latin: 'CAKAR MAUNG', aksara: 'ꦕꦏꦂꦩꦲꦸꦁ', color: '#ffc02e', core: '#fffbe0', size: 0.8 },
   hujan: { latin: 'HUJAN TOMBAK', aksara: 'ꦲꦸꦗꦤ꧀ꦠꦺꦴꦩ꧀ꦧꦏ꧀', color: '#4fc3ff', core: '#ffffff', size: 0.8 },
   kuda: { latin: 'KUDA BETINA', aksara: 'ꦏꦸꦢꦧꦼꦠꦶꦤ', color: '#4fc3ff', core: '#ffffff', size: 0.8 },
+  sumpah: { latin: 'SUMPAH PALAPA', aksara: 'ꦱꦸꦩ꧀ꦥꦃꦥꦭꦥ', color: '#1fb89a', core: '#fff3c0', size: 0.8 },
+  laskar: { latin: 'BHAYANGKARA', aksara: 'ꦧꦪꦁꦏꦫ', color: '#1fb89a', core: '#fff3c0', size: 0.8 },
+  gelap: { latin: 'GELAP NGAMPAR', aksara: 'ꦒꦼꦭꦥ꧀ꦔꦩ꧀ꦥꦂ', color: '#1fb89a', core: '#fff3c0', size: 0.76 },
   crows: { latin: 'GAGAK KOBER', aksara: 'ꦒꦒꦏ꧀ꦏꦺꦴꦧꦼꦂ', color: '#a35bff', core: '#f1dcff', size: 0.8 },
   rimang: { latin: 'GAGAK RIMANG', aksara: 'ꦒꦒꦏ꧀ꦫꦶꦩꦁ', color: '#a35bff', core: '#f1dcff', size: 0.8 },
 };

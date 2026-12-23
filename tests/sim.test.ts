@@ -261,7 +261,7 @@ test('tiap bos memberi pusaka miliknya, dan pusaka itu terbawa ke babak berikutn
     kalahkanBos(w); assert.equal(w.over, 'clear'); const h = w.events.find((e) => e.type === 'hadiah'); assert.ok(h && h.type === 'hadiah'); assert.equal(h.pusaka, HADIAH[s.boss.k]); assert.ok(!punya.includes(h.pusaka), `${h.pusaka} sudah dimiliki`);
     assert.ok(!w.keris.includes('lurus'), 'keris biasa disimpan sesudah punya pusaka'); punya = [...w.keris]; dapat.push(h.pusaka);
   }
-  assert.deepEqual(dapat, ['gandring', 'kujang', 'kober', 'plered']); assert.deepEqual(new World('gelanggang', undefined, 1, punya).keris, punya);
+  assert.deepEqual(dapat, ['gandring', 'palapa', 'kujang', 'kober', 'plered']); assert.deepEqual(new World('gelanggang', undefined, 1, punya).keris, punya);
 });
 
 test('tiap tokoh yang baru dikalahkan menaikkan kesaktian, dan kenaikannya terbawa', () => {
@@ -326,9 +326,33 @@ test('RT juga memanggil kuda dari gamepad', () => {
 });
 
 test('bos di gelanggang juga memberi pusakanya bila belum dimiliki', () => {
-  assert.deepEqual([5, 10, 15, 20].map((n) => endlessWave(n, () => 0.5)[0]!.k), ['arok', 'siliwangi', 'penangsang', 'sutawijaya']);
+  assert.deepEqual([5, 10, 15, 20, 25, 30].map((n) => endlessWave(n, () => 0.5)[0]!.k), ['arok', 'gajahmada', 'siliwangi', 'penangsang', 'sutawijaya', 'arok']);
   const w = new World('gelanggang', undefined, 1, []); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 4; w.waveT = 1e9; w.spawn({ k: 'penangsang', dx: 300 }, 850); w.strikeFoe(w.foes[0]!, 1e5, 1, pukul);
   assert.deepEqual(w.keris, ['kober']); assert.equal(w.over, '');
+});
+
+test('perisai Bhayangkara menahan tebasan ringan dari depan saja', () => {
+  const tebas = (o: Partial<typeof pukul> & { launcher?: boolean }, dariBelakang = false) => { const { w, e } = arenaWith('bhayangkara', 120); e.st = 'rest'; e.face = dariBelakang ? 1 : -1; const h = e.hp; w.strikeFoe(e, 20, 1, { ...pukul, blade: true, heavy: false, ...o }); return { luka: h - e.hp, tahan: w.events.some((q) => q.type === 'block') }; };
+  assert.deepEqual(tebas({}), { luka: 0, tahan: true });
+  assert.ok(tebas({ heavy: true }).luka > 0); assert.ok(tebas({ launcher: true }).luka > 0); assert.ok(tebas({}, true).luka > 0); assert.ok(tebas({ blade: false }).luka > 0, 'ajian menembus');
+});
+
+test('perisai Gajah Mada menahan satu pukulan dari depan, lalu butuh waktu untuk pulih', () => {
+  const { w } = arenaWith('begal', 500), p = w.p; p.keris = 'palapa'; p.face = 1; const pukulan = (dir: number, atas = false) => { p.inv = 0; p.st = 'free'; const h = p.hp; w.hurtPlayer(10, dir, 100, undefined, atas); return h - p.hp; };
+  assert.equal(pukulan(-1), 0); assert.ok(pukulan(-1) > 0, 'pukulan kedua masuk'); p.tameng = 0; p.face = 1; assert.ok(pukulan(1) > 0, 'dari belakang masuk'); p.tameng = 0; p.face = 1; assert.ok(pukulan(-1, true) > 0, 'yang jatuh dari langit masuk');
+  p.tameng = 1; p.st = 'free'; p.inv = 9; run(w, 1.1); assert.equal(p.tameng, 0);
+});
+
+test('Hayam Wuruk ditemui sekali di jalan, dan tidak mengulang sesudah melanjutkan simpanan', () => {
+  const w = new World('majapahit'); w.started = true; run(w, 4, () => ({ ...idleCmd(), mx: 1 })); assert.equal(w.events.filter((e) => e.type === 'dialog' && e.id === 'hayamTemu').length, 1);
+  const lanjut = new World('majapahit', { ...w.save(), x: 400, enc: 0 }); lanjut.started = true; run(lanjut, 2, () => ({ ...idleCmd(), mx: 1 })); assert.ok(!lanjut.events.some((e) => e.type === 'dialog'));
+  for (const id of URUT) for (const q of STAGES[id].temu ?? []) assert.ok(DIALOG[q.dialog], q.dialog);
+});
+
+test('Gajah Mada memanggil petir, sepuluh tombak bernama, dan dua Bhayangkara; laskarnya rebah bersamanya', () => {
+  const w = new World('gelanggang', undefined, 3, ['gandring']); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 9; w.waveT = 1e9; w.spawn({ k: 'gajahmada', dx: 300 }, 850); const e = w.foes[0]!; run(w, 1);
+  const aksi = (act: string, t: number) => { e.st = 'cast'; e.act = act; e.t = 0; e.count = 0; w.marks.length = 0; const nama = new Set<string>(); let petir = 0; run(w, t, () => { for (const m of w.marks) { if (m.nama) nama.add(m.nama); if (m.kind === 'petir' && m.t < DT * 1.5) petir++; } w.p.inv = 9; return idleCmd(); }); return { nama: nama.size, petir }; };
+  assert.ok(aksi('gelap', 1.2).petir >= 1); assert.equal(aksi('sumpah', 2.6).nama, 10); aksi('laskar', 0.9); assert.equal(w.foes.filter((f) => f.kind === 'bhayangkara').length, 2);
 });
 
 test('prasasti tidak menghentikan langkah; percakapan hanya terjadi di hadapan tokoh', () => {

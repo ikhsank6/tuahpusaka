@@ -1,7 +1,7 @@
 import { TAU, clamp, easeOut, lerp } from '../core/math.ts';
 import type { Arc } from '../game/data.ts';
 import { INK } from './ink.ts';
-import { drawPlered } from './keris.ts';
+import { drawPalapa, drawPlered } from './keris.ts';
 
 type C2 = CanvasRenderingContext2D;
 const R = Math.random, rr = (a: number, b: number) => a + (b - a) * R();
@@ -233,7 +233,7 @@ export class Fx {
   slam(x: number, y: number) { this.shake(16); this.ring(x, y, '#ffe2b0', 220, 0.4, 0.26, 16); this.dust(x, y, 20); this.burst(12, () => ({ x: x + rr(-60, 60), y, vx: rr(-260, 260), vy: rr(-620, -160), g: 1700, kind: 'shard', color: '#3a2c30', size: rr(6, 15), life: rr(0.5, 0.9) })); }
   keris(x: number, y: number) { this.shake(8); this.add(0.5, (c, u) => { c.translate(x, y + 14); c.globalAlpha = 1 - clamp((u - 0.5) * 2, 0, 1); ghostKeris(c); }); this.ring(x, y, '#ff8a3a', 110, 0.3, 0.3, 10); this.burst(10, () => ({ x, y, vx: rr(-300, 300), vy: rr(-460, -60), g: 1200, color: '#ffb45e', size: rr(4, 9), life: rr(0.2, 0.5) })); }
   /** Tombak jatuh dan menancap. */
-  tombak(x: number, y: number) { this.shake(8); this.add(0.55, (c, u) => { c.translate(x, y + 26); c.rotate(Math.PI / 2 + Math.sin(u * 40) * 0.03 * (1 - u)); c.translate(-190, 0); c.globalAlpha = 1 - clamp((u - 0.5) * 2, 0, 1); drawPlered(c, u, 0.5); }); this.ring(x, y, '#7fd8ff', 110, 0.3, 0.3, 10); this.dust(x, y, 6); this.burst(8, () => ({ x, y, vx: rr(-300, 300), vy: rr(-460, -60), g: 1200, color: '#bfeeff', size: rr(4, 9), life: rr(0.2, 0.5) })); }
+  tombak(x: number, y: number, emas = false) { this.shake(8); this.add(0.55, (c, u) => { c.translate(x, y + 26); c.rotate(Math.PI / 2 + Math.sin(u * 40) * 0.03 * (1 - u)); c.translate(-190, 0); c.globalAlpha = 1 - clamp((u - 0.5) * 2, 0, 1); (emas ? drawPalapa : drawPlered)(c, u, 0.5); }); this.ring(x, y, emas ? '#8ff5dd' : '#7fd8ff', 110, 0.3, 0.3, 10); this.dust(x, y, 6); this.burst(8, () => ({ x, y, vx: rr(-300, 300), vy: rr(-460, -60), g: 1200, color: emas ? '#ffe9a8' : '#bfeeff', size: rr(4, 9), life: rr(0.2, 0.5) })); }
   /** Tiga bekas cakar sejajar. */
   cakar(x: number, y: number, dir: number) {
     this.shake(8); this.add(0.4, (c, u) => { c.translate(x, y - 84); c.scale(dir, 1); const k = easeOut(clamp(u * 3.4, 0, 1)), out = 1 - clamp((u - 0.45) * 1.9, 0, 1); for (const [i, o] of [-34, 0, 34].entries()) { const h = 150 - Math.abs(o) * 0.9, x0 = o + 40, y0 = -h * 0.62, x1 = o - 46, y1 = lerp(y0, h * 0.62, k), xe = lerp(x0, x1, k), w = 13 * out; for (const [q, f] of [[w + 6, i === 1 ? '#ffb93a' : '#ff9a2e'], [w, '#fffbe6']] as const) { c.fillStyle = f; c.globalAlpha = out; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + xe) / 2 + q + 14, (y0 + y1) / 2, xe, y1); c.quadraticCurveTo((x0 + xe) / 2 - q + 14, (y0 + y1) / 2, x0, y0); c.fill(); } } });
