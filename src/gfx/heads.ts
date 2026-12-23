@@ -219,6 +219,31 @@ export function headPanji(ctx: C2, o: HeadOpts) {
   cel(ctx, P('M-30,-14 C-46,-20 -54,-34 -50,-46 C-42,-38 -34,-34 -26,-22 C-24,-12 -26,2 -30,10 C-36,4 -36,-6 -30,-14Z'), gold, 2, -2, -3);
 }
 
+/** Jaka: kopyah putih polos dililit kain, rambut lurus jatuh di kedua sisi muka. */
+export function headJaka(ctx: C2, o: HeadOpts) {
+  const skin = mat('#cf9262', '#8d553f'), hair = mat('#262338', '#0c0a14'), putih = mat('#fdf5e0', '#cdb891'), kain = mat('#ffffff', '#d3c8b2'), lipit = '#b3a07e';
+  cel(ctx, P('M36,-30 C56,-24 60,8 54,34 C53,46 50,56 46,64 C40,50 36,30 34,8Z'), hair, 2.6, -3, -3);
+  cel(ctx, P('M-6,-48 C-46,-52 -60,-20 -53,14 C-54,36 -58,54 -66,72 C-46,70 -30,50 -26,24 L20,-34Z'), hair, 2.8, -6, -5);
+  faceBase(ctx, skin, true, o);
+  const st = o.mood === 'angry' || o.mood === 'shout' ? 0.85 : 0.6;
+  eye(ctx, 7, 3, 10.2, 8.8, '#6b4a34', o, true, st); eye(ctx, 32.6, 2, 7, 8.2, '#6b4a34', o, false, st);
+  brow(ctx, -8, -12, 18, -7 + st * 5, 6.8, '#171018'); brow(ctx, 25, -7 + st * 5, 43, -13, 6, '#171018');
+  mouth(ctx, 25, 33, o, 8.6);
+  // garis rambut di dahi, lalu helai lurus menutup pelipis dan telinga
+  cel(ctx, P('M-36,-30 L46,-32 C48,-26 48,-18 46,-10 C43,-17 38,-21 32,-23 C18,-26 -2,-24 -12,-15 C-18,-6 -19,8 -21,24 C-23,42 -28,58 -37,70 C-41,46 -46,8 -42,-18Z'), hair, 2.4, -3, -3);
+  if (!isOverride()) { ctx.strokeStyle = '#575478'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke(P('M-31,-14 C-32,8 -31,32 -35,52 M-24,-16 C-26,2 -26,18 -28,32 M-46,-6 C-48,16 -49,34 -56,54')); }
+  // kopyah: tabung kain yang sedikit melebar ke atas
+  cel(ctx, P('M-42,-26 C-44,-46 -45,-64 -48,-80 C-48,-88 -42,-90 -34,-91 C-12,-95 22,-95 42,-91 C50,-89 53,-87 52,-79 C50,-62 49,-44 48,-26 C26,-38 -18,-38 -42,-26Z'), putih, 2.8, -7, -3);
+  if (!isOverride()) {
+    ctx.strokeStyle = 'rgba(179,160,126,.75)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+    ctx.stroke(P('M-46,-80 C-22,-88 28,-88 50,-80 M-40,-69 C-28,-73 -16,-75 -4,-75 M8,-67 C20,-67 32,-66 44,-63 M-38,-57 C-30,-60 -22,-61 -14,-62'));
+  }
+  // lilitan kain: dua lapis yang bersilang di depan
+  cel(ctx, P('M-44,-17 C-20,-35 22,-38 47,-22 C52,-27 52,-39 48,-45 C24,-58 -20,-58 -45,-42 C-49,-34 -48,-24 -44,-17Z'), kain, 2.6, -2, -5);
+  cel(ctx, P('M-46,-30 C-26,-50 6,-58 48,-46 C52,-42 52,-37 50,-34 C18,-46 -16,-38 -44,-18 C-47,-22 -47,-26 -46,-30Z'), kain, 2, -2, -4);
+  if (!isOverride()) { ctx.strokeStyle = lipit; ctx.lineWidth = 1.5; ctx.stroke(P('M-40,-28 C-18,-44 10,-50 40,-43 M-6,-31 C14,-35 32,-32 46,-26')); }
+}
+
 export function headArok(ctx: C2, o: HeadOpts) {
   const skin = mat('#cf9060', '#8a4a3a'), hair = mat('#3a1c1a', '#180a10'), gold = mat('#ffdc7e', '#a85f18');
   cel(ctx, P('M-10,-50 C-54,-54 -62,-10 -52,26 C-54,40 -62,50 -70,58 C-50,58 -36,46 -28,26 L20,-36Z'), hair, 3, -6, -6);

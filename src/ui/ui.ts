@@ -3,7 +3,7 @@ import type { Input } from '../core/input.ts';
 import type { Volumes } from '../core/audio.ts';
 import { arah, bisaPenuh, layar, layarPenuh, penuh } from '../core/layar.ts';
 import { TAU, clamp, damp } from '../core/math.ts';
-import { AJIAN, HADIAH, PACU, PUSAKA, RAMUAN, type AjianId, type Bos } from '../game/data.ts';
+import { AJIAN, HADIAH, HEROES, PACU, PENJAGA, PUSAKA, RAMUAN, type AjianId, type Bos } from '../game/data.ts';
 import { KITAB, SPEAKER, entry, type Line } from '../game/lore.ts';
 import { STAGES, URUT, type StageId } from '../game/stages.ts';
 import type { World } from '../game/world.ts';
@@ -27,7 +27,6 @@ export interface Host {
 }
 type Name = 'muat' | 'judul' | 'pilih' | 'kitab' | 'cara' | 'atur' | 'jeda' | 'dialog' | 'akhir';
 const NAMES: Name[] = ['muat', 'judul', 'pilih', 'kitab', 'cara', 'atur', 'jeda', 'dialog', 'akhir'];
-const HERO: Record<HeroId, string> = { panji: 'Panji', ratri: 'Ratri' }, HEROES: HeroId[] = ['panji', 'ratri'];
 export const AKSARA: Record<StageId, string> = { tumapel: '꧑', sancang: '꧒', jipang: '꧓', mentaok: '꧔', gelanggang: '꧕' };
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', html = '') => { const e = document.createElement(t); if (cls) e.className = cls; e.innerHTML = html; return e; };
 
@@ -114,7 +113,7 @@ export class UI {
     const s = this.s, h = this.host, v = h.settings, K = (x: string) => `<span class="utuh">${x.split(' ').map((k) => `<kbd>${k}</kbd>`).join(' ')}</span>`, ck = (b: boolean) => (b ? ' checked' : ''), G = (g: Gerak) => this.ikon(g);
     s.muat.innerHTML = `<canvas class="adegan" aria-hidden="true"></canvas><canvas class="logo" role="img" aria-label="Tuah, Pusaka Nusantara"></canvas><p role="status">Membuka gerbang</p>`;
     s.judul.innerHTML = `<h1><canvas class="logo" role="img" aria-label="Tuah, Pusaka Nusantara"></canvas></h1><nav class="kipas" aria-label="Menu utama"></nav>`; s.judul.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') (e.target as HTMLElement).closest<HTMLElement>('.lempir')?.focus({ preventScroll: true }); });
-    s.pilih.innerHTML = `<div class="panggung"><canvas aria-hidden="true"></canvas><fieldset><legend>Penjaga</legend>${HEROES.map((id) => `<label><input type="radio" name="hero" value="${id}"${ck(h.hero === id)}><span>${HERO[id]}</span></label>`).join('')}</fieldset></div><h2>Siapa yang masuk?</h2><div class="kanan">${cakep(`<fieldset><legend>Babak</legend>${Object.values(STAGES).map((st) => `<label class="lempir babak"><input type="radio" name="babak" value="${st.id}"${ck(h.stage === st.id)}><span class="jawa" aria-hidden="true">${AKSARA[st.id]}</span><span><b>${st.name}</b><small data-s="${st.id}"></small></span><em>${st.boss ? `<canvas width="240" height="92" role="img" data-p="${st.id}"></canvas>` : ''}<span data-r="${st.id}"></span></em></label>`).join('')}</fieldset><div class="kaki">${lem('', 'mulai', { main: true })}${lem('Kembali', 'kembali', { cls: 'kembali' })}</div>`)}</div>`;
+    s.pilih.innerHTML = `<div class="panggung"><canvas aria-hidden="true"></canvas><fieldset><legend>Penjaga</legend>${HEROES.map((id) => `<label><input type="radio" name="hero" value="${id}"${ck(h.hero === id)}><span>${PENJAGA[id]}</span></label>`).join('')}</fieldset></div><h2>Siapa yang masuk?</h2><div class="kanan">${cakep(`<fieldset><legend>Babak</legend>${Object.values(STAGES).map((st) => `<label class="lempir babak"><input type="radio" name="babak" value="${st.id}"${ck(h.stage === st.id)}><span class="jawa" aria-hidden="true">${AKSARA[st.id]}</span><span><b>${st.name}</b><small data-s="${st.id}"></small></span><em>${st.boss ? `<canvas width="240" height="92" role="img" data-p="${st.id}"></canvas>` : ''}<span data-r="${st.id}"></span></em></label>`).join('')}</fieldset><div class="kaki">${lem('', 'mulai', { main: true })}${lem('Kembali', 'kembali', { cls: 'kembali' })}</div>`)}</div>`;
     s.pilih.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (i.name === 'hero') h.hero = i.value as HeroId; else h.stage = i.value as StageId; h.tap(); h.changed(); this.records(); }); this.kelir = this.q('canvas', s.pilih); for (const id of HEROES) this.heroes.push({ a: new Actor(id), id, on: 0 });
     const lembar = (e: HTMLElement, isi: string, cls = '') => { e.className += ' lembaran'; e.innerHTML = `<div class="dalam ${cls}">${isi}</div>`; }, halaman = gulung('<div class="halaman"></div>');
     lembar(s.kitab, cakep(KITAB.map((k) => lem(k.name, 'entri', { id: k.id })).join(''), kepala('Kitab Pusaka')) + halaman); this.kitab('gandring');
@@ -210,7 +209,7 @@ export class UI {
 
   // ───────────── percakapan
   private line: Line | null = null; private shown = 0;
-  say(l: Line) { const d = this.s.dialog; this.line = l; this.shown = 0; d.classList.toggle('narasi', l.who === 'narator'); d.classList.toggle('lawan', l.who !== 'hero' && l.who !== 'narator'); this.q('h3', d).textContent = l.who === 'hero' ? HERO[this.host.hero] : SPEAKER[l.who]; this.tulis(0); this.q('.baca', d).textContent = l.text; if (this.top !== 'dialog') this.set('dialog'); }
+  say(l: Line) { const d = this.s.dialog; this.line = l; this.shown = 0; d.classList.toggle('narasi', l.who === 'narator'); d.classList.toggle('lawan', l.who !== 'hero' && l.who !== 'narator'); this.q('h3', d).textContent = l.who === 'hero' ? PENJAGA[this.host.hero] : SPEAKER[l.who]; this.tulis(0); this.q('.baca', d).textContent = l.text; if (this.top !== 'dialog') this.set('dialog'); }
   private ukuran = new ResizeObserver((x) => x.forEach((e) => this.bentang(e.target as HTMLElement))); private amati(r: Element) { r.querySelectorAll('.helai').forEach((h) => this.ukuran.observe(h)); }
   /** Lontar gulung digambar ulang tiap ukurannya berubah, jadi garis tintanya tidak pernah melar. */
   private bentang(h: HTMLElement) { const w = h.offsetWidth; if (!w) return; h.firstElementChild!.innerHTML = lembarGulung(w, h.offsetHeight); const g = poros(h.offsetHeight); h.parentElement!.querySelectorAll('.poros > i').forEach((e) => { e.innerHTML = g; }); }
@@ -270,18 +269,18 @@ export class UI {
     const g = c.createRadialGradient(lx, H * 0.36, 0, lx, H * 0.4, Math.max(W * 0.72, H) * fl); g.addColorStop(0, '#fbe0a0'); g.addColorStop(0.34, '#eab05c'); g.addColorStop(0.68, '#b5672f'); g.addColorStop(1, '#5c2a1c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     // plisir: pinggir kelir
     c.fillStyle = '#1a1016'; c.fillRect(0, 0, W, H * 0.032); c.fillStyle = '#8e2a22'; c.fillRect(0, H * 0.032, W, H * 0.018);
-    const P = HEROES.map((_, i) => (W <= 740 ? [0.135, 0.365] : [0.165, 0.45])[i]! * W);
-    this.heroes.forEach((h, i) => { h.on = damp(h.on, this.host.hero === h.id ? 1 : 0, 12, dt); h.a.update('idle', this.t % 100 + i * 0.4, 0, 0, i ? -1 : 1, dt, (i ? 1 : -1) * (190 + Math.sin(this.t * 0.7) * 90)); });
+    const P = HEROES.map((_, i) => (W <= 740 ? 0.08 + i * 0.13 : 0.115 + i * 0.17) * W), hadap = (i: number) => (i < HEROES.length - 1 ? 1 : -1), urut = HEROES.map((_, i) => i).sort((a, b) => this.heroes[a]!.on - this.heroes[b]!.on);
+    this.heroes.forEach((h, i) => { h.on = damp(h.on, this.host.hero === h.id ? 1 : 0, 12, dt); h.a.update('idle', this.t % 100 + i * 0.4, 0, 0, hadap(i), dt, -hadap(i) * (190 + Math.sin(this.t * 0.7) * 90)); });
     // bayangan digambar pekat di kanvas terpisah dulu, supaya bagian tubuh tidak saling tembus saat dibuat transparan
     const D = (i: number, x: number, y: number, k: number, tint: string | null, a: number) => {
       if (a < 0.02) return; const h = this.heroes[i]!, o = tint ? this.siluet : cv, g2 = tint ? o.getContext('2d')! : c; if (tint) { if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; } else { g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, o.width, o.height); } g2.setTransform(dpr, 0, 0, dpr, 0, 0); }
-      g2.save(); if (!tint) g2.globalAlpha = a; g2.translate(x, y); g2.scale(k, k); h.a.draw(g2, 0, 0, i ? -1 : 1, { keris: this.host.pusaka[this.host.pusaka.length - 1] ?? 'lurus', mood: h.on > 0.5 ? 'angry' : 'calm', power: 0, seam: 0 }, tint); g2.restore();
+      g2.save(); if (!tint) g2.globalAlpha = a; g2.translate(x, y); g2.scale(k, k); h.a.draw(g2, 0, 0, hadap(i), { keris: this.host.pusaka[this.host.pusaka.length - 1] ?? 'lurus', mood: h.on > 0.5 ? 'angry' : 'calm', power: 0, seam: 0 }, tint); g2.restore();
       if (tint) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a; c.drawImage(o, 0, 0); c.restore(); }
     };
-    for (const i of [0, 1]) { const o = this.heroes[i]!.on; D(i, P[i]! + (P[i]! - lx) * 0.16 * o, base - H * 0.02, S * lerpN(0.95, 1.16, o), '#4a2016', lerpN(0.86, 0.3, o)); }
+    for (const i of urut) { const o = this.heroes[i]!.on; D(i, P[i]! + (P[i]! - lx) * 0.16 * o, base - H * 0.02, S * lerpN(0.95, 1.16, o), '#4a2016', lerpN(0.86, 0.3, o)); }
     // gedebog: batang pisang tempat wayang ditancapkan
     const gy = base - 4, gh = H - gy, gg = c.createLinearGradient(0, gy, 0, H); gg.addColorStop(0, '#5b6b34'); gg.addColorStop(0.18, '#3d4a27'); gg.addColorStop(1, '#1a1016'); c.fillStyle = gg; c.fillRect(0, gy, W, gh); c.fillStyle = '#8d9a50'; c.fillRect(0, gy, W, 3); c.strokeStyle = 'rgba(26,16,22,.4)'; c.lineWidth = 2; for (let x = 40; x < W; x += 170) { c.beginPath(); c.moveTo(x, gy + 3); c.quadraticCurveTo(x + 26, gy + gh * 0.5, x + 8, H); c.stroke(); }
-    for (const i of [0, 1]) { const o = this.heroes[i]!.on; if (o > 0.02) { c.fillStyle = `rgba(26,16,22,${0.45 * o})`; c.beginPath(); c.ellipse(P[i]!, base + 8, 62 * S, 9 * S, 0, 0, TAU); c.fill(); } D(i, P[i]!, base + 6, S * lerpN(0.95, 1.06, o), null, clamp(o * 1.4 - 0.2, 0, 1)); }
+    for (const i of urut) { const o = this.heroes[i]!.on; if (o > 0.02) { c.fillStyle = `rgba(26,16,22,${0.45 * o})`; c.beginPath(); c.ellipse(P[i]!, base + 8, 62 * S, 9 * S, 0, 0, TAU); c.fill(); } D(i, P[i]!, base + 6, S * lerpN(0.95, 1.06, o), null, clamp(o * 1.4 - 0.2, 0, 1)); }
   }
 }
 const lerpN = (a: number, b: number, t: number) => a + (b - a) * t;

@@ -1,5 +1,10 @@
 import type { PusakaId } from '../gfx/keris.ts';
 
+/** Pendekar yang bisa dimainkan; urutannya dipakai panggung pilih, rekaman suara, dan tes. */
+export const PENJAGA = { panji: 'Panji', ratri: 'Ratri', jaka: 'Jaka' } as const;
+export type HeroId = keyof typeof PENJAGA;
+export const HEROES = Object.keys(PENJAGA) as HeroId[];
+
 export type AjianId = 1 | 2 | 3 | 4;
 export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | Bos;
 export type Bos = 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya';

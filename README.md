@@ -2,7 +2,7 @@
 
 [Mainkan di GitHub Pages](https://ikhsank6.github.io/tuahpusaka/)
 
-Gim aksi 2D bergaya anime yang berjalan di peramban. Panji atau Ratri mendatangi bayangan Ken Arok, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, lalu memulangkan pusaka mereka satu per satu.
+Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Ratri, atau Jaka mendatangi bayangan Ken Arok, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, lalu memulangkan pusaka mereka satu per satu.
 
 Seluruh gambar dilukis lewat kode (Canvas 2D dan WebGL), tanpa berkas gambar.
 
@@ -54,7 +54,7 @@ Permainan dimulai dengan keris biasa. Ajiannya meliputi Segara Geni, Brajamusti,
 
 Pendekar Pamor di Tumapel menyusul tusukan tinggi dengan tebasan. Di Jipang, perhatikan panah di tanah saat Wira Turangga bersiap menerjang. Bergulinglah melewatinya. Di Mentaok keduanya datang bersama.
 
-Kalahkan Sutawijaya untuk membuka **Pacu Kuda** bersama Tombak Kiai Plered. Panji dan Ratri bisa memakainya dengan pusaka apa pun. Saat berpijak, tekan **5** atau **RT**, atau sentuh ikon kuda di samping tombol jeda. Kuda menerjang selama 4 detik dengan biaya 40 tenaga. Arahkan ke kiri atau kanan dan tekan serang untuk menebas. Tekan lagi tombol kuda untuk turun lebih awal.
+Kalahkan Sutawijaya untuk membuka **Pacu Kuda** bersama Tombak Kiai Plered. Semua pendekar bisa memakainya dengan pusaka apa pun. Saat berpijak, tekan **5** atau **RT**, atau sentuh ikon kuda di samping tombol jeda. Kuda menerjang selama 4 detik dengan biaya 40 tenaga. Arahkan ke kiri atau kanan dan tekan serang untuk menebas. Tekan lagi tombol kuda untuk turun lebih awal.
 
 Pancasona membangkitkan penjaga sekali dalam satu percobaan. Sesudah empat musuh kalah, satu kendi ramuan jatuh dan memulihkan 50 nyawa. Kendi itu sekali pakai: setelah diminum, tidak ada lagi sampai percobaan berikutnya.
 
@@ -65,7 +65,7 @@ Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, 
 - Kisah Mpu Gandring hanya ada di Pararaton, yang ditulis jauh sesudah zamannya.
 - Kisah Siliwangi, maung, dan Sancang adalah tutur, dan versinya lebih dari satu.
 - Belum ditemukan sumber tertulis untuk Segara Geni, Gelap Ngampar, dan pasangan kujang hitam putih.
-- Panji, Ratri, dan pertemuan mereka dengan para tokoh adalah rekaan.
+- Panji, Ratri, Jaka, dan pertemuan mereka dengan para tokoh adalah rekaan.
 
 ## Suara
 

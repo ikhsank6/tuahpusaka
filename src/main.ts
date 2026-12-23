@@ -10,7 +10,7 @@ import '@fontsource/noto-sans-kawi/kawi-400.css';
 import { Sound } from './core/audio.ts';
 import { Input } from './core/input.ts';
 import { SENTUH, layar, layarPenuh, penuh, ukur } from './core/layar.ts';
-import { AJIAN, HADIAH, PUSAKA } from './game/data.ts';
+import { AJIAN, HADIAH, PENJAGA, PUSAKA } from './game/data.ts';
 import { DIALOG, SPEAKER, entry } from './game/lore.ts';
 import { STAGES, URUT, type StageId } from './game/stages.ts';
 import { World, type Ev, type Save } from './game/world.ts';
@@ -64,7 +64,7 @@ function advance() { const q = queue[0]; if (!q) return; if (!ui.typed) { ui.fin
 function done() { if (mode !== 'talk') return; const f = after; after = null; if (f) f(); else go('play'); }
 
 /** Ucapan yang lewat sebagai catatan: narator, isi hati penjaga, atau seruan tokoh di tengah laga. */
-function narasi(id: string) { snd.siapkan(...rekaman(id)); ui.catat(...DIALOG[id]!.map((l, i) => ({ teks: l.text, judul: l.who === 'hero' ? (store.hero === 'panji' ? 'Panji' : 'Ratri') : SPEAKER[l.who], suara: l.who === 'hero' ? `${store.hero}-${id}-${i}` : `${id}-${i}` }))); }
+function narasi(id: string) { snd.siapkan(...rekaman(id)); ui.catat(...DIALOG[id]!.map((l, i) => ({ teks: l.text, judul: l.who === 'hero' ? PENJAGA[store.hero] : SPEAKER[l.who], suara: l.who === 'hero' ? `${store.hero}-${id}-${i}` : `${id}-${i}` }))); }
 function finish() {
   bank(); const s = w.stage, m = Math.floor(run.time / 60), sec = Math.floor(run.time % 60), empu = !run.deaths && run.taken < 60 && run.combo >= 25, dekar = run.deaths <= 1 && run.taken < 180;
   const rank = empu ? 'Empu' : dekar ? 'Pendekar' : 'Murid', note = empu ? 'Tanpa rebah, nyaris tanpa luka.' : dekar ? 'Gelar Empu menunggu: tanpa rebah, luka di bawah 60, kombo 25.' : 'Gelar Pendekar menunggu: rebah paling banyak sekali, luka di bawah 180.';

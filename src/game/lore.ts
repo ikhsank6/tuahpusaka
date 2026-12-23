@@ -66,7 +66,7 @@ export const DIALOG: Record<string, Line[]> = {
   sutaMid: [{ who: 'sutawijaya', text: 'Kuda betina, sungai, amarah. Aku menang karena membaca lawan. Kau sudah kubaca!', mood: 'shout', dir: 'shouting' }],
   sutaAfter: [
     { who: 'sutawijaya', text: 'Tombak ini membukakan jalan bagi Mataram. Sekarang giliranmu memanggulnya.', mood: 'hurt', dir: 'weak but proud' },
-    { who: 'hero', text: 'Empat pusaka, empat cerita. Semuanya pulang.', mood: 'calm' },
+    { who: 'hero', text: 'Semua pusaka sudah pulang, masing-masing dengan ceritanya.', mood: 'calm' },
     { who: 'narator', text: 'Hutan ditebang, kerajaan berdiri, pusaka berpindah tangan. Yang tinggal adalah ceritanya, dan kini kau yang menjaganya.' },
   ],
 };

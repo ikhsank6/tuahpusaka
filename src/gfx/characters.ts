@@ -1,12 +1,13 @@
 import { TAU, clamp, lerp } from '../core/math.ts';
+import type { HeroId } from '../game/data.ts';
 import { BASE, CLIPS } from './clips.ts';
-import { headArok, headBegal, headGelung, headPanji, headPenangsang, headPrajurit, headRatri, headRontek, headSiliwangi, headSutawijaya, type HeadOpts, type Mood } from './heads.ts';
+import { headArok, headBegal, headGelung, headJaka, headPanji, headPenangsang, headPrajurit, headRatri, headRontek, headSiliwangi, headSutawijaya, type HeadOpts, type Mood } from './heads.ts';
 import { INK, cel, isOverride, limb2, limbPath, line, mat, poly, ribbon, setOverride, smoothPath, type Mat } from './ink.ts';
 import { bladePath, drawGolok, drawKujang, drawPusaka, drawTombak, type PusakaId } from './keris.ts';
 import { Chain, blend, sample, solve, urai, type Body, type Joints, type Pose, type Pt } from './rig.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type HeroId = 'panji' | 'ratri';
+export type { HeroId };
 export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya';
 
 export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean }
@@ -209,6 +210,90 @@ const panji: CharDef = {
     headPanji(ctx, o);
   },
 };
+
+const JAKA_SKIN = mat('#cf9262', '#8d553f');
+const LULUP = mat('#f6e8c8', '#bd9c70');
+/** Batik parang: deret lereng jingga di atas soga tua. */
+const lereng = (o: Pt, putar: number, luas: number, k = 1) => (ctx: C2) => {
+  ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(putar * Math.PI / 180 - 0.72); ctx.scale(k, k); ctx.lineCap = 'round';
+  for (let r = -luas; r <= luas; r++) {
+    ctx.strokeStyle = '#f2dcae'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-90, r * 13 - 6.5); ctx.lineTo(90, r * 13 - 6.5); ctx.stroke();
+    ctx.strokeStyle = '#ef9d3c'; ctx.lineWidth = 3.4; ctx.beginPath();
+    for (let x = -90; x < 90; x += 9) { ctx.moveTo(x, r * 13 - 3.4); ctx.quadraticCurveTo(x + 6, r * 13 - 1, x + 3.4, r * 13 + 3.8); }
+    ctx.stroke();
+  }
+  ctx.restore();
+};
+/** Tepi rompi: lipatan kain yang sama, dijahit satu garis. */
+function plisir(ctx: C2, pts: Pt[], w: number) {
+  line(ctx, pts, INK, w + 1.8); line(ctx, pts, '#fff8e6', w); if (isOverride()) return;
+  line(ctx, pts, '#cdb48c', w * 0.14);
+}
+const jaka: CharDef = {
+  body: { ...hero, shoulder: 20, chest: 39.5, rArm: [10, 7.4, 5.2], rLeg: [13, 8.8, 5.6] }, scale: 1.02,
+  chains: [
+    { n: 9, seg: 13, grav: 760, drag: 0.95, at: (j) => at(j.head, -17, -4), rest: { x: -0.62, y: 0.78 } },
+    { n: 7, seg: 13, grav: 1500, drag: 0.9, at: (j) => j.H(9, -8), rest: { x: 0.12, y: 1 } },
+  ],
+  draw(ctx, j, ch, t, look, head) {
+    const S = JAKA_SKIN, soga = mat('#80401f', '#431c14'), celana = mat('#444651', '#1f1e29'), hair = mat('#262338', '#0c0a14'), stagen = mat('#332a35', '#150f19');
+    const { C, H, mid: m } = j, [rambut, panel] = ch as [Pt[], Pt[]];
+    cel(ctx, ribbon(rambut, (u) => (6 + Math.sin(Math.min(1, u * 1.3) * Math.PI * 0.8) * 8) * (1 - u ** 3 * 0.95)), hair, 2.2, -3, -4);
+    if (!isOverride()) for (const d of [-4, 2]) line(ctx, rambut.slice(1, 8).map((p) => at(p, d, -2)), '#575478', 1.6);
+    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, S, S); offhand(ctx, j, look, t);
+    for (const u of [0.5, 0.62, 0.74, 0.86]) band(ctx, j.elB, j.haB, u, 7.1 - u * 1.2, 3, LULUP);
+    // dua jari tegak saat berjaga
+    if (look.keris !== 'kujang' && j.pose.aB[1] > 130) for (const [d, l] of [[-13, 13], [6, 15]] as const) { const a = (j.pose.aB[1] + d) * Math.PI / 180; cel(ctx, limbPath(j.haB, at(j.haB, Math.sin(a) * l, Math.cos(a) * l), 2.7, 2.1), S, 1.7, -0.8, -0.8); }
+    hand(ctx, j.haB, 6, S);
+    for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
+      if (look.mounted && hi === j.hiB) continue;
+      foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, celana, S);
+      cel(ctx, limbPath(kn, mid(kn, an, 0.5), 9.6, 9.4), celana, 2, -3, -1); band(ctx, kn, an, 0.5, 9.8, 2.2, mat('#5a5c68', '#2a2935'));
+    }
+    skirt(ctx, j, soga, 0.86, 6, lereng(j.hip, j.pose.lean * 0.4, 6));
+    // ujung dodot menjuntai di depan
+    const juntai = ribbon(panel, (u) => 11 + Math.sin(u * 2.6) * 5); cel(ctx, juntai, soga, 2.2, -3, -2);
+    if (!isOverride()) { ctx.save(); ctx.clip(juntai); lereng(panel[3]!, 14, 5)(ctx); ctx.restore(); line(ctx, panel.slice(0, 5).map((p, i) => at(p, -3 + i * 0.6, 0)), '#431c14', 1.6); }
+    const torso = smoothPath([C(-5, -2), C(-19.5, 4), C(-19.5, 20), { x: m.x - 12, y: m.y }, H(-13.5, -4), H(13.5, -4), { x: m.x + 11.5, y: m.y }, C(20, 21), C(19, 6), C(6, -2)]);
+    cel(ctx, torso, S, 2.2, -5, -3);
+    if (!isOverride()) {
+      ctx.save(); ctx.clip(torso); ctx.strokeStyle = S.shade; ctx.lineWidth = 2.1;
+      ctx.stroke(smoothPath([C(-12, 19), C(-2, 24), C(5, 20), C(15, 23)], false)); ctx.stroke(smoothPath([C(5, 6), C(5, 20), C(5, 31), m, H(5, -14)], false));
+      ctx.lineWidth = 1.5; for (const y of [30, 38]) ctx.stroke(smoothPath([C(-4, y), C(5, y + 1.5), C(12, y)], false)); ctx.restore();
+    }
+    limb2(ctx, C(0, 2), C(1, -4), at(j.head, -2, 14), [7, 6.4, 6.2], S, S, 1.8, 0);
+    // stagen berlapis
+    cel(ctx, smoothPath([H(-15, -19), H(0, -22), H(14.5, -19), H(15.5, -3), H(0, -5), H(-15.5, -3)]), stagen, 2.1, 0, -5);
+    if (!isOverride()) for (const y of [-16, -11, -7]) line(ctx, [H(-14, y + 1.5), H(0, y - 1), H(14, y + 1.5)], '#6d6072', 1.2);
+    // rompi lulup terbuka
+    const kanan = [C(6, -3), C(9, 8), C(13.5, 22), { x: m.x + 9.5, y: m.y }, H(11, -8), H(12, 9)], kiri = [C(-3, -3), C(-4, 9), C(-3, 24), { x: m.x - 2.5, y: m.y }, H(-2, -8), H(1, 17)];
+    cel(ctx, smoothPath([...kanan, H(17, 8), H(15.5, -5), { x: m.x + 13, y: m.y }, C(21.5, 21), C(20, 5), C(13, -1)]), LULUP, 2, -2, -2);
+    const badan = smoothPath([...kiri, H(-10, 19), H(-17, 13), H(-15.5, -5), { x: m.x - 14, y: m.y }, C(-22, 20), C(-21.5, 5), C(-12, -2)]);
+    cel(ctx, badan, LULUP, 2.2, -4, -3);
+    if (!isOverride()) { ctx.save(); ctx.clip(badan); ctx.strokeStyle = 'rgba(150,112,70,.4)'; ctx.lineWidth = 0.9; ctx.lineCap = 'butt'; ctx.setLineDash([3.2, 2.6]); for (let y = 6, n = 0; y < 74; y += 3.4, n++) { ctx.lineDashOffset = n % 2 ? 2.9 : 0; const a = y < 38 ? C(-24, y) : H(-20, y - 66), b = y < 38 ? C(0, y + 1.5) : H(4, y - 64); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } ctx.restore(); }
+    plisir(ctx, kanan, 4.2); plisir(ctx, kiri, 5);
+    head((c, o) => headJaka(c, o));
+    weapon(ctx, j, () => drawPusaka(ctx, look.keris, t, look.power));
+    limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, S, S);
+    for (const u of [0.46, 0.58, 0.7, 0.82, 0.92]) band(ctx, j.elF, j.haF, u, 7.6 - u * 1.4, 3.1, LULUP);
+    // lubang lengan rompi menutup pangkal bahu
+    cel(ctx, smoothPath([C(-7, -1.5), C(-17, -2.5), C(-26, 2), C(-26.5, 11), C(-22, 19), C(-15, 20), C(-8, 12)]), LULUP, 0, -2, -1); line(ctx, [C(-7, -2.5), C(-17, -3.5), C(-25, 0)], INK, 2); plisir(ctx, [C(-22, -2), C(-28, 4), C(-27, 12), C(-21.5, 20)], 4.4);
+    hand(ctx, j.haF, 6.4, S);
+  },
+  portrait(ctx, o, t) {
+    const S = JAKA_SKIN, w = (k: number) => Math.sin(t * 1.6 + k) * 4;
+    cel(ctx, new Path2D(`M-24,-40 C-66,-44 -80,0 ${-78 + w(0)},46 C${-80 + w(1)},92 -96,120 ${-104 + w(2)},150 L-30,150 L-24,40Z`), mat('#262338', '#0c0a14'), 3, -8, -8);
+    if (!isOverride()) { ctx.strokeStyle = '#575478'; ctx.lineWidth = 3; ctx.stroke(new Path2D(`M-58,10 C-62,50 ${-66 + w(1)},90 -78,140 M-44,24 C-48,60 -50,100 ${-60 + w(2)},146`)); }
+    cel(ctx, new Path2D('M-20,28 L-20,62 C-66,66 -112,82 -120,150 L128,150 C122,92 92,70 38,62 L34,38Z'), S, 3, -10, -4);
+    ctx.strokeStyle = S.shade; ctx.lineWidth = 4; ctx.stroke(new Path2D('M-48,88 C-32,80 -16,80 0,86 M24,86 C42,80 58,82 72,90 M12,96 L12,150 M-34,132 C-16,142 0,140 10,132 M16,132 C30,140 44,140 58,132'));
+    cel(ctx, new Path2D('M-24,56 C-66,60 -112,76 -124,150 L-46,152 C-50,120 -40,84 -20,64Z'), LULUP, 3, -8, -5);
+    cel(ctx, new Path2D('M40,56 C84,64 120,80 130,150 L82,152 C82,118 66,84 38,66Z'), LULUP, 3, -5, -5);
+    plisir(ctx, [{ x: -22, y: 58 }, { x: -37, y: 80 }, { x: -46, y: 112 }, { x: -46, y: 154 }], 13); plisir(ctx, [{ x: 40, y: 58 }, { x: 60, y: 80 }, { x: 78, y: 112 }, { x: 82, y: 154 }], 12);
+    headJaka(ctx, o);
+  },
+};
+/** Kuda-kuda berjaga milik sendiri, menggantikan klip diam bersama. */
+const SIAGA: Partial<Record<CharId, string>> = { pamor: 'jagaPamor', jaka: 'jagaJaka' };
 
 function soldier(o: { skin: Mat; cloth: Mat; pants: Mat; sash: Mat; vest?: Mat; motif: string; headFn: (c: C2, h: HeadOpts) => void; wpn: (c: C2) => void }): CharDef {
   return {
@@ -480,7 +565,7 @@ const sutawijaya = bangsawan({
 });
 
 export const CHARS: Record<CharId, CharDef> = {
-  panji, ratri, pamor, rontek, arok, siliwangi, penangsang, sutawijaya,
+  panji, ratri, jaka, pamor, rontek, arok, siliwangi, penangsang, sutawijaya,
   begal: soldier({ skin: mat('#d79c70', '#965a44'), cloth: mat('#7a4a2a', '#3c2020'), pants: mat('#3a3348', '#1c1628'), sash: mat('#6b4a8a', '#33244f'), vest: mat('#3f3a35', '#1e1a20'), motif: '#b98a4a', headFn: (c, o) => headBegal(c, o, 0), wpn: drawGolok }),
   begal2: soldier({ skin: mat('#c98f66', '#8d5340'), cloth: mat('#5a5a35', '#2a2a22'), pants: mat('#4a2d2a', '#241318'), sash: mat('#4d7a5a', '#23423a'), motif: '#c9b26a', headFn: (c, o) => headBegal(c, o, 1), wpn: drawGolok }),
   prajurit: soldier({ skin: mat('#cf9468', '#905540'), cloth: mat('#5a2f86', '#28123f'), pants: mat('#2a2c4d', '#131226'), sash: mat('#c9a24f', '#77512a'), vest: mat('#3c3f66', '#1c1b38'), motif: '#c9a9f0', headFn: headPrajurit, wpn: (c) => drawTombak(c) }),
@@ -501,7 +586,7 @@ export class Actor {
 
   update(anim: string, t: number, x: number, y: number, face: number, dt: number, wind: number) {
     this.clock += dt;
-    if (this.id === 'pamor' && anim === 'idle') anim = 'jagaPamor';
+    if (anim === 'idle') anim = SIAGA[this.id] ?? anim;
     const clip = CLIPS[anim] ?? CLIPS.idle!, target = sample(clip, t, BASE);
     if (anim !== this.anim) { this.from = this.anim === 'guling' ? urai(this.pose, target) : this.pose; this.blendT = 0; this.anim = anim; }
     this.blendT += dt;

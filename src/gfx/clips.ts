@@ -46,6 +46,7 @@ export const CLIPS: Record<string, Clip> = {
     { t: 1, p: pelana, e: easeOut },
   ] },
   jagaPamor: breathe({ lean: 2, chest: 0, aF: [44, 128], aB: [10, 50], wpn: 158, lF: [-18, -26], lB: [25, -6] }),
+  jagaJaka: breathe({ lean: 4, chest: 0, head: 3, aF: [-40, 26], wpn: 66, aB: [46, 164], lF: [-42, -36], lB: [48, -8] }),
   run: run(24, true),
   walk: { ...run(8, false), dur: 0.9 },
   jump: { dur: 0.3, keys: [{ t: 0, p: { g: false, lean: 6, lF: [10, -30], lB: [20, -20], aB: [100, 130], aF: [-60, -40], wpn: -50 } }, { t: 1, p: { g: false, lean: 12, lF: [52, -44], lB: [-6, -58], tB: 30, tF: 20, aB: [120, 150], aF: [-70, -40], wpn: -40 } }] },
