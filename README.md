@@ -56,6 +56,8 @@ Pendekar Pamor di Tumapel menyusul tusukan tinggi dengan tebasan. Di Jipang, per
 
 Kalahkan Sutawijaya untuk membuka **Pacu Kuda** bersama Tombak Kiai Plered. Semua pendekar bisa memakainya dengan pusaka apa pun. Saat berpijak, tekan **5** atau **RT**, atau sentuh ikon kuda di samping tombol jeda. Kuda menerjang selama 4 detik dengan biaya 40 tenaga. Arahkan ke kiri atau kanan dan tekan serang untuk menebas. Tekan lagi tombol kuda untuk turun lebih awal.
 
+Tiap tokoh yang baru dikalahkan menaikkan kesaktian satu tingkat: nyawa penuh bertambah 10, serangan 6% lebih tajam, tenaga terisi 15% lebih cepat, dan ajian pelindung bertahan 12% lebih lama. Tandanya praba, helai cahaya di punggung penjaga dan di samping nama pusakanya.
+
 Pancasona membangkitkan penjaga sekali dalam satu percobaan. Kendi ramuan jarang: hanya satu, menunggu di jalan menuju tokoh, dan memulihkan 50 nyawa. Di Gelanggang Tanpa Akhir kendinya turun bersama tokoh, tiap lima gelombang.
 
 ## Sejarah, tutur, dan rekaan

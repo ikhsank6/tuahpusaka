@@ -11,6 +11,7 @@ export const SERU: Record<string, Seru> = {
   aji3: { latin: 'LEMBU SEKILAN', aksara: 'ꦊꦩ꧀ꦧꦸꦱꦼꦏꦶꦭꦤ꧀', color: AJIAN[3].color, size: 0.74, y: 163, core: '#ffffff' },
   dodge: { latin: 'SEPI ANGIN', aksara: 'ꦱꦼꦥꦶꦲꦔꦶꦤ꧀', color: '#6fdcff', core: '#ffffff', size: 0.72 },
   revive: { latin: 'PANCASONA', aksara: 'ꦥꦚ꧀ꦕꦱꦺꦴꦤ', color: '#9be86a', core: '#fdffd8' },
+  sakti: { latin: 'KESAKTIAN NAIK', aksara: 'ꦏꦱꦏ꧀ꦠꦶꦪꦤ꧀', color: '#ffcf5a', core: '#fffbe0', size: 0.74 },
   wave: { latin: 'KOBARAN DENDAM', aksara: 'ꦏꦺꦴꦧꦫꦤ꧀ꦢꦼꦤ꧀ꦢꦩ꧀', color: '#ff3b2f', core: '#ffd9b8', size: 0.8 },
   tujuh: { latin: 'TUJUH KERIS', aksara: 'ꦠꦸꦗꦸꦃꦏꦼꦫꦶꦱ꧀', color: '#ff3b2f', core: '#ffd9b8', size: 0.8 },
   maung: { latin: 'MAUNG BODAS', aksara: 'ꦩꦲꦸꦁꦧꦺꦴꦢꦱ꧀', color: '#ffc02e', core: '#fffbe0', size: 0.8 },

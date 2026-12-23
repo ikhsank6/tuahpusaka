@@ -49,6 +49,8 @@ export const SHIELD_DURATION = 5.5;
 export const PANCASONA = { kali: 1, hp: 55 };
 /** Satu kendi ramuan menunggu di jalan menuju tokoh, `jarak` langkah sebelum gelanggangnya. */
 export const RAMUAN = { hp: 50, jarak: 330 };
+/** Kesaktian naik satu tingkat tiap tokoh yang baru dikalahkan. Angkanya berlaku per tingkat: nyawa penuh, tajam serangan, isi tenaga, dan lama ajian pelindung. */
+export const SAKTI = { nyawa: 10, tebasan: 0.06, tenaga: 0.15, lama: 0.12 };
 export const AJIAN: Record<AjianId, { name: string; cost: number; color: string; clip: string; at: number; hint: string }> = {
   1: { name: 'Segara Geni', cost: 25, color: '#ff771d', clip: 'castGround', at: 0.31, hint: 'Lautan api menjalar di tanah' },
   2: { name: 'Brajamusti', cost: 20, color: '#ffc02e', clip: 'castPalm', at: 0.29, hint: 'Hantaman telapak, meremukkan pertahanan' },

@@ -118,7 +118,7 @@ export class Sound {
       case 'dead': this.sfx('gong', 0, 0.72); break;
       case 'fizzle': this.sfx('tap', pan); break;
       case 'kill': this.sfx('kill', pan); break; case 'keris': this.sfx('thrust', pan); break; case 'stun': this.sfx('gong', pan); break; case 'wave': case 'boss': this.sfx('gong'); break; case 'phase': this.sfx('thunder', pan); break; case 'blink': this.sfx('dodge', pan, 0.7); break;
-      case 'summon': this.sfx(({ rimang: 'horse', kuda: 'horse', crows: 'crow', maung: 'maung', cakar: 'maung', hujan: 'thrust' } as Record<string, string>)[e.act ?? ''] ?? 'geni', pan); break; case 'cakar': this.sfx('heavy', pan); break; case 'tombak': this.sfx('thrust', pan); break; case 'lore': this.sfx('gong', 0, 0.5); break; case 'hadiah': this.sfx('gong'); break; case 'spit': this.sfx('geni', pan, 0.4); break;
+      case 'summon': this.sfx(({ rimang: 'horse', kuda: 'horse', crows: 'crow', maung: 'maung', cakar: 'maung', hujan: 'thrust' } as Record<string, string>)[e.act ?? ''] ?? 'geni', pan); break; case 'cakar': this.sfx('heavy', pan); break; case 'tombak': this.sfx('thrust', pan); break; case 'lore': this.sfx('gong', 0, 0.5); break; case 'hadiah': this.sfx('gong'); break; case 'sakti': this.sfx('shield', pan); this.sfx('revive', pan, 0.8, 1.2); break; case 'spit': this.sfx('geni', pan, 0.4); break;
       case 'cast': this.sfx(`tarik${e.ajian}`, pan); if (e.ajian !== 4) this.say(`${hero}-aji${e.ajian}`); break; case 'cutin': this.say(`${hero}-aji4`); break; default: break;
     }
   }

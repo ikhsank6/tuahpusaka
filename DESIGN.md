@@ -18,6 +18,7 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Kota raja di balik hutan | Pusat tiap kisah | Latar judul, Tumapel, dan Jipang |
 | Kelir dan bayangan | Panggung wayang kulit | Layar pilih. Yang tidak dipilih menjadi bayangan, yang dipilih maju berwarna |
 | Kawung: empat kelopak dan satu pusat | Dikaitkan dengan sedulur papat lima pancer | Empat ajian mengelilingi tanda Pancasona. Susunannya sama dengan tombol X A B Y |
+| Praba: sinar di punggung wayang tokoh berderajat tinggi | Menandai derajat dan wibawa | Tingkat kesaktian. Penjaga mendapat satu helai tiap mengalahkan tokoh |
 | Kendi jamu | Wadah minuman dan ramuan | Bekal menjelang tokoh: satu kendi di jalan menuju gelanggangnya, sekali pakai. Uapnya hijau, warna yang hanya dipakai untuk pulihnya nyawa |
 | Bilah keris berluk | Pusaka | Batang nyawa, pemain dan bos |
 

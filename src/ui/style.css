@@ -150,6 +150,8 @@ kbd { display: inline-block; min-width: 30px; padding: 4px 8px; font: 700 17px/1
 .diri svg { display: block; width: calc(var(--u) * 400); margin: calc(var(--u) * 12) 0 calc(var(--u) * 5) calc(var(--u) * -8); overflow: visible; }
 .diri .baris { display: flex; align-items: center; gap: calc(var(--u) * 12); padding-left: calc(var(--u) * 6); }
 .pips { display: flex; gap: calc(var(--u) * 5); } .pips i { width: calc(var(--u) * 12); height: calc(var(--u) * 12); background: var(--jelaga); border: 1.5px solid #fff6dc; transform: rotate(45deg); } .pips i.on { background: #ff7a1f; }
+/* Helai praba di samping nama pusaka: satu untuk tiap tokoh yang dikalahkan. */
+.praba { display: flex; gap: calc(var(--u) * 2); } .praba i { width: calc(var(--u) * 17); height: calc(var(--u) * 17); border: max(1.5px, calc(var(--u) * 2)) solid var(--jelaga); border-radius: 0 100% 0 100%; background: rgba(255,246,220,.28); transform: rotate(45deg) scale(1, .86); } .praba i.on { background: var(--prada); }
 .kawung { --k: max(132px, calc(var(--u) * 168)); left: calc(var(--u) * 24); bottom: calc(var(--u) * 22); width: var(--k); height: var(--k); transition: opacity .3s; }
 .kawung button { position: absolute; width: 47%; height: 36%; border-radius: 50%; border: 2px solid rgba(255,246,220,.6); outline: 1.5px solid rgba(26,16,22,.55); background: linear-gradient(0deg, rgba(255,190,70,.4) calc(var(--isi, 0) * 100%), rgba(26,16,22,.26) 0); overflow: hidden; }
 .kawung button:nth-child(1) { left: 0; top: 32%; } .kawung button:nth-child(3) { right: 0; top: 32%; } .kawung button:nth-child(2), .kawung button:nth-child(4) { width: 36%; height: 47%; left: 32%; } .kawung button:nth-child(2) { bottom: 0; } .kawung button:nth-child(4) { top: 0; }

@@ -1,5 +1,5 @@
 import { TAU, clamp, easeOut, lerp, rng } from '../core/math.ts';
-import { AJIAN, SHIELD_DURATION, type AjianId } from '../game/data.ts';
+import { AJIAN, type AjianId } from '../game/data.ts';
 import type { Actor } from './characters.ts';
 import { FIRE, flame, glow, type Fx } from './fx.ts';
 import { PUSAKA_LOOK, type PusakaId } from './keris.ts';
@@ -161,8 +161,8 @@ export function shield(fx: Fx, x: number, y: number) {
 const busur = new Path2D('M79,-102 Q177,0 79,102 Q158,0 79,-102Z');
 
 /** Empat busur tanduk menghilang seiring habisnya perlindungan. */
-export function guard(c: C2, x: number, y: number, left: number) {
-  const k = easeOut(unit((SHIELD_DURATION - left) * 6));
+export function guard(c: C2, x: number, y: number, left: number, lama: number) {
+  const k = easeOut(unit((lama - left) * 6));
   c.save(); c.translate(x, y); c.scale(0.75 + 0.25 * k, 0.75 + 0.25 * k);
   c.globalAlpha = unit(left * 4);
   const g = c.createRadialGradient(0, 0, 76, 0, 0, 131);
@@ -170,14 +170,25 @@ export function guard(c: C2, x: number, y: number, left: number) {
   c.beginPath(); c.arc(0, 0, 128, 0, TAU); c.fillStyle = g; c.fill();
   c.lineWidth = 2; c.strokeStyle = '#762915'; c.stroke();
   c.rotate(-TAU / 4);
-  c.beginPath(); c.arc(0, 0, 134, 0, TAU * unit(left / SHIELD_DURATION)); c.strokeStyle = '#ffef99'; c.lineWidth = 4; c.stroke();
+  c.beginPath(); c.arc(0, 0, 134, 0, TAU * unit(left / lama)); c.strokeStyle = '#ffef99'; c.lineWidth = 4; c.stroke();
   for (let i = 0; i < 4; i++) {
     c.rotate(TAU / 4); c.save();
-    c.globalAlpha *= 0.23 + 0.77 * unit(4 * left / SHIELD_DURATION - i);
+    c.globalAlpha *= 0.23 + 0.77 * unit(4 * left / lama - i);
     c.strokeStyle = '#873717'; c.lineWidth = 2; c.stroke(busur); c.fillStyle = prada; c.fill(busur);
     c.rotate(TAU / 8); c.translate(128, 0); kawung(c, 17, '#762915'); kawung(c, 13, '#fff2ab'); c.restore();
   }
   c.restore();
+}
+
+const helai = new Path2D('M0,4 C-13,-10 -14,-34 0,-66 C14,-34 13,-10 0,4Z'), tulang = new Path2D('M0,-8 L0,-50 M0,-22 L-6,-31 M0,-22 L6,-31');
+/** Praba: sinar di punggung tokoh wayang yang tinggi derajatnya. Satu helai untuk tiap tokoh yang dikalahkan. */
+export function praba(c: C2, tingkat: number, t: number, kuat: number) {
+  if (!tingkat) return; const s = 0.86 + tingkat * 0.07, sebar = 0.36;
+  glow(c, -14, -4, 78 + tingkat * 14, prada, 0.12 + tingkat * 0.035 + kuat * 0.2);
+  for (let i = 0; i < tingkat; i++) {
+    const a = -0.72 + (i - (tingkat - 1) / 2) * sebar + Math.sin(t * 2.1 + i) * 0.03; c.save(); c.rotate(a); c.translate(0, -24); c.scale(s, s * (0.96 + Math.sin(t * 3.4 + i * 1.7) * 0.05));
+    c.globalAlpha = 0.5 + kuat * 0.4; c.fillStyle = prada; c.fill(helai); c.strokeStyle = '#8a3a12'; c.lineWidth = 2.6; c.lineJoin = 'round'; c.stroke(helai); c.lineWidth = 1.8; c.lineCap = 'round'; c.stroke(tulang); c.restore();
+  }
 }
 
 export function block(fx: Fx, x: number, y: number, dir: number) {

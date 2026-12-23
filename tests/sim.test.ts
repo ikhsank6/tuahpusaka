@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Input } from '../src/core/input.ts';
 import { bot } from '../tools/bot.ts';
 import { World, idleCmd, type Cmd } from '../src/game/world.ts';
-import { AJIAN, HADIAH, PUSAKA, RAMUAN, SHIELD_DURATION } from '../src/game/data.ts';
+import { AJIAN, HADIAH, PUSAKA, RAMUAN, SAKTI, SHIELD_DURATION } from '../src/game/data.ts';
 import { DIALOG, KITAB } from '../src/game/lore.ts';
 import { STAGES, URUT, endlessWave } from '../src/game/stages.ts';
 
@@ -18,12 +18,12 @@ test('menebas angin di udara tidak membuat pemain terbang tanpa batas', () => { 
 } });
 const run = (w: World, s: number, f: (w: World, i: number) => Cmd = idleCmd) => { for (let i = 0; i < s / DT; i++) w.step(DT, f(w, i)); };
 const arenaWith = (kind: Parameters<World['spawn']>[0]['k'], dx = 90) => {
-  const w = new World('gelanggang'); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 99; w.waveT = 1e9; w.pending = [];
+  const w = new World('gelanggang', undefined, 7, []); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 99; w.waveT = 1e9; w.pending = [];
   w.spawn({ k: kind, dx: 300 }, 850); const e = w.foes[0]!; e.x = w.p.x + dx; e.st = 'rest'; e.cd = 1e9; w.p.inv = 0; return { w, e };
 };
 
 /** Lapangan kosong: tidak ada gelombang yang datang. */
-const sepi = () => { const w = new World('gelanggang'); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 99; w.waveT = 1e9; w.pending = []; w.p.inv = 0; return w; };
+const sepi = () => { const w = new World('gelanggang', undefined, 7, []); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 99; w.waveT = 1e9; w.pending = []; w.p.inv = 0; return w; };
 
 test('tebasan ketujuh Keris Mpu Gandring meledakkan kutukan dan melukai pemegangnya', () => {
   const { w, e } = arenaWith('arok'); w.p.keris = 'gandring';
@@ -46,7 +46,7 @@ test('Rawarontek: bangkit bila rebah di tanah, mati bila diangkat', () => {
 });
 
 test('Lembu Sekilan menahan serangan, dan habis waktunya', () => {
-  const w = new World('gelanggang'); w.p.inv = 0; w.p.shield = 1;
+  const w = new World('gelanggang', undefined, 7, []); w.p.inv = 0; w.p.shield = 1;
   w.hurtPlayer(30, 1, 100); assert.equal(w.p.hp, 100);
   w.p.shield = 0; w.p.inv = 0; w.hurtPlayer(30, 1, 100); assert.equal(w.p.hp, 70);
 });
@@ -104,7 +104,7 @@ test('kendi ramuan memulihkan nyawa saat disentuh, dan menunggu selama nyawa mas
 });
 
 test('menghindar tepat waktu memperlambat dunia, bukan melukai', () => {
-  const w = new World('gelanggang'); w.p.st = 'dash'; w.p.t = 0.05; w.p.inv = 0; w.hurtPlayer(30, 1, 0);
+  const w = new World('gelanggang', undefined, 7, []); w.p.st = 'dash'; w.p.t = 0.05; w.p.inv = 0; w.hurtPlayer(30, 1, 0);
   assert.equal(w.p.hp, 100); assert.ok(w.slow > 0);
 });
 
@@ -264,6 +264,17 @@ test('tiap bos memberi pusaka miliknya, dan pusaka itu terbawa ke babak berikutn
   assert.deepEqual(dapat, ['gandring', 'kujang', 'kober', 'plered']); assert.deepEqual(new World('gelanggang', undefined, 1, punya).keris, punya);
 });
 
+test('tiap tokoh yang baru dikalahkan menaikkan kesaktian, dan kenaikannya terbawa', () => {
+  const w = new World('tumapel'); assert.equal(w.tingkat, 0); assert.equal(w.p.maxHp, 100); kalahkanBos(w);
+  assert.equal(w.tingkat, 1); assert.equal(w.p.maxHp, 100 + SAKTI.nyawa); assert.equal(w.events.filter((e) => e.type === 'sakti').length, 1);
+  const lanjut = new World('sancang', undefined, 1, w.keris); assert.equal(lanjut.tingkat, 1); assert.equal(lanjut.p.hp, 100 + SAKTI.nyawa);
+  const ulang = new World('tumapel', undefined, 1, w.keris); kalahkanBos(ulang); assert.equal(ulang.tingkat, 1, 'tokoh yang sama tidak menaikkannya dua kali');
+  const luka = (punya: World['keris']) => { const q = new World('gelanggang', undefined, 1, punya); q.spawn({ k: 'arok', dx: 300 }, 850); const e = q.foes[0]!, h = e.hp; q.p.keris = 'lurus'; q.strikeFoe(e, 100, 1, pukul); return h - e.hp; };
+  assert.ok(luka(['gandring', 'kujang', 'kober', 'plered']) > luka([]) * (1 + SAKTI.tebasan * 3.9));
+  const perisai = (punya: World['keris']) => { const q = new World('gelanggang', undefined, 1, punya); q.started = true; q.p.energy = 100; run(q, AJIAN[3].at + 0.02, (_, i) => ({ ...idleCmd(), ajian: i ? 0 : 3 })); return q.p.shield; };
+  assert.ok(perisai(['gandring', 'kujang']) > perisai([]) * (1 + SAKTI.lama * 1.9));
+});
+
 test('Pacu Kuda terbuka setelah Sutawijaya kalah, termasuk ketika melanjutkan simpanan', () => {
   const w = new World('mentaok');
   const { key, read } = keyboard();
@@ -287,7 +298,7 @@ test('Pacu Kuda terbuka setelah Sutawijaya kalah, termasuk ketika melanjutkan si
 });
 
 test('kuda menerjang sekali, berbalik, bisa menebas, lalu turun otomatis', () => {
-  const { w, e } = arenaWith('turangga', 270);
+  const { w, e } = arenaWith('turangga', 270); w.keris.push('plered');
   run(w, 1.4, (_, i) => ({ ...idleCmd(), ride: i === 0, mx: i > 72 ? -1 : 1 }));
   assert.equal(w.p.st, 'ride');
   assert.equal(w.p.face, -1);

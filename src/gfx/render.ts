@@ -1,7 +1,7 @@
 import { TAU, clamp, damp, easeOut, lerp } from '../core/math.ts';
-import { AJIAN, HADIAH, PUSAKA, type Bos, type EnemyKind } from '../game/data.ts';
+import { AJIAN, HADIAH, PUSAKA, SAKTI, SHIELD_DURATION, type Bos, type EnemyKind } from '../game/data.ts';
 import type { Enemy, Ev, World } from '../game/world.ts';
-import { block, bolt, braja, charge, guard, segara, shield, skyDivider } from './ajian.ts';
+import { block, bolt, braja, charge, guard, praba, segara, shield, skyDivider } from './ajian.ts';
 import { Actor, type CharId, type HeroId, type Look, drawPortrait } from './characters.ts';
 import { FIRE, Fx, SOUL, banaspati, crow, flame, ghostKeris, glow, horse, tiger } from './fx.ts';
 import { INK, setOverride } from './ink.ts';
@@ -75,6 +75,7 @@ export class Renderer {
       case 'revive': fx.revive(e.x, e.y); break;
       case 'heal': fx.pulih(e.x, e.y); fx.num(e.x, e.y - 190, e.hp, false, '#b6f58a', '+'); break; case 'ramuan': fx.ring(e.x, e.y, '#c9ff9a', 90, 0.35, 1, 7); break;
       case 'swap': { const k = PUSAKA[p.keris]; fx.ring(e.x, e.y, k.color, 150, 0.35, 1, 9); fx.burst(14, () => ({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 600, vy: (Math.random() - 0.5) * 600, color: k.color, size: 8, life: 0.35 })); this.power = 1; break; }
+      case 'sakti': fx.sakti(e.x, e.y); this.power = 1.6; break;
       case 'cutin': this.cut = 1.15; this.cutT = 0; break;
       case 'cast': this.power = 1; break;
       case 'kill': fx.kill(e.x, e.y, e.dir, e.kind in BOS); if (e.rontek) fx.ring(e.x, e.y, '#ffd35e', 260, 0.6, 1, 14); break;
@@ -94,7 +95,7 @@ export class Renderer {
   private bunyi(e: Ev, w: World) {
     const s = this.seru, k = PUSAKA[w.p.keris];
     switch (e.type) {
-      case 'cast': if (e.ajian !== 4) s.name(`aji${e.ajian}`); break; case 'dodge': case 'revive': s.name(e.type); break; case 'summon': if (e.act) s.name(e.act); break;
+      case 'cast': if (e.ajian !== 4) s.name(`aji${e.ajian}`); break; case 'dodge': case 'revive': case 'sakti': s.name(e.type); break; case 'summon': if (e.act) s.name(e.act); break;
       case 'hit': if (e.onPlayer) s.word('kena', e.x, e.y - 60, 'DUGH!', '#ff4a55', 44); else if (e.heavy && e.dmg > 0 && !e.ajian) s.word('berat', e.x + e.dir * 40, e.y - 74, w.p.keris === 'plered' ? 'JLEB!' : Math.random() < 0.5 ? 'CRAAS!' : 'SRAAK!', k.color, 58, 0.45); break;
       case 'curse': s.word('kutuk', e.x, e.y - 96, 'DHUAR!', '#ff6a1f', 84, 0.2); break; case 'braja': s.word('braja', e.x + e.dir * 195, e.y - 139, 'DUAGH!', '#ffc02e', 66, 0.2); break; case 'bolt': s.word('petir', e.x, e.y - 296, 'JEDAR!', '#7fc4ff', 68, 0.65); break;
       case 'block': s.word('tangkis', e.x - e.dir * 72, e.y - 78, 'TANG!', '#ffd873', 50, 0.25); break; case 'maung': s.word('maung', e.x + e.dir * 130, e.y - 214, 'AUUUM!', '#8fe0ff', 74); break; case 'tusuk': s.word('tusuk', e.x + e.dir * 170, e.y - 66, 'SYUUT!', k.color, 50); break;
@@ -182,11 +183,12 @@ export class Renderer {
     }
     this.hero.update(p.anim, p.animT, p.x, heroY, p.face, sm, wind - p.vx * 0.7); if (fast && !look.mounted && this.ghostT <= 0) this.capture(this.hero, p.x, p.y, p.face, look, PUSAKA[p.keris].color, 0.24, 0.5); if (this.ghostT <= 0) this.ghostT = 0.035;
     if (this.power > 0) glow(c, p.x, p.y - 100, 170, p.st === 'cast' && p.ajian ? AJIAN[p.ajian].color : PUSAKA[p.keris].color, this.power * 0.45);
+    if (w.tingkat && p.st !== 'down' && p.st !== 'dead' && !p.roll) { c.save(); c.translate(p.x - p.face * 4, heroY - (p.duck ? 74 : 128)); c.scale(p.face, 1); praba(c, w.tingkat, this.t, Math.min(1, this.power + (p.st === 'atk' || p.st === 'cast' ? 0.4 : 0))); c.restore(); }
     const kebal = !look.mounted && p.inv > 0.04 && p.st !== 'dash' && p.st !== 'cast' && Math.sin(this.t * 50) > 0.2 && !w.over, badan = (g: C2) => this.hero.draw(g, p.x, heroY, p.face, look, p.st === 'hurt' && p.t < 0.06 ? '#ff5a5a' : null); if (kebal) this.rata(p.x, p.y, 0.4, badan); else badan(c);
     if (p.st === 'cast' && p.ajian && !p.fired) {
       c.save(); c.translate(p.x, p.y); c.scale(p.face, 1); charge(c, this.hero, p.ajian, p.keris, p.t); c.restore();
     }
-    if (p.shield > 0) guard(c, p.x, p.y - 108, p.shield);
+    if (p.shield > 0) guard(c, p.x, p.y - 108, p.shield, SHIELD_DURATION * (1 + SAKTI.lama * w.tingkat));
     this.shots(c, w); this.fires(c, w, true); fx.draw(c, true); this.seru.world(c);
     c.setTransform(S, 0, 0, S, 0, 0); this.layer(scn.fore.img, scn.fore.par, scn.fore.w, ox * 1.4, oy * 1.4 + 26, z); this.weather(c, dt, w); this.seru.screen(c, this.view); if (this.cut > 0) { this.cut -= dt; this.cutT += dt; this.cutin(c, look); }
     if (alpha < 1) { c.globalAlpha = 1 - alpha; c.fillStyle = '#0a0612'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; }

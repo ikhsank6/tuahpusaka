@@ -216,6 +216,12 @@ export class Fx {
     for (let i = 0; i < 8; i++) { const ox = (i - 3.5) * 52, h = rr(260, 520), d = Math.abs(i - 3.5) * 0.05; this.add(1.1, (c, u) => { const k = clamp(u * 2.4 - d, 0, 1); c.translate(x + ox, y); c.globalAlpha = (1 - u) * 0.8; const g = c.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, 'rgba(160,255,120,0)'); g.addColorStop(1, '#f2ffb8'); c.fillStyle = g; c.fillRect(-15 * (1 - u), -h * easeOut(k), 30 * (1 - u), h * easeOut(k)); }, true); }
     this.ring(x, y, '#d9ff9a', 380, 0.8, 0.32, 20); this.burst(44, () => ({ x: x + rr(-200, 200), y: y - rr(0, 30), vx: rr(-40, 40), vy: rr(-460, -90), kind: 'ember', color: R() < 0.5 ? '#eaff9a' : '#8fe06a', size: rr(4, 10), life: rr(0.6, 1.4) }));
   }
+  /** Kesaktian naik: cahaya prada tegak dari tanah, lalu serpihnya naik ke punggung. */
+  sakti(x: number, y: number) {
+    this.s.flash = 0.5; this.s.flashColor = '#ffe9a8'; this.shake(12);
+    for (let i = 0; i < 7; i++) { const ox = (i - 3) * 38, d = Math.abs(i - 3) * 0.06, h = 420 - Math.abs(i - 3) * 78; this.add(1.2, (c, u) => { const k = clamp(u * 2.6 - d, 0, 1), w = 11 * (1 - u); c.translate(x + ox, y); c.globalAlpha = (1 - u) * 0.85; const g = c.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, 'rgba(255,207,90,0)'); g.addColorStop(1, '#fff1b8'); c.fillStyle = g; c.fillRect(-w, -h * easeOut(k), w * 2, h * easeOut(k)); }, true); }
+    this.ring(x, y, '#ffcf5a', 300, 0.7, 0.3, 18); this.ring(x, y - 110, '#fff1b8', 190, 0.5, 1, 10); this.burst(40, () => ({ x: x + rr(-150, 150), y: y - rr(0, 40), vx: rr(-30, 30), vy: rr(-520, -120), kind: 'ember', color: R() < 0.5 ? '#fff1b8' : '#ffcf5a', size: rr(4, 10), life: rr(0.6, 1.4) }));
+  }
   /** Ramuan diminum: butir hijau naik mengelilingi badan. */
   pulih(x: number, y: number) {
     this.ring(x, y - 100, '#c9ff9a', 150, 0.45, 1, 10); this.burst(20, () => ({ x: x + rr(-46, 46), y: y - rr(0, 120), vx: rr(-24, 24), vy: rr(-300, -90), kind: 'ember', color: R() < 0.5 ? '#eaff9a' : '#8fe06a', size: rr(4, 9), life: rr(0.5, 1) }));
