@@ -1,5 +1,7 @@
 # Tuah: Pusaka Nusantara
 
+[Mainkan di GitHub Pages](https://ikhsank6.github.io/tuahpusaka/)
+
 Gim aksi 2D bergaya anime yang berjalan di peramban. Panji atau Ratri mendatangi bayangan Ken Arok, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, lalu memulangkan pusaka mereka satu per satu.
 
 Seluruh gambar dilukis lewat kode (Canvas 2D dan WebGL), tanpa berkas gambar.
@@ -14,6 +16,10 @@ npm run build    # hasilnya di dist/
 ```
 
 Babak terbuka berurutan. Tambahkan `?buka` di alamat untuk membuka semuanya saat mencoba-coba.
+
+## GitHub Pages
+
+Setiap push ke `main` menjalankan [workflow deploy](https://github.com/ikhsank6/tuahpusaka/actions/workflows/pages.yml). Setelah tes dan build berhasil, GitHub Pages menerbitkan isi `dist/`. Untuk menerbitkan ulang, pilih **Run workflow** di halaman tersebut.
 
 ## Kendali
 
