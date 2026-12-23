@@ -9,6 +9,7 @@ import { drawPlered, drawPusaka, type PusakaId } from './keris.ts';
 import { Post } from './post.ts';
 import { kendi } from './ramuan.ts';
 import { maung } from './satwa.ts';
+import { tunggangan, turangga } from './turangga.ts';
 import { Keraton } from './keraton.ts';
 import { GY, Scenery, VH, VW } from './scenery.ts';
 import { Teriak } from './teriak.ts';
@@ -64,6 +65,7 @@ export class Renderer {
       case 'maung': fx.maung(e.x, e.y); break;
       case 'tusuk': fx.lines(e.x + e.dir * 160, e.y, '#c9f0ff', 10, 210, 0.2); fx.shake(5); break;
       case 'dodge': fx.dodge(e.x, e.y); break;
+      case 'ride': fx.ring(e.x, e.y - 95, '#83edff', 215, 0.5, 1, 12); fx.dust(e.x, e.y, 15, -e.dir, this.scn.p.dust); break;
       case 'guling': fx.dust(e.x, e.y, 9, -e.dir, this.scn.p.dust); break;
       case 'dash': fx.dust(e.x, e.y, 7, -e.dir, this.scn.p.dust); fx.ring(e.x, e.y - 100, '#cfeeff', 90, 0.22, 1, 5); break;
       case 'jump': fx.dust(e.x, e.y, 6, 0, this.scn.p.dust); break;
@@ -135,12 +137,24 @@ export class Renderer {
     for (const r of w.ramuan) { c.save(); c.translate(r.x, r.y + 3); if (r.vy) c.rotate(Math.sin(r.t * 13) * 0.2); kendi(c, this.t, r.t); c.restore(); }
     // bayangan kaki
     const shade = (x: number, y: number, r: number) => { const g = w.floor(x); c.fillStyle = `rgba(6,4,16,${0.42 * clamp(1 + (y - g) / 340, 0.15, 1)})`; c.beginPath(); c.ellipse(x, g + 3, r * clamp(1 + (y - g) / 500, 0.4, 1), 9, 0, 0, TAU); c.fill(); };
-    for (const f of w.foes) shade(f.x, f.def.fly ? f.y : f.y, f.def.fly ? 34 : f.def.w * 0.9); shade(p.x, p.y, 46);
+    for (const f of w.foes) shade(f.x, f.def.fly ? f.y : f.y, f.def.fly ? 34 : f.def.w * 0.9); shade(p.x, p.y, p.st === 'ride' ? 113 : 46);
     for (const g of this.ghosts) { g.t += sm || dt * 0.3; c.globalAlpha = g.a * (1 - g.t / g.life); if (g.t < g.life) c.drawImage(g.img, g.x, g.y, 560, 380); } c.globalAlpha = 1; this.ghosts = this.ghosts.filter((g) => g.t < g.life);
     const wind = scn.stage.id === 'tumapel' ? -260 : scn.stage.id === 'sancang' ? -210 : -170; this.ghostT -= sm;
     // musuh
     for (const f of w.foes) {
       if (f.def.fly) { c.save(); c.translate(f.x, f.y); if (f.st === 'spawn') c.globalAlpha = f.t * 2; if (f.st === 'dead') c.globalAlpha = clamp(1 - f.t * 1.6, 0, 1); glow(c, 0, 0, 120, 'rgba(255,120,30,.55)'); banaspati(c, this.t + f.id, f.st, f.face, f.flash > 0); c.restore(); continue; }
+      if (f.kind === 'turangga') {
+        const al = f.st === 'spawn' ? clamp(f.t * 2.4, 0, 1) : f.st === 'dead' ? clamp(1 - f.t * 1.4, 0, 1) : 1;
+        const badan = (tint: string | null) => (g: C2) => {
+          g.save(); g.translate(f.x, f.y); g.scale(f.face, 1); setOverride(tint);
+          turangga(g, f, this.t + f.id);
+          setOverride(null); g.restore();
+        };
+        if (al < 1) this.rata(f.x, f.y, al, badan(null)); else badan(null)(c);
+        if (f.flash > 0.03) this.rata(f.x, f.y, 0.72 * al, badan('#fff3dc'));
+        if (f.st === 'act' && Math.abs(f.vx) > 240 && Math.random() < sm * 35) fx.dust(f.x - f.face * 64, f.y, 3, -f.face, scn.p.dust);
+        this.darah(c, f); continue;
+      }
       if (f.def.beast) {
         const al = f.st === 'spawn' ? clamp(f.t * 2.4, 0, 1) : f.st === 'dead' ? clamp(1.05 - f.t * 1.4, 0, 1) : 1, rebah = f.st === 'down' || f.st === 'getup', badan = (tint: string | null) => (g: C2) => { g.save(); g.translate(f.x, f.y); g.scale(f.face, 1); if (rebah) { g.translate(0, -20); g.scale(1, 0.62); g.translate(0, 26); } else if (f.st === 'air' || f.st === 'dead') { g.translate(0, -50); g.rotate(-f.t * 3.4); g.translate(0, 50); } else if (f.st === 'hurt') g.rotate(-0.12); setOverride(tint); maung(g, this.t + f.id, f.st, Math.abs(f.vx)); setOverride(null); g.restore(); };
         if (al < 1) this.rata(f.x, f.y, al, badan(null)); else badan(null)(c); if (f.flash > 0.03) this.rata(f.x, f.y, 0.72 * al, badan('#fff3dc')); this.darah(c, f); continue;
@@ -158,9 +172,17 @@ export class Renderer {
     for (const id of this.actors.keys()) if (!w.foes.some((f) => f.id === id)) this.actors.delete(id);
     // pemain
     const fast = p.st === 'dash' || p.st === 'plunge' || (p.move === 'dashAtk') || w.slow > 0; const look: Look = { keris: p.keris, mood: p.st === 'hurt' || p.st === 'down' || p.st === 'dead' ? 'hurt' : p.st === 'atk' || p.st === 'cast' || p.st === 'plunge' ? 'shout' : a ? 'angry' : 'calm', power: Math.max(this.power, p.st === 'atk' ? 0.5 : 0, p.keris === 'gandring' ? p.hits7 / 12 : 0, p.keris === 'kober' ? (1 - p.hp / p.maxHp) * 0.6 : 0), seam: 0 };
-    this.hero.update(p.anim, p.animT, p.x, p.y, p.face, sm, wind - p.vx * 0.7); if (fast && this.ghostT <= 0) this.capture(this.hero, p.x, p.y, p.face, look, PUSAKA[p.keris].color, 0.24, 0.5); if (this.ghostT <= 0) this.ghostT = 0.035;
+    let heroY = p.y;
+    if (p.st === 'ride') {
+      look.mounted = true; look.power = 0.6;
+      glow(c, p.x, p.y - 105, 180, 'rgba(78,207,255,.42)');
+      const seat = tunggangan(c, p, this.t);
+      heroY = seat + this.hero.tinggiPinggul;
+      if (Math.random() < sm * 32) fx.dust(p.x - p.face * 64, p.y, 3, -p.face, scn.p.dust);
+    }
+    this.hero.update(p.anim, p.animT, p.x, heroY, p.face, sm, wind - p.vx * 0.7); if (fast && !look.mounted && this.ghostT <= 0) this.capture(this.hero, p.x, p.y, p.face, look, PUSAKA[p.keris].color, 0.24, 0.5); if (this.ghostT <= 0) this.ghostT = 0.035;
     if (this.power > 0) glow(c, p.x, p.y - 100, 170, p.st === 'cast' && p.ajian ? AJIAN[p.ajian].color : PUSAKA[p.keris].color, this.power * 0.45);
-    const kebal = p.inv > 0.04 && p.st !== 'dash' && p.st !== 'cast' && Math.sin(this.t * 50) > 0.2 && !w.over, badan = (g: C2) => this.hero.draw(g, p.x, p.y, p.face, look, p.st === 'hurt' && p.t < 0.06 ? '#ff5a5a' : null); if (kebal) this.rata(p.x, p.y, 0.4, badan); else badan(c);
+    const kebal = !look.mounted && p.inv > 0.04 && p.st !== 'dash' && p.st !== 'cast' && Math.sin(this.t * 50) > 0.2 && !w.over, badan = (g: C2) => this.hero.draw(g, p.x, heroY, p.face, look, p.st === 'hurt' && p.t < 0.06 ? '#ff5a5a' : null); if (kebal) this.rata(p.x, p.y, 0.4, badan); else badan(c);
     if (p.st === 'cast' && p.ajian && !p.fired) {
       c.save(); c.translate(p.x, p.y); c.scale(p.face, 1); charge(c, this.hero, p.ajian, p.keris, p.t); c.restore();
     }
@@ -179,6 +201,20 @@ export class Renderer {
     if (f.def.boss || f.hp >= f.def.hp || f.st === 'dead' || f.st === 'rontek') return; const W = f.def.w * 1.1, y = f.y - f.def.h - 22; c.fillStyle = 'rgba(12,8,20,.75)'; c.fillRect(f.x - W / 2 - 2, y - 2, W + 4, 8); c.fillStyle = '#ff5a4a'; c.fillRect(f.x - W / 2, y, W * clamp(f.hp / f.def.hp, 0, 1), 4);
   }
   private marks(c: C2, w: World) {
+    // Petunjuk hilang seketika jika ancang-ancang dipatahkan.
+    for (const e of w.foes) if (e.kind === 'turangga' && e.st === 'wind' && e.strike) {
+      const s = e.strike, jarak = s.lunge * s.a1 + s.box[2];
+      c.save(); c.fillStyle = '#ffae49'; c.strokeStyle = '#601823'; c.lineWidth = 3;
+      c.globalAlpha = 0.4 + 0.6 * e.t / s.wind;
+      for (let d = 95 + e.t * 240 % 62; d < jarak; d += 62) {
+        const x = e.x + e.face * d;
+        if (w.arena && (x < w.arena.x0 || x > w.arena.x1)) break;
+        c.save(); c.translate(x, w.floor(x) - 18); c.scale(e.face, 1);
+        c.beginPath(); c.moveTo(-12,-12); c.lineTo(16,0); c.lineTo(-12,12); c.lineTo(-4,0); c.closePath();
+        c.stroke(); c.fill(); c.restore();
+      }
+      c.restore();
+    }
     const { rgb, c: warna } = aura(w.boss?.kind ?? 'penangsang');
     for (const m of w.marks) { if (m.t < 0) continue; const y = w.floor(m.x), u = m.t / m.dur; c.save();
       if (m.kind === 'line') { c.translate(m.x, y - 105); c.scale(m.dir, 1); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(0, 0, m.w, 0); g.addColorStop(0, `rgba(${rgb},.85)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; const h = 58 * (1 - u) + 5; c.fillRect(0, -h / 2, m.w * easeOut(Math.min(1, u * 2.5)), h); }

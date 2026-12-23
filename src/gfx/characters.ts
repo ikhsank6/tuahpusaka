@@ -1,15 +1,15 @@
 import { TAU, clamp, lerp } from '../core/math.ts';
 import { BASE, CLIPS } from './clips.ts';
-import { headArok, headBegal, headPanji, headPenangsang, headPrajurit, headRatri, headRontek, headSiliwangi, headSutawijaya, type HeadOpts, type Mood } from './heads.ts';
+import { headArok, headBegal, headGelung, headPanji, headPenangsang, headPrajurit, headRatri, headRontek, headSiliwangi, headSutawijaya, type HeadOpts, type Mood } from './heads.ts';
 import { INK, cel, isOverride, limb2, limbPath, line, mat, poly, ribbon, setOverride, smoothPath, type Mat } from './ink.ts';
-import { drawGolok, drawKujang, drawPusaka, drawTombak, type PusakaId } from './keris.ts';
+import { bladePath, drawGolok, drawKujang, drawPusaka, drawTombak, type PusakaId } from './keris.ts';
 import { Chain, blend, sample, solve, urai, type Body, type Joints, type Pose, type Pt } from './rig.ts';
 
 type C2 = CanvasRenderingContext2D;
 export type HeroId = 'panji' | 'ratri';
-export type CharId = HeroId | 'begal' | 'begal2' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya';
+export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya';
 
-export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number }
+export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean }
 
 interface CharDef {
   body: Body; scale: number;
@@ -91,6 +91,7 @@ const ratri: CharDef = {
     offhand(ctx, j, look, t); band(ctx, j.elB, j.haB, 0.7, 5.4, 7, mat('#26304f', '#121530')); band(ctx, j.elB, j.haB, 0.5, 5.6, 2, GOLD);
     hand(ctx, j.haB, 5, RATRI_SKIN);
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
+      if (look.mounted && hi === j.hiB) continue;
       foot(ctx, an, toe, j.body.foot, RATRI_SKIN);
       limb2(ctx, hi, kn, an, j.body.rLeg, silk, RATRI_SKIN);
       cel(ctx, limbPath(kn, mid(kn, an, 0.42), 8, 7.2), silk, 2, -2.6, -1);
@@ -164,6 +165,7 @@ const panji: CharDef = {
     limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, S, S); offhand(ctx, j, look, t); selendang(ctx, wrist, org, 4.4);
     band(ctx, j.shB, j.elB, 0.5, 8.4, 3, GOLD); for (const u of [0.56, 0.7, 0.84]) band(ctx, j.elB, j.haB, u, 6.8, 2.2, GOLD); hand(ctx, j.haB, 6, S);
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
+      if (look.mounted && hi === j.hiB) continue;
       foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, pants, S);
       cel(ctx, limbPath(kn, mid(kn, an, 0.2), 9.2, 9), pants, 2, -3, -1); band(ctx, kn, an, 0.2, 9.4, 2.6, GOLD); band(ctx, kn, an, 0.86, 6.6, 2.2, GOLD); band(ctx, kn, an, 0.96, 6.6, 2, GOLD);
     }
@@ -246,6 +248,52 @@ function headBust(ctx: C2, skin: Mat, cloth: Mat) {
   cel(ctx, new Path2D('M-18,30 L-18,62 C-70,66 -110,84 -116,150 L124,150 C120,92 88,70 34,62 L32,40Z'), skin, 3, -10, -4);
   cel(ctx, new Path2D('M-116,150 C-112,92 -74,74 -40,68 C-24,100 -8,130 2,150Z M124,150 C120,100 92,78 58,70 C50,100 40,130 34,150Z'), cloth, 3, -8, -6);
 }
+
+const kulitPamor = mat('#e89b69', '#a55339'), sabukPamor = mat('#302634', '#110e19');
+const bilahPamor = bladePath(9, 82, 7.5);
+const pamor: CharDef = {
+  body: male, scale: 1,
+  chains: [{ n: 5, seg: 11, grav: 1650, drag: 0.89, at: j => j.H(5, -5), rest: { x: 0.07, y: 1 } }],
+  draw(c, j, ch, _t, _look, head) {
+    const { C, H } = j, skin = kulitPamor, hitam = sabukPamor;
+    limb2(c, j.shB, j.elB, j.haB, male.rArm, skin, skin);
+    band(c, j.shB, j.elB, 0.55, 9, 2.4, GOLD); hand(c, j.haB, 6, skin);
+    for (const [hip, knee, ankle, toe] of [[j.hiB,j.knB,j.anB,j.pose.tB],[j.hiF,j.knF,j.anF,j.pose.tF]] as const) {
+      foot(c, ankle, toe, male.foot, hitam);
+      limb2(c, hip, knee, ankle, male.rLeg, hitam, skin);
+      cel(c, limbPath(knee, mid(knee, ankle, 0.22), 11, 9), hitam, 2);
+      for (const t of [0.58, 0.76, 0.94]) {
+        const a = mid(knee, ankle, t), b = mid(knee, ankle, t + 0.13);
+        line(c, [at(a,-5,0),at(b,5,0)], INK, 2); line(c, [at(a,5,0),at(b,-5,0)], INK, 2);
+      }
+    }
+    skirt(c, j, mat('#b56d24', '#733213'), 0.91, 4, parang(j, '#f6b744', 9));
+    const lipat = ribbon(ch[0]!, u => 9 - u * 2);
+    cel(c, lipat, mat('#e39830','#9e511d'), 2, -3, -4);
+    if (!isOverride()) {
+      c.save(); c.clip(lipat); parang(j, '#81411d', 8)(c); c.restore();
+      line(c, ch[0]!, '#ffdc7a', 1.6);
+    }
+    cel(c, smoothPath([C(-6,-3),C(-22,5),C(-21,23),H(-14,-8),H(14,-8),C(23,18),C(20,4),C(7,-3)]), skin, 2.2, -6, -3);
+    line(c,[C(-14,18),C(3,22),C(14,19)],skin.shade,2);
+    line(c,[C(4,19),C(6,31),H(4,-22)],skin.shade,1.8);
+    cel(c,limbPath(C(0,2),at(j.head,-2,14),7,7),skin,1.8);
+    line(c,[C(-12,0),C(3,15),C(15,2)],GOLD.lit,2.6);
+    cel(c, smoothPath([C(3,12),C(7,16),C(3,22),C(-1,16)]), GOLD, 1.5);
+    cel(c, smoothPath([H(-16,-14),H(0,-15),H(16,-14),H(16,-3),H(0,-2),H(-16,-3)]), hitam);
+    const gesper = H(4,-8); hand(c, gesper, 6.5, GOLD); hand(c, gesper, 3.6, hitam);
+    head(headGelung);
+    weapon(c, j, () => {
+      cel(c, new Path2D('M-18 7 Q-26 0 -19 -5 L8 -4 L9 4 L-12 3Z'), hitam);
+      cel(c, bilahPamor, mat('#fff2ba','#a2672b'), 2.4, 0, -4);
+      cel(c, new Path2D('M6 -14 L14 -17 Q9 -2 14 11 L6 9Z'), GOLD, 1.8);
+    });
+    limb2(c,j.shF,j.elF,j.haF,male.rArm,skin,skin);
+    band(c,j.shF,j.elF,0.57,9.6,2.5,GOLD); band(c,j.elF,j.haF,0.8,6,2,GOLD);
+    hand(c,j.haF,6.3,skin);
+  },
+  portrait(c, h) { headBust(c, kulitPamor, kulitPamor); headGelung(c, h); },
+};
 
 const rontek: CharDef = {
   body: brute, scale: 1.16,
@@ -432,7 +480,7 @@ const sutawijaya = bangsawan({
 });
 
 export const CHARS: Record<CharId, CharDef> = {
-  panji, ratri, rontek, arok, siliwangi, penangsang, sutawijaya,
+  panji, ratri, pamor, rontek, arok, siliwangi, penangsang, sutawijaya,
   begal: soldier({ skin: mat('#d79c70', '#965a44'), cloth: mat('#7a4a2a', '#3c2020'), pants: mat('#3a3348', '#1c1628'), sash: mat('#6b4a8a', '#33244f'), vest: mat('#3f3a35', '#1e1a20'), motif: '#b98a4a', headFn: (c, o) => headBegal(c, o, 0), wpn: drawGolok }),
   begal2: soldier({ skin: mat('#c98f66', '#8d5340'), cloth: mat('#5a5a35', '#2a2a22'), pants: mat('#4a2d2a', '#241318'), sash: mat('#4d7a5a', '#23423a'), motif: '#c9b26a', headFn: (c, o) => headBegal(c, o, 1), wpn: drawGolok }),
   prajurit: soldier({ skin: mat('#cf9468', '#905540'), cloth: mat('#5a2f86', '#28123f'), pants: mat('#2a2c4d', '#131226'), sash: mat('#c9a24f', '#77512a'), vest: mat('#3c3f66', '#1c1b38'), motif: '#c9a9f0', headFn: headPrajurit, wpn: (c) => drawTombak(c) }),
@@ -449,9 +497,11 @@ export class Actor {
     this.joints = solve(BASE, this.def.body);
   }
   get scale() { return this.def.scale; }
+  get tinggiPinggul() { const b = this.def.body; return (b.thigh + b.shin + 7) * this.scale; }
 
   update(anim: string, t: number, x: number, y: number, face: number, dt: number, wind: number) {
     this.clock += dt;
+    if (this.id === 'pamor' && anim === 'idle') anim = 'jagaPamor';
     const clip = CLIPS[anim] ?? CLIPS.idle!, target = sample(clip, t, BASE);
     if (anim !== this.anim) { this.from = this.anim === 'guling' ? urai(this.pose, target) : this.pose; this.blendT = 0; this.anim = anim; }
     this.blendT += dt;

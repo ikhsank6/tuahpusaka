@@ -3,7 +3,7 @@ import type { Input } from '../core/input.ts';
 import type { Volumes } from '../core/audio.ts';
 import { arah, bisaPenuh, layar, layarPenuh, penuh } from '../core/layar.ts';
 import { TAU, clamp, damp } from '../core/math.ts';
-import { AJIAN, HADIAH, PUSAKA, RAMUAN, type AjianId, type Bos } from '../game/data.ts';
+import { AJIAN, HADIAH, PACU, PUSAKA, RAMUAN, type AjianId, type Bos } from '../game/data.ts';
 import { KITAB, SPEAKER, entry, type Line } from '../game/lore.ts';
 import { STAGES, URUT, type StageId } from '../game/stages.ts';
 import type { World } from '../game/world.ts';
@@ -120,8 +120,8 @@ export class UI {
     lembar(s.kitab, cakep(KITAB.map((k) => lem(k.name, 'entri', { id: k.id })).join(''), kepala('Kitab Pusaka')) + halaman); this.kitab('gandring');
     const tik = (...x: string[]) => x.join(' '), baris = (i: 1 | 2 | 3) => `<dl class="gerak">${([
       ['Berjalan', tik(K('A D'), 'atau panah'), 'Tuas kiri', 'Tuas di kiri'], ['Tebasan, empat beruntun', tik(K('J'), 'atau', K('Z')), 'X', G('serang')], ['Lompat, bisa dua kali', tik(K('Spasi') + ',', K('K'), 'atau', K('X')), 'A', G('lompat')], ['Menunduk', tik(K('S'), 'atau panah bawah'), 'Bawah', 'Tuas ke bawah'], ['Berguling, di udara melesat', tik(K('L C'), 'atau Shift'), 'B', G('hindar')], ['Sapuan kaki', tik(K('S'), '+', K('J')), 'Bawah + X', `Tuas ke bawah + ${G('serang')}`],
-      ['Angkat musuh', tik(K('H'), 'atau', K('W'), '+', K('J')), 'Atas + X', `Tuas ke atas + ${G('serang')}`], ['Hunjam dari udara', tik(K('S'), '+', K('J')), 'Bawah + X', `Tuas ke bawah + ${G('serang')}`], ['Ganti pusaka', K('Q'), 'Y', G('ganti')], ['Ajian', tik(K('1 2 3 4'), 'atau', K('U I O P')), 'Tahan LB, lalu X A B Y', 'Sentuh kelopaknya'], ['Jeda', K('Esc'), 'Start', 'Tombol di kanan atas'], ...(i === 1 ? [['Bisukan, layar penuh', K('M F')]] : [])] as string[][]).map((r) => `<div><dt>${r[0]}</dt><dd>${r[i]}</dd></div>`).join('')}</dl>`;
-    this.isiCara = { ketik: baris(1), gamepad: baris(2), sentuh: baris(3), siasat: `<ul class="siasat"><li><b>Empat kelopak kawung</b> adalah ajianmu. Kelopak menyala saat tenaganya cukup, dan tenaga terisi dari tebasan yang kena.</li><li><b>Titik hijau di pusatnya</b> adalah Pancasona. Selama menyala, kau bangkit sekali sesudah rebah.</li><li><b>Kendi ramuan</b> jatuh setelah ${RAMUAN.tiap} musuh kalah dan hanya bisa diminum sekali. Lewati saat nyawamu menipis.</li><li><b>Berguling tepat sebelum kena</b> memperlambat dunia sesaat.</li><li><b>Tusukan tombak dan keris</b> lewat di atas kepala orang yang menunduk. Tebasan tidak.</li><li><b>Kalahkan seorang tokoh</b> dan pusakanya menjadi milikmu untuk pertarungan berikutnya.</li></ul>` };
+      ['Angkat musuh', tik(K('H'), 'atau', K('W'), '+', K('J')), 'Atas + X', `Tuas ke atas + ${G('serang')}`], ['Hunjam dari udara', tik(K('S'), '+', K('J')), 'Bawah + X', `Tuas ke bawah + ${G('serang')}`], ['Ganti pusaka', K('Q'), 'Y', G('ganti')], ['Ajian', tik(K('1 2 3 4'), 'atau', K('U I O P')), 'Tahan LB, lalu X A B Y', 'Sentuh kelopaknya'], ['Naik atau turun kuda', K('5'), 'RT', 'Ikon kuda'], [i === 1 ? 'Jeda, bisukan, layar penuh' : 'Jeda', K('Esc M F'), 'Start', 'Tombol di kanan atas']] as string[][]).map((r) => `<div><dt>${r[0]}</dt><dd>${r[i]}</dd></div>`).join('')}</dl>`;
+    this.isiCara = { ketik: baris(1), gamepad: baris(2), sentuh: baris(3), siasat: `<ul class="siasat"><li><b>Kelopak ajian</b> menyala saat tenaga cukup. Tebas musuh untuk mengisinya.</li><li><b>Pacu Kuda</b> terbuka setelah Sutawijaya kalah. Gunakan ${PACU.cost} tenaga untuk berkuda dan menebas selama ${PACU.duration} detik.</li><li><b>Pancasona</b> membangkitkanmu sekali saat titik hijau menyala.</li><li>Lewati <b>kendi ramuan</b> untuk pulih sekali. Kendi jatuh setelah ${RAMUAN.tiap} musuh kalah.</li><li><b>Berguling</b> sesaat sebelum kena untuk memperlambat waktu.</li><li><b>Menunduk</b> menghindari tusukan. Tebasan tetap kena.</li><li><b>Kalahkan tokoh</b> untuk merebut pusakanya.</li></ul>` };
     lembar(s.cara, cakep([['ketik', 'Papan ketik'], ['gamepad', 'Gamepad'], ['sentuh', 'Layar sentuh'], ['siasat', 'Siasat']].map(([id, n]) => lem(n!, 'cara-isi', { id })).join(''), kepala('Cara bertarung')) + halaman);
     lembar(s.atur, `<div class="papan">${kepala('Suara dan tampilan')}</div>` + gulung(`<div class="halaman atur">${([['music', 'Musik'], ['sfx', 'Efek pertarungan'], ['voice', 'Suara tokoh']] as const).map(([k, n]) => `<label>${n}<input type="range" min="0" max="100" step="5" name="${k}" value="${v.vol[k] * 100}"></label>`).join('')}${([['muted', 'Bisukan semua', v.muted], ['shake', 'Guncangan layar', v.shake], ['flash', 'Kilat hantaman', v.flash], ...(bisaPenuh ? [['penuh', 'Layar penuh', penuh()] as const] : [])] as const).map(([k, n, on]) => `<label class="pilihan">${n}<input type="checkbox" name="${k}"${ck(on)}></label>`).join('')}</div>`), 'satu');
     s.atur.addEventListener('input', (e) => { const i = e.target as HTMLInputElement; if (i.name === 'penuh') { void layarPenuh(i.checked); return; } if (i.type === 'range') v.vol[i.name as keyof Volumes] = i.valueAsNumber / 100; else v[i.name as 'shake' | 'flash' | 'muted'] = i.checked; h.changed(); });
@@ -130,6 +130,14 @@ export class UI {
     this.amati(this.root); s.dialog.addEventListener('click', (e) => { if (!(e.target as Element).closest('button')) h.advance(); });
 
     this.hud.innerHTML = `<div class="diri"><canvas width="200" height="200" aria-hidden="true"></canvas><div>${bar('nyawa', 'Nyawa dan tenaga', true)}<div class="baris"><span class="nama gores"></span><span class="pips" hidden>${'<i></i>'.repeat(7)}</span></div></div></div><div class="kawung">${[1, 2, 3, 4].map((n) => `<button tabindex="-1" aria-label="${AJIAN[n as AjianId].name}"><canvas width="128" height="128"></canvas></button>`).join('')}<i class="pancer"></i>${[1, 2, 3, 4].map((n) => `<b class="gores">${n}</b>`).join('')}</div><div class="pusaka"></div><div class="bos" hidden><b class="gores"></b>${bar('bosbar', 'Nyawa lawan', false)}</div><div class="kombo" hidden><b class="gores"></b><span class="gores">tebasan</span></div><button class="jedaBtn" data-a="jeda" tabindex="-1" aria-label="Jeda"><i></i></button><div class="catatan" role="status"><div class="bentang"><div class="alas"></div><canvas width="132" height="132" hidden></canvas><i class="pada jawa" aria-hidden="true">꧅</i><p><b></b><span></span></p></div><i class="rol"></i><i class="rol ujung"><i></i></i></div><div class="maju gores" hidden>Maju</div><div class="petunjuk" hidden></div><div class="kabar gores" aria-live="polite"></div>`;
+    const pacu = el('button', 'pacu', `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42 Q8 30 21 22 L12 26 5 23 Q9 11 23 9 L21 3 30 8 36 4 35 13 43 25 38 30 29 26 Q23 30 36 42Z" fill="currentColor" stroke="#241426" stroke-width="2"/><path d="M12 19 Q19 12 24 14 M29 15 L34 17 M30 25 L39 20 M12 38 Q16 31 22 30" stroke="#241426" stroke-linecap="round" stroke-width="2.5"/></svg><b class="gores">5</b>`);
+    pacu.tabIndex = -1; pacu.hidden = true;
+    pacu.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (!this.input.live) return;
+      this.input.press('ride'); this.input.release('ride');
+    });
+    this.hud.append(pacu);
     this.face = this.q('.diri canvas'); this.aji = [...this.hud.querySelectorAll<HTMLButtonElement>('.kawung button')]; this.aji.forEach((b, i) => { ajianIcon(b.firstChild as HTMLCanvasElement, (i + 1) as AjianId, '#fff6dc', 4); b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.input.press(`a${(i + 1) as AjianId}`); }); });
     for (const id of ['lurus', 'gandring', 'kujang', 'kober', 'plered'] as PusakaId[]) { const c = el('canvas'); c.width = 380; c.height = 152; pusakaIcon(c, id); this.pus.set(id, c); this.q('.pusaka').append(c); } this.touch();
   }
@@ -230,6 +238,18 @@ export class UI {
     // jalan tenang: kelopak dan pusaka menepi supaya pemandangan terbuka
     this.calm = w.arena || p.st !== 'free' || p.energy < this.lastEn || hint ? 0 : this.calm + dt; this.lastEn = p.energy; this.put('tn', String(this.calm > 3.5), (v) => this.hud.classList.toggle('tenang', v === 'true'));
     this.aji.forEach((b, i) => { const id = (i + 1) as AjianId, has = w.ajian.has(id), k = Math.min(1, p.energy / AJIAN[id].cost), on = has && k >= 1; this.put(`a${i}`, String(has), (v) => { b.classList.toggle('kunci', v !== 'true'); b.disabled = v !== 'true'; (this.hud.querySelectorAll('.kawung b')[i] as HTMLElement).hidden = v !== 'true'; }); this.put(`e${i}`, k.toFixed(2), (v) => b.style.setProperty('--isi', v)); this.put(`s${i}`, String(on), () => { b.classList.toggle('siap', on); ajianIcon(b.firstChild as HTMLCanvasElement, id, on ? '#ffe9a8' : '#fff6dc', 4); }); });
+    const berkuda = p.st === 'ride', pacu = this.q<HTMLButtonElement>('.pacu');
+    pacu.hidden = !w.bisaPacu;
+    if (w.bisaPacu) {
+      const siap = p.energy >= PACU.cost && p.ground;
+      this.put('kuda', [berkuda, siap, this.input.device].join(), () => {
+        pacu.classList.toggle('siap', siap); pacu.classList.toggle('aktif', berkuda);
+        pacu.setAttribute('aria-label', berkuda ? 'Turun dari kuda' : PACU.name);
+        pacu.title = berkuda ? 'Turun dari kuda' : `${PACU.name} · ${PACU.cost} tenaga`;
+        this.q('b', pacu).textContent = this.input.device === 'pad' ? 'RT' : '5';
+      });
+      this.put('pacu', (berkuda ? 1 - p.t / PACU.duration : Math.min(1, p.energy / PACU.cost)).toFixed(2), v => pacu.style.setProperty('--isi', v));
+    }
     this.put('ps', w.keris.join() + p.keris, () => { for (const [id, c] of this.pus) { c.hidden = !w.keris.includes(id); c.classList.toggle('aktif', id === p.keris); } this.calm = 0; this.pegang = p.keris; this.berikut = w.keris[(w.keris.indexOf(p.keris) + 1) % w.keris.length]!; this.q<HTMLElement>('.ganti', this.sentuh).hidden = w.keris.length < 2; this.tombol(); }); this.jalankanCatatan(dt);
     const B = w.boss, bs = this.q<HTMLElement>('.bos'); this.put('b', B ? B.kind : '', (v) => { bs.hidden = !v; if (B) { this.q('b', bs).textContent = B.def.name; this.bossLag = 1; } }); if (B) { const k = Math.max(0, B.hp / (B.def.hp * (w.stage.endless ? 1 + w.endlessN * 0.03 : 1))); this.bossLag = Math.max(k, this.bossLag - dt * 0.3); X('bh', '.isian', k, bs); X('bk', '.kilap', k, bs); X('bl', '.lag', this.bossLag, bs); }
     const km = this.q<HTMLElement>('.kombo'); if (w.combo !== this.lastCombo) { if (w.combo > this.lastCombo) this.bump = 1; this.lastCombo = w.combo; } this.put('k', w.combo > 1 ? String(w.combo) : '', (v) => { km.hidden = !v; this.q('b', km).textContent = v; }); if (this.bump > 0) { this.bump = Math.max(0, this.bump - dt * 7); km.style.transform = `scale(${1 + this.bump * 0.28})`; }

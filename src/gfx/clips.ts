@@ -34,8 +34,18 @@ const gulung: Pose = { ...BASE, lean: -10, chest: 76, head: 118, aF: [-8, -42], 
 const guling: Clip = { dur: 0.4, keys: Array.from({ length: 13 }, (_, i) => ({ t: i / 12, p: { ...putarBadan(gulung, 15 + i * 29, 105, 53, -24, 8), wpn: -106 }, e: (t: number) => t })) };
 
 /** Klip bersama: semua petarung manusia memakai rangka yang sama. */
+const pelana: Partial<Pose> = { g: false, lean: 13, chest: 16, head: -7, aB: [6, 80], aF: [24, 118], wpn: 146, lF: [59, -20], lB: [22, -9], tF: 4 };
+
 export const CLIPS: Record<string, Clip> = {
   idle: breathe({}),
+  pacu: breathe(pelana, 1.5),
+  sabet: { dur: 0.46, keys: [
+    { t: 0, p: { ...pelana, aF: [156, 186], wpn: 208 } },
+    { t: 0.28, p: { ...pelana, lean: 24, chest: 32, aF: [92, 90], wpn: 84 }, e: snap },
+    { t: 0.55, p: { ...pelana, lean: 18, aF: [63, 60], wpn: 40 } },
+    { t: 1, p: pelana, e: easeOut },
+  ] },
+  jagaPamor: breathe({ lean: 2, chest: 0, aF: [44, 128], aB: [10, 50], wpn: 158, lF: [-18, -26], lB: [25, -6] }),
   run: run(24, true),
   walk: { ...run(8, false), dur: 0.9 },
   jump: { dur: 0.3, keys: [{ t: 0, p: { g: false, lean: 6, lF: [10, -30], lB: [20, -20], aB: [100, 130], aF: [-60, -40], wpn: -50 } }, { t: 1, p: { g: false, lean: 12, lF: [52, -44], lB: [-6, -58], tB: 30, tF: 20, aB: [120, 150], aF: [-70, -40], wpn: -40 } }] },

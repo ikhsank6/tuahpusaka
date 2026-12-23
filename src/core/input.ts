@@ -1,13 +1,13 @@
 import type { AjianId } from '../game/data.ts';
 import { idleCmd, type Cmd } from '../game/world.ts';
 
-type Act = 'left' | 'right' | 'up' | 'down' | 'attack' | 'launcher' | 'jump' | 'dash' | 'swap' | 'a1' | 'a2' | 'a3' | 'a4' | 'pause' | 'mute';
+type Act = 'left' | 'right' | 'up' | 'down' | 'attack' | 'launcher' | 'jump' | 'dash' | 'swap' | 'ride' | 'a1' | 'a2' | 'a3' | 'a4' | 'pause' | 'mute';
 const KEYS: Record<string, Act> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   KeyH: 'launcher', KeyJ: 'attack', KeyZ: 'attack', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'dash', KeyC: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyQ: 'swap', KeyE: 'swap', Tab: 'swap',
-  Digit1: 'a1', Digit2: 'a2', Digit3: 'a3', Digit4: 'a4', KeyU: 'a1', KeyI: 'a2', KeyO: 'a3', KeyP: 'a4', Escape: 'pause', KeyM: 'mute',
+  Digit5: 'ride', Digit1: 'a1', Digit2: 'a2', Digit3: 'a3', Digit4: 'a4', KeyU: 'a1', KeyI: 'a2', KeyO: 'a3', KeyP: 'a4', Escape: 'pause', KeyM: 'mute',
 };
-const PAD: [number, Act][] = [[2, 'attack'], [0, 'jump'], [1, 'dash'], [5, 'dash'], [3, 'swap'], [9, 'pause'], [12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']];
+const PAD: [number, Act][] = [[2, 'attack'], [0, 'jump'], [1, 'dash'], [5, 'dash'], [3, 'swap'], [7, 'ride'], [9, 'pause'], [12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']];
 /** Pemicu kiri menahan "ajian": lalu tombol muka memilih yang mana. */
 const PADAJI: [number, Act][] = [[2, 'a1'], [0, 'a2'], [1, 'a3'], [3, 'a4']];
 
@@ -57,6 +57,6 @@ export class Input {
     const c = idleCmd(), e = this.edge; c.mx = Math.sign((this.on('right') ? 1 : 0) - (this.on('left') ? 1 : 0) + this.stickX) as number;
     c.up = this.on('up') || e.has('launcher') || e.has('up');
     c.down = this.on('down') || (e.has('attack') && e.has('down')); c.jumpHeld = this.on('jump');
-    c.attack = e.has('attack') || e.has('launcher'); c.jump = e.has('jump'); c.dash = e.has('dash'); c.swap = e.has('swap'); for (const n of [1, 2, 3, 4] as AjianId[]) if (e.has(`a${n}`)) c.ajian = n; e.clear(); return c;
+    c.attack = e.has('attack') || e.has('launcher'); c.jump = e.has('jump'); c.dash = e.has('dash'); c.swap = e.has('swap'); c.ride = e.has('ride'); for (const n of [1, 2, 3, 4] as AjianId[]) if (e.has(`a${n}`)) c.ajian = n; e.clear(); return c;
   }
 }

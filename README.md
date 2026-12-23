@@ -34,6 +34,7 @@ Setiap push ke `main` menjalankan [workflow deploy](https://github.com/ikhsank6/
 | Angkat musuh | H, atau W + J | Atas + X |
 | Hunjam dari udara | S + J | Bawah + X |
 | Ganti pusaka | Q | Y |
+| Pacu Kuda, tekan lagi untuk turun | 5 | RT |
 | Ajian | 1 2 3 4 atau U I O P | Tahan LB, lalu X A B Y |
 | Jeda, bisukan, layar penuh | Esc, M, F | Start |
 
@@ -49,7 +50,11 @@ Di ponsel, tombolnya muncul di layar dan permainan selalu lanskap. Sentuhan pert
 | Alas Mentaok | Sutawijaya | Tombak Kiai Plered |
 | Gelanggang Tanpa Akhir | Semuanya, bergiliran | |
 
-Permainan dimulai dengan keris biasa. Ajiannya: Segara Geni, Brajamusti, Lembu Sekilan, Gelap Ngampar, dan Pancasona.
+Permainan dimulai dengan keris biasa. Ajiannya meliputi Segara Geni, Brajamusti, Lembu Sekilan, Gelap Ngampar, dan Pancasona.
+
+Pendekar Pamor di Tumapel menyusul tusukan tinggi dengan tebasan. Di Jipang, perhatikan panah di tanah saat Wira Turangga bersiap menerjang. Bergulinglah melewatinya. Di Mentaok keduanya datang bersama.
+
+Kalahkan Sutawijaya untuk membuka **Pacu Kuda** bersama Tombak Kiai Plered. Panji dan Ratri bisa memakainya dengan pusaka apa pun. Saat berpijak, tekan **5** atau **RT**, atau sentuh ikon kuda di samping tombol jeda. Kuda menerjang selama 4 detik dengan biaya 40 tenaga. Arahkan ke kiri atau kanan dan tekan serang untuk menebas. Tekan lagi tombol kuda untuk turun lebih awal.
 
 Pancasona membangkitkan penjaga sekali dalam satu percobaan. Sesudah empat musuh kalah, satu kendi ramuan jatuh dan memulihkan 50 nyawa. Kendi itu sekali pakai: setelah diminum, tidak ada lagi sampai percobaan berikutnya.
 

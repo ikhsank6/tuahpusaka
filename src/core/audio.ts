@@ -108,7 +108,9 @@ export class Sound {
       case 'hit': this.sfx(e.onPlayer ? 'hurt' : e.heavy || Math.random() < 0.5 ? 'hit1' : 'hit2', pan, e.ajian ? 0.55 : e.heavy ? 1.2 : e.dmg <= 3 ? 0.34 : 0.9); break; case 'echo': this.sfx('slash2', pan, 0.6); break;
       case 'curse': case 'geni': case 'braja': case 'shield': case 'block': case 'maung': case 'dodge': case 'dash': case 'slam': case 'revive': this.sfx(e.type, pan); break;
       case 'bolt': this.sfx('thunder', pan); break; case 'plunge': this.sfx('slam', pan); break; case 'tusuk': this.sfx('heavy', pan, 0.8); break;
-      case 'jump': case 'land': case 'guling': case 'swap': case 'warn': this.sfx(e.type, pan); break;
+      case 'jump': case 'land': case 'guling': case 'swap': this.sfx(e.type, pan); break;
+      case 'ride': this.sfx('horse', pan); break;
+      case 'warn': this.sfx('warn', pan); if (e.kind === 'turangga') this.sfx('horse', pan); break;
       case 'fell': this.sfx('slam', pan, 0.6); break;
       case 'rise': this.sfx('curse', pan, 0.55); break;
       case 'heal': this.sfx('revive', pan, 0.55, 1.5); break; case 'ramuan': this.sfx('tap', pan, 0.8, 0.7); break;

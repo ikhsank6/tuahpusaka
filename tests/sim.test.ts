@@ -201,6 +201,44 @@ test('angkat di awal lompatan dan sapuan kaki tetap berfungsi', () => {
 });
 
 const pukul = { kb: 0, lift: 0, heavy: false, stop: 0, launcher: false, blade: true };
+
+test('Pendekar Pamor menusuk tinggi lalu menebas pemain yang masih menunduk', () => {
+  const { w, e } = arenaWith('pamor', 150);
+  e.st = 'move'; e.cd = 0;
+  const duck = () => ({ ...idleCmd(), down: true });
+  run(w, 0.8, duck);
+  assert.ok(w.events.some(ev => ev.type === 'thrust'));
+  assert.equal(w.taken, 0);
+  run(w, 0.75, duck);
+  assert.ok(w.events.some(ev => ev.type === 'slash' && ev.who === e.id));
+  assert.equal(w.taken, e.def.strikes[1]!.dmg);
+});
+
+test('Wira Turangga memberi peringatan dan hanya mengenai pemain sekali per terjangan', () => {
+  for (const guling of [false, true]) {
+    const { w, e } = arenaWith('turangga', 430);
+    e.st = 'move'; e.cd = 0;
+    run(w, 0.8);
+    assert.ok(w.events.some(ev => ev.type === 'warn' && ev.kind === 'turangga'));
+    assert.equal(w.taken, 0);
+    run(w, 1.1, (_, i) => ({ ...idleCmd(), mx: guling ? 1 : 0, dash: guling && i === 34 }));
+    assert.equal(w.taken, guling ? 0 : e.def.strikes[0]!.dmg);
+    assert.ok(e.x < w.p.x);
+  }
+});
+
+test('mematahkan pertahanan Turangga membatalkan serbuan dan kudanya tetap di tanah', () => {
+  const { w, e } = arenaWith('turangga', 120);
+  e.st = 'move'; e.cd = 0;
+  run(w, 0.45);
+  w.strikeFoe(e, 35, 1, { ...pukul, heavy: true });
+  assert.equal(e.st, 'stun');
+  w.strikeFoe(e, 10, 1, { ...pukul, launcher: true, lift: 700 });
+  run(w, 1);
+  assert.ok(e.ground);
+  assert.equal(w.taken, 0);
+});
+
 /** Langsung ke hadapan bos, lalu kalahkan tanpa bertarung. */
 const kalahkanBos = (w: World) => {
   w.started = true; w.enc = w.stage.encounters.length; w.p.x = w.stage.boss!.x; w.step(DT, idleCmd()); const e = w.boss!; assert.ok(e, 'bos harus muncul');
@@ -221,6 +259,56 @@ test('tiap bos memberi pusaka miliknya, dan pusaka itu terbawa ke babak berikutn
     assert.ok(!w.keris.includes('lurus'), 'keris biasa disimpan sesudah punya pusaka'); punya = [...w.keris]; dapat.push(h.pusaka);
   }
   assert.deepEqual(dapat, ['gandring', 'kujang', 'kober', 'plered']); assert.deepEqual(new World('gelanggang', undefined, 1, punya).keris, punya);
+});
+
+test('Pacu Kuda terbuka setelah Sutawijaya kalah, termasuk ketika melanjutkan simpanan', () => {
+  const w = new World('mentaok');
+  const { key, read } = keyboard();
+  key('Digit5'); key('Digit5', false);
+  w.step(DT, read());
+  assert.equal(w.bisaPacu, false);
+  assert.equal(w.p.st, 'free');
+  kalahkanBos(w);
+  assert.ok(w.bisaPacu);
+  const ulang = new World('tumapel', { ...w.save(), x: 120, enc: 0, held: 'gandring' });
+  key('Digit5'); key('Digit5', false);
+  ulang.step(DT, read());
+  assert.equal(ulang.p.st, 'ride');
+  assert.equal(ulang.p.keris, 'gandring');
+  assert.equal(Math.floor(ulang.p.energy), 10);
+  ulang.step(DT, { ...idleCmd(), ride: true });
+  assert.equal(ulang.p.st, 'free');
+  ulang.step(DT, { ...idleCmd(), ride: true });
+  assert.equal(ulang.p.st, 'free');
+  assert.ok(ulang.events.some(ev => ev.type === 'fizzle'));
+});
+
+test('kuda menerjang sekali, berbalik, bisa menebas, lalu turun otomatis', () => {
+  const { w, e } = arenaWith('turangga', 270);
+  run(w, 1.4, (_, i) => ({ ...idleCmd(), ride: i === 0, mx: i > 72 ? -1 : 1 }));
+  assert.equal(w.p.st, 'ride');
+  assert.equal(w.p.face, -1);
+  assert.equal(w.events.filter(ev => ev.type === 'hit').length, 1);
+  assert.ok(e.hp < e.def.hp);
+  run(w, 0.3, (_, i) => ({ ...idleCmd(), attack: i === 0 }));
+  assert.ok(w.events.some(ev => ev.type === 'slash' && !ev.who));
+  run(w, 2.7);
+  assert.equal(w.p.st, 'free');
+});
+
+test('RT juga memanggil kuda dari gamepad', () => {
+  const input = new Input(new EventTarget() as Window);
+  input.live = true;
+  const buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: i === 7 }));
+  const asal = Object.getOwnPropertyDescriptor(navigator, 'getGamepads');
+  try {
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ connected: true, buttons, axes: [] }] });
+    input.poll(); assert.equal(input.read().ride, true);
+    input.poll(); assert.equal(input.read().ride, false);
+  } finally {
+    if (asal) Object.defineProperty(navigator, 'getGamepads', asal);
+    else Reflect.deleteProperty(navigator, 'getGamepads');
+  }
 });
 
 test('bos di gelanggang juga memberi pusakanya bila belum dimiliki', () => {

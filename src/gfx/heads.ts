@@ -132,6 +132,27 @@ export function headBegal(ctx: C2, o: HeadOpts, v: number) {
   if (!isOverride()) line(ctx, [{ x: -32, y: -14 }, { x: 0, y: -30 }, { x: 44, y: -24 }], '#e9c46a', 2);
 }
 
+/** Gelung tinggi yang diikat cincin emas. Wira mengenakan jamang bersayap. */
+export function headGelung(c: C2, o: HeadOpts, wira = false) {
+  const hair = mat('#302736', '#110e1b'), gold = mat('#ffda80', '#a65a22');
+  const skin = wira ? mat('#c58156', '#81402e') : mat('#e89b69', '#a55339');
+  cel(c, P('M-23 -50 C-47 -90 12 -103 17 -72 Q21 -53 6 -46Z'), hair, 3);
+  cel(c, P('M-24 -61 L11 -65 L12 -53 L-23 -48Z'), gold, 2);
+  faceBase(c, skin, true, o);
+  eye(c, 9, 2, 9, 6.6, '#9c471d', o, true, 1);
+  eye(c, 34, 1, 6, 6, '#9c471d', o, false, 1);
+  brow(c, -6, -12, 19, -4, 6, INK); brow(c, 26, -4, 43, -12, 5, INK);
+  mouth(c, 25, 31, o, 8);
+  cel(c, P('M-31 -4 C-59 -69 23 -79 43 -41 Q51 -30 44 -12 Q34 -32 12 -25 Q-11 -32 -16 -8 L-21 16 L-26 -4Z'), hair, 3, -6, -12);
+  if (wira) {
+    c.fillStyle = col(INK); c.fill(P('M8 28 Q20 17 26 23 Q34 18 42 28 L26 26Z M7 41 Q21 45 31 39 Q25 56 10 49Z'));
+    cel(c, P('M-36 -3 L-43 -52 L-18 -35 L-14 -55 L8 -34 L24 -61 L36 -35 L49 -51 L45 -12 Q25 -27 -6 -16Z'), gold, 3, -4, -6);
+    cel(c, P('M24 -48 L33 -32 L24 -19 L15 -32Z'), mat('#ff5732','#901628'), 2.5);
+    line(c, [{x:-32,y:-31},{x:-25,y:-19},{x:5,y:-25}], '#75421f', 3);
+  }
+  cel(c, P('M-30 11 L-25 18 L-30 25 L-35 18Z'), gold, 1.6);
+}
+
 export function headPrajurit(ctx: C2, o: HeadOpts) {
   const skin = mat('#cf9468', '#905540');
   faceBase(ctx, skin, true, o);

@@ -1,7 +1,7 @@
 import type { PusakaId } from '../gfx/keris.ts';
 
 export type AjianId = 1 | 2 | 3 | 4;
-export type EnemyKind = 'begal' | 'begal2' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | Bos;
+export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | Bos;
 export type Bos = 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya';
 /** Pusaka yang direbut dari tiap tokoh. */
 export const HADIAH: Record<Bos, PusakaId> = { arok: 'gandring', siliwangi: 'kujang', penangsang: 'kober', sutawijaya: 'plered' };
@@ -35,9 +35,10 @@ export const PUSAKA: Record<PusakaId, { name: string; dmg: number; speed: number
   kujang: { name: 'Kujang Kembar Siliwangi', dmg: 0.9, speed: 1.12, reach: 0.95, color: '#ffe2a0', core: '#ffffff', desc: 'Sepasang bilah putih dan hitam. Putih mengumpulkan tenaga, hitam melukai lebih dalam. Tebasan penutup memanggil maung bodas.' },
   gandring: { name: 'Keris Mpu Gandring', dmg: 1.2, speed: 0.95, reach: 1, color: '#ff6a1f', core: '#ffe2a8', desc: 'Berat dan membara. Setiap tebasan ketujuh meledakkan kutukan, dengan bayaran darah pemegangnya.' },
   kober: { name: 'Keris Setan Kober', dmg: 0.85, speed: 1.25, reach: 1, color: '#9a4dff', core: '#f1d8ff', desc: 'Cepat dan haus. Bayangannya menebas dua kali, dan makin tajam saat pemegangnya terluka.' },
-  plered: { name: 'Tombak Kiai Plered', dmg: 1.05, speed: 0.88, reach: 1.38, color: '#4fc3ff', core: '#ffffff', desc: 'Jangkauan terpanjang. Kena di ujung matanya melukai jauh lebih dalam, dan tebasan penutupnya menembus barisan.' },
+  plered: { name: 'Tombak Kiai Plered', dmg: 1.05, speed: 0.88, reach: 1.38, color: '#4fc3ff', core: '#ffffff', desc: 'Ujung tombak melukai lebih dalam. Jurus Pacu Kuda kini terbuka untuk semua pusaka.' },
 };
 
+export const PACU = { name: 'Pacu Kuda', cost: 40, duration: 4, speed: 620 };
 export const SHIELD_DURATION = 5.5;
 /** Berapa kali Pancasona membangkitkan dalam satu percobaan, dan nyawa yang kembali. */
 export const PANCASONA = { kali: 1, hp: 55 };
@@ -57,6 +58,13 @@ const arcA = (r: number, w: number): Arc => ({ r, from: 236, to: Math.max(14, Ma
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   begal: { name: 'Begal', hp: 42, w: 46, h: 190, speed: 170, range: 120, poise: 0, rest: 1.3, strikes: [{ wind: 0.5, windClip: 'windA', clip: 'hitA', dur: 0.46, a0: 0.07, a1: 0.16, box: [-10, -180, 140, -10], dmg: 9, kb: 220, lunge: 260, arc: arcA(128, 28) }] },
   begal2: { name: 'Begal', hp: 48, w: 46, h: 190, speed: 200, range: 128, poise: 0, rest: 1.1, strikes: [{ wind: 0.44, windClip: 'windA', clip: 'hitA', dur: 0.4, a0: 0.07, a1: 0.16, box: [-10, -180, 145, -10], dmg: 9, kb: 220, lunge: 320, arc: arcA(128, 28) }, { wind: 0.5, windClip: 'windB', clip: 'hitB', dur: 0.44, a0: 0.06, a1: 0.16, box: [0, -160, 160, -114], dmg: 10, kb: 260, lunge: 520 }] },
+  pamor: { name: 'Pendekar Pamor', hp: 62, w: 48, h: 205, speed: 220, range: 184, poise: 0, rest: 1.45, strikes: [
+    { wind: 0.52, windClip: 'windB', clip: 'hitB', dur: 0.32, a0: 0.06, a1: 0.16, box: [4, -163, 174, -116], dmg: 8, kb: 130, lunge: 440 },
+    { wind: 0.34, windClip: 'windA', clip: 'hitA', dur: 0.5, a0: 0.07, a1: 0.18, box: [-8, -190, 152, -12], dmg: 11, kb: 290, lunge: 290, arc: arcA(142, 24) },
+  ] },
+  turangga: { name: 'Wira Turangga', hp: 108, w: 146, h: 276, speed: 218, range: 510, poise: 40, rest: 2.1, strikes: [
+    { wind: 0.86, windClip: 'ancang', clip: 'terjang', dur: 0.94, a0: 0.035, a1: 0.64, box: [-24, -148, 119, -10], dmg: 15, kb: 530, lunge: 850, heavy: true },
+  ] },
   prajurit: { name: 'Prajurit Jipang', hp: 58, w: 46, h: 196, speed: 180, range: 205, poise: 0, rest: 1.3, strikes: [{ wind: 0.52, windClip: 'windB', clip: 'hitB', dur: 0.46, a0: 0.06, a1: 0.17, box: [10, -164, 236, -114], dmg: 11, kb: 280, lunge: 380 }, { wind: 0.56, windClip: 'windA', clip: 'hitA', dur: 0.5, a0: 0.07, a1: 0.17, box: [-10, -180, 190, -10], dmg: 12, kb: 280, lunge: 240, arc: arcA(176, 32) }] },
   banaspati: { name: 'Banaspati', hp: 34, w: 60, h: 70, speed: 210, range: 330, poise: 0, rest: 1.7, fly: true, strikes: [] },
   maung: { name: 'Maung Sancang', hp: 50, w: 92, h: 104, speed: 250, range: 270, poise: 0, rest: 1.25, beast: true, strikes: [{ wind: 0.55, windClip: 'windB', clip: 'hitB', dur: 0.56, a0: 0.05, a1: 0.32, box: [-20, -118, 96, 0], dmg: 11, kb: 280, lunge: 860 }] },

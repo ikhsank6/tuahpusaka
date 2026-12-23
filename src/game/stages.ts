@@ -32,8 +32,8 @@ export const STAGES: Record<StageId, Stage> = {
     stones: [{ x: 420, lore: 'gandring' }, { x: 1960, lore: 'brajamusti', unlock: 2 }, { x: 3180, lore: 'rawarontek' }, { x: 4520, lore: 'lembu', unlock: 3 }, { x: 5480, lore: 'gelap', unlock: 4 }],
     encounters: [
       { x: 1000, w: 1320, waves: [[L('begal', 420)], [L('begal', 460), L('begal', -480, 0.3)]] },
-      { x: 2560, w: 1360, waves: [[L('banaspati', 420), L('banaspati', 560, 0.5)], [L('begal', 440), L('begal2', -460), L('banaspati', 540, 0.6)]] },
-      { x: 3780, w: 1360, waves: [[L('rontek', 420)], [L('begal2', 460), L('begal', -480), L('begal2', 580, 1)]] },
+      { x: 2560, w: 1360, waves: [[L('banaspati', 420), L('banaspati', 560, 0.5)], [L('pamor', 440), L('begal2', -460, 0.65), L('banaspati', 540, 1.2)]] },
+      { x: 3780, w: 1360, waves: [[L('rontek', 420)], [L('pamor', 460), L('begal', -480), L('begal2', 580, 1)]] },
       { x: 5000, w: 1360, waves: [[L('banaspati', -420), L('banaspati', 420), L('begal2', 520, 0.4)], [L('rontek', 420), L('begal2', -460, 0.4), L('begal', -560, 0.9)]] },
     ],
     boss: { k: 'arok', nama: 'Ken Arok', x: 6250, w: 1440, before: 'arokBefore', mid: 'arokMid', after: 'arokAfter' },
@@ -56,9 +56,9 @@ export const STAGES: Record<StageId, Stage> = {
     platforms: [{ x: 1360, y: -165, w: 230 }, { x: 1720, y: -275, w: 200 }, { x: 3300, y: -170, w: 240 }, { x: 4560, y: -165, w: 230 }],
     stones: [{ x: 420, lore: 'kober' }, { x: 3600, lore: 'pancasona' }],
     encounters: [
-      { x: 1180, w: 1320, waves: [[L('prajurit', 440), L('begal2', -460)], [L('prajurit', 460), L('prajurit', -500, 0.4)]] },
+      { x: 1180, w: 1320, waves: [[L('prajurit', 440), L('begal2', -460)], [L('turangga', 510)]] },
       { x: 2820, w: 1360, waves: [[L('banaspati', 420), L('banaspati', -420), L('prajurit', 520, 0.5)], [L('rontek', 430), L('prajurit', -470, 0.6)]] },
-      { x: 4400, w: 1400, waves: [[L('prajurit', 440), L('prajurit', -460), L('banaspati', 560, 0.4)], [L('rontek', 430), L('rontek', -470, 0.8)], [L('begal2', 440), L('prajurit', -460), L('banaspati', 520), L('banaspati', -540, 0.8)]] },
+      { x: 4400, w: 1400, waves: [[L('turangga', 520), L('prajurit', -460, 1.2), L('banaspati', 560, 1.8)], [L('rontek', 430), L('rontek', -470, 0.8)], [L('begal2', 440), L('prajurit', -460), L('banaspati', 520), L('banaspati', -540, 0.8)]] },
     ],
     boss: { k: 'penangsang', nama: 'Arya Penangsang', x: 5850, w: 1440, before: 'penBefore', mid: 'penMid', after: 'penAfter' },
   },
@@ -70,7 +70,7 @@ export const STAGES: Record<StageId, Stage> = {
     encounters: [
       { x: 1160, w: 1320, waves: [[L('banaspati', 420), L('banaspati', -440), L('prajurit', 520, 0.5)], [L('prajurit', 440), L('begal2', -460), L('banaspati', 560, 0.7)]] },
       { x: 2740, w: 1380, waves: [[L('rontek', 430), L('banaspati', -440, 0.5)], [L('maung', 460), L('maung', -500, 0.4), L('prajurit', 560, 0.8)]] },
-      { x: 4280, w: 1400, waves: [[L('prajurit', 440), L('prajurit', -460), L('prajurit', 580, 0.8)], [L('rontek', 430), L('rontek', -470, 0.6)], [L('banaspati', 420), L('banaspati', -420), L('begal2', 520, 0.3), L('maung', -560, 0.8)]] },
+      { x: 4280, w: 1400, waves: [[L('turangga', 520), L('pamor', -460, 1.2)], [L('rontek', 430), L('rontek', -470, 0.6)], [L('banaspati', 420), L('banaspati', -420), L('begal2', 520, 0.3), L('maung', -560, 0.8)]] },
     ],
     boss: { k: 'sutawijaya', nama: 'Danang Sutawijaya', x: 5750, w: 1440, before: 'sutaBefore', mid: 'sutaMid', after: 'sutaAfter' },
   },
@@ -89,11 +89,11 @@ const TOKOH: Bos[] = ['arok', 'siliwangi', 'penangsang', 'sutawijaya'];
 /** Gelombang gelanggang: anggaran naik, keempat tokoh bergiliran tiap gelombang kelima. */
 export function endlessWave(n: number, r: () => number): Spawn[] {
   if (n % 5 === 0) return [L(TOKOH[(n / 5 - 1) % 4]!, 420)];
-  const cost: Record<string, number> = { begal: 1, begal2: 1.4, banaspati: 1.3, prajurit: 1.8, maung: 1.9, rontek: 3.4 };
+  const cost: Record<string, number> = { begal: 1, begal2: 1.4, pamor: 2, turangga: 3.5, banaspati: 1.3, prajurit: 1.8, maung: 1.9, rontek: 3.4 };
   let budget = 1.6 + n * 0.75;
   const out: Spawn[] = [];
   while (budget >= 1 && out.length < 6) {
-    const opts = Object.keys(cost).filter((k) => cost[k]! <= budget && (k !== 'rontek' || n > 2));
+    const opts = Object.keys(cost).filter((k) => cost[k]! <= budget && (k !== 'rontek' || n > 2) && (k !== 'turangga' || !out.some((s) => s.k === k)));
     const k = opts[Math.floor(r() * opts.length)] as EnemyKind;
     budget -= cost[k]!;
     out.push(L(k, (out.length % 2 ? -1 : 1) * (420 + r() * 180), out.length * 0.35));
