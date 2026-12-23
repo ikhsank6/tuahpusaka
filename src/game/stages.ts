@@ -15,6 +15,8 @@ export interface Stage {
   ajian: AjianId[]; intro?: string;
   boss?: { k: Bos; nama: string; x: number; w: number; before: string; mid: string; after: string };
   endless?: boolean;
+  /** Panggung layar judul: teras keraton, tanpa pertarungan. */
+  keraton?: true;
 }
 
 const hills = (a: number, b: number, flat: number) => (x: number) =>
