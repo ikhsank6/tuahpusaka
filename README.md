@@ -60,8 +60,6 @@ Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, 
 - Belum ditemukan sumber tertulis untuk Segara Geni, Gelap Ngampar, dan pasangan kujang hitam putih.
 - Panji, Ratri, dan pertemuan mereka dengan para tokoh adalah rekaan.
 
-Garis pantai di layar pembuka berasal dari [Natural Earth](https://www.naturalearthdata.com/) (domain publik).
-
 ## Suara
 
 Musik, suasana, dan efek dibuat dengan `tools/synth-audio.ts`. Suara tokoh direkam lewat ElevenLabs:

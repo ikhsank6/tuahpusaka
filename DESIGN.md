@@ -11,8 +11,11 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 |---|---|---|
 | Lontar: lembar berlubang, tali, papan penjepit, uang kepeng | Menyimpan cerita yang dibaca lembar demi lembar | Daftar pilihan di semua menu. Lembar terpilih ditarik keluar dari ikatan |
 | Lontar gulung: bilah dijahit bersambung, dililit pada dua poros kayu (mengikuti lontar gulung Bugis) | Naskah dan surat yang dibuka saat dibaca | Percakapan, catatan di tengah permainan, halaman Kitab Pusaka, pusaka hadiah, pengaturan. Terbuka dari tengah, tertutup lagi saat selesai |
-| Peta kepulauan sebagai kulit wayang yang ditatah | Tatahan meloloskan cahaya blencong | Layar pembuka: kerajaan menyala satu per satu, lalu judulnya datang |
-| Kayon (gunungan) | Menandai awal, pergantian adegan, dan akhir pagelaran | Layar muat dan peralihan antar babak |
+| Gerbang kerajaan (paduraksa, candi bentar) | Batas yang dilewati sebelum masuk keraton | Layar pembuka: pintunya tertutup selama gim dimuat, dan terbuka saat gim siap dimainkan |
+| Kipas dengan kayon di tengahnya | Kayon menandai pergantian adegan. Kipas dibuka dan dilipat dengan satu gerakan tangan | Peralihan antar layar dan masuk babak: kipas terbuka menutup layar, lalu melipat ke samping dan hilang |
+| Lontar dibuka seperti kipas pada satu poros | Lembar yang diikat satu tali bisa disebar untuk memilih | Menu judul. Lembar yang dipilih menonjol keluar dari kipasnya |
+| Gong pada gayor | Gong besar menutup satu putaran lagu gamelan | Layar kemenangan: gong besar memuat gelar, gong kecil memuat syarat yang terpenuhi atau belum |
+| Kota raja di balik hutan | Pusat tiap kisah | Latar judul, Tumapel, dan Jipang |
 | Kelir dan bayangan | Panggung wayang kulit | Layar pilih. Yang tidak dipilih menjadi bayangan, yang dipilih maju berwarna |
 | Kawung: empat kelopak dan satu pusat | Dikaitkan dengan sedulur papat lima pancer | Empat ajian mengelilingi tanda Pancasona. Susunannya sama dengan tombol X A B Y |
 | Bilah keris berluk | Pusaka | Batang nyawa, pemain dan bos |
@@ -39,11 +42,11 @@ Teks HUD 18 satuan pada lebar 1280 (27 px pada 1080p). Percakapan 30 satuan (45 
 
 ## Gerak
 
-Satu peralihan besar (kayon) dan teks jurus. Selebihnya gerak hanya menjawab tindakan pemain: lembar tertarik, tenaga terisi, kombo menghentak. `prefers-reduced-motion` mengganti kayon dengan pudar biasa.
+Satu peralihan besar (kipas) dan teks jurus. Selebihnya gerak hanya menjawab tindakan pemain: lembar tertarik, tenaga terisi, kombo menghentak. `prefers-reduced-motion` mengganti kipas dengan pudar biasa.
 
 ## Tata letak
 
-- Semuanya lanskap dan memenuhi layar. Ponsel yang dipegang tegak diputar lewat CSS, dari layar pembuka sampai akhir.
+- Layar pembuka mengikuti cara ponsel dipegang, jadi gerbangnya tampil tegak. Sesudah itu semuanya lanskap dan memenuhi layar: ponsel yang dipegang tegak diputar lewat CSS.
 - Tidak ada layar yang bisa digulir. Isi disusun supaya muat di 844 x 390; `muat()` di `src/ui/ui.ts` mengecilkan sisanya. Periksa dengan `tools/lembar.js` setiap kali isi menu berubah.
 - Tombol aksi di layar sentuh berupa gambar gerakannya, bening, tanpa tulisan. Namanya tetap ada untuk pembaca layar.
 - Cerita tidak pernah menghentikan langkah. Percakapan penuh hanya terjadi di hadapan tokoh; selebihnya lewat catatan yang menutup sendiri.
