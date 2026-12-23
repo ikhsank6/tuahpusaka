@@ -121,8 +121,8 @@ export const KITAB: Entry[] = [
     play: 'Butuh tenaga penuh. Petir menyambar semua musuh di gelanggang.', source: 'Belum ada sumber tertulis yang kami temukan' },
   { id: 'pancasona', name: 'Pancasona', basis: 'Lakon wayang',
     text: 'Aji milik Rahwana dalam Serat Lokapala. Selama tubuhnya menyentuh bumi, ia tidak bisa mati.',
-    singkat: 'Selama tubuhmu menyentuh bumi, kau bangkit lagi. Dua kali saja.',
-    play: 'Selalu bersamamu. Dua kali dalam tiap percobaan, kau bangkit sesudah rebah.', source: 'Serat Lokapala lewat kajian Undip' },
+    singkat: 'Selama tubuhmu menyentuh bumi, kau bangkit lagi. Sekali saja.',
+    play: 'Selalu bersamamu. Sekali dalam tiap percobaan, kau bangkit sesudah rebah.', source: 'Serat Lokapala lewat kajian Undip' },
 ];
 export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
 

@@ -58,7 +58,7 @@ export class World {
   stage: Stage; r: Rng; time = 0; events: Ev[] = [];
   p: Player; foes: Enemy[] = []; shots: Shot[] = []; fires: Fire[] = []; marks: Mark[] = []; ramuan: Ramuan[] = [];
   arena: { x0: number; x1: number } | null = null; enc = 0; wave = -1; pending: Spawn[] = []; waveT = 0; bossOn = false; bossDone = false; endT = 0;
-  hitstop = 0; slow = 0; cutin = 0; combo = 0; comboT = 0; maxCombo = 0; taken = 0; kills = 0;
+  hitstop = 0; slow = 0; cutin = 0; /** sisa jatah minum ramuan */ kendi = RAMUAN.kali; combo = 0; comboT = 0; maxCombo = 0; taken = 0; kills = 0;
   keris: PusakaId[]; ajian: Set<AjianId>; read = new Set<string>(); started = false; over: '' | 'clear' | 'dead' = ''; endlessN = 0;
   private echoes: { t: number; id: number; dmg: number }[] = []; private bolts: { t: number; x: number }[] = []; private uid = 1;
   private buf = { attack: 0, upAttack: false, downAttack: false, jump: 0, dash: 0, swap: 0, ajian: 0 as 0 | AjianId, ajT: 0 };
@@ -323,13 +323,13 @@ export class World {
   private kill(e: Enemy, dir: number, rontek = false) {
     this.setE(e, 'dead'); e.anim = e.def.boss ? 'kneel' : 'air'; e.strike = null; this.kills++; this.p.energy = Math.min(100, this.p.energy + 6);
     this.ev({ type: 'kill', x: e.x, y: e.y - (e.def.fly ? 0 : e.def.h * 0.5), dir, kind: e.kind, rontek });
-    if (this.kills % RAMUAN.tiap === 0 && (!e.def.boss || this.stage.endless)) this.jatuhkanRamuan(e.x, e.y - 40, dir);
+    if (this.kendi > 0 && this.kills % RAMUAN.tiap === 0 && (!e.def.boss || this.stage.endless)) this.jatuhkanRamuan(e.x, e.y - 40, dir);
     if (e.def.boss) { this.hitstop = 0.3; this.slow = 1.6; this.shots = this.shots.filter((s) => !s.foe); this.fires = this.fires.filter((f) => !f.foe); this.marks = []; if (this.stage.endless) this.anugerah(e.kind as Bos); }
   }
 
-  /** Kendi ramuan terpental dari musuh yang rebah lalu menunggu di tanah. */
+  /** Kendi ramuan terpental dari musuh yang rebah lalu menunggu di tanah. Kendi baru menggantikan yang tertinggal. */
   jatuhkanRamuan(x: number, y: number, dir = 1) {
-    this.ramuan.push({ x, y, vx: dir * 130, vy: -620, t: 0 }); if (this.ramuan.length > RAMUAN.paling) this.ramuan.shift(); this.ev({ type: 'ramuan', x, y, dir });
+    this.ramuan = [{ x, y, vx: dir * 130, vy: -620, t: 0 }]; this.ev({ type: 'ramuan', x, y, dir });
   }
   private stepRamuan(dt: number) {
     const p = this.p, a = this.arena;
@@ -337,7 +337,7 @@ export class World {
       r.t += dt; r.vy += G * 0.8 * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.x = clamp(r.x, (a?.x0 ?? 0) + 70, (a?.x1 ?? this.stage.length) - 70);
       const g = this.floor(r.x); if (r.y >= g) { r.y = g; r.vy = r.vy > 260 ? -r.vy * 0.36 : 0; r.vx = r.vy ? r.vx * 0.5 : 0; }
       if (r.t < 0.3 || p.hp >= p.maxHp || p.hp <= 0 || this.over || Math.abs(p.x - r.x) > 56 || Math.abs(p.y - r.y) > 120) return true;
-      const hp = Math.min(RAMUAN.hp, p.maxHp - p.hp); p.hp += hp; this.ev({ type: 'heal', x: p.x, y: p.y, hp: Math.round(hp) }); return false;
+      const hp = Math.min(RAMUAN.hp, p.maxHp - p.hp); p.hp += hp; this.kendi--; this.ev({ type: 'heal', x: p.x, y: p.y, hp: Math.round(hp) }); return false;
     });
   }
 

@@ -18,7 +18,7 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Kota raja di balik hutan | Pusat tiap kisah | Latar judul, Tumapel, dan Jipang |
 | Kelir dan bayangan | Panggung wayang kulit | Layar pilih. Yang tidak dipilih menjadi bayangan, yang dipilih maju berwarna |
 | Kawung: empat kelopak dan satu pusat | Dikaitkan dengan sedulur papat lima pancer | Empat ajian mengelilingi tanda Pancasona. Susunannya sama dengan tombol X A B Y |
-| Kendi jamu | Wadah minuman dan ramuan | Hadiah setiap empat musuh kalah. Uapnya hijau, warna yang hanya dipakai untuk pulihnya nyawa |
+| Kendi jamu | Wadah minuman dan ramuan | Hadiah sesudah empat musuh kalah, sekali pakai dalam satu percobaan. Uapnya hijau, warna yang hanya dipakai untuk pulihnya nyawa |
 | Bilah keris berluk | Pusaka | Batang nyawa, pemain dan bos |
 
 ## Warna

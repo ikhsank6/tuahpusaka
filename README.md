@@ -51,7 +51,7 @@ Di ponsel, tombolnya muncul di layar dan permainan selalu lanskap. Sentuhan pert
 
 Permainan dimulai dengan keris biasa. Ajiannya: Segara Geni, Brajamusti, Lembu Sekilan, Gelap Ngampar, dan Pancasona.
 
-Pancasona membangkitkan penjaga dua kali dalam satu percobaan. Setiap empat musuh kalah, satu kendi ramuan jatuh dan memulihkan 30 nyawa.
+Pancasona membangkitkan penjaga sekali dalam satu percobaan. Sesudah empat musuh kalah, satu kendi ramuan jatuh dan memulihkan 50 nyawa. Kendi itu sekali pakai: setelah diminum, tidak ada lagi sampai percobaan berikutnya.
 
 ## Sejarah, tutur, dan rekaan
 

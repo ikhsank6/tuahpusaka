@@ -75,15 +75,15 @@ test('waktu Lembu Sekilan dihitung sejak perisai muncul', () => {
   assert.equal(w.p.shield, 0);
 });
 
-test('Pancasona membangkitkan dua kali, setelah raga menyentuh tanah', () => {
+test('Pancasona membangkitkan sekali, setelah raga menyentuh tanah', () => {
   const w = new World('gelanggang'); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.waveT = 1e9;
-  for (const sisa of [1, 0]) { w.p.inv = 0; w.hurtPlayer(500, 1, 0); assert.equal(w.p.st, 'down'); run(w, 3); assert.ok(w.p.hp > 0); assert.equal(w.over, ''); assert.equal(w.p.pancasona, sisa); }
+  w.p.inv = 0; w.hurtPlayer(500, 1, 0); assert.equal(w.p.st, 'down'); run(w, 3); assert.ok(w.p.hp > 0); assert.equal(w.over, ''); assert.equal(w.p.pancasona, 0);
   w.p.inv = 0; w.hurtPlayer(500, 1, 0); assert.equal(w.over, 'dead');
 });
 
 test('tiap beberapa musuh kalah, satu kendi ramuan jatuh di gelanggang', () => {
   const w = sepi(), o = { kb: 900, lift: 300, heavy: true, stop: 0, launcher: true, blade: false };
-  for (let i = 1; i <= RAMUAN.tiap * 2; i++) { w.spawn({ k: 'begal', dx: 700 }, 850); const e = w.foes.at(-1)!; e.st = 'move'; w.strikeFoe(e, 999, 1, o); assert.equal(w.ramuan.length, Math.floor(i / RAMUAN.tiap), `sesudah ${i} musuh`); }
+  for (let i = 1; i <= RAMUAN.tiap * 3; i++) { w.spawn({ k: 'begal', dx: 700 }, 850); const e = w.foes.at(-1)!; e.st = 'move'; w.strikeFoe(e, 999, 1, o); assert.equal(w.ramuan.length, i < RAMUAN.tiap ? 0 : 1, `sesudah ${i} musuh`); }
   run(w, 1.5); for (const r of w.ramuan) { assert.ok(r.x > w.arena!.x0 && r.x < w.arena!.x1, `kendi keluar gelanggang: ${r.x}`); assert.equal(r.y, w.floor(r.x)); }
 });
 
@@ -91,6 +91,13 @@ test('kendi ramuan memulihkan nyawa saat disentuh, dan menunggu selama nyawa mas
   const w = sepi(); w.jatuhkanRamuan(w.p.x, w.p.y); w.ramuan[0]!.vx = 0; run(w, 1); assert.equal(w.ramuan.length, 1); assert.equal(w.p.hp, 100);
   w.p.hp = 40; run(w, 0.1); assert.equal(w.p.hp, 40 + RAMUAN.hp); assert.equal(w.ramuan.length, 0);
   assert.equal(w.events.filter((e) => e.type === 'heal').length, 1);
+});
+
+test('kendi ramuan sekali pakai: sesudah diminum, tidak ada kendi lagi sampai percobaan berikutnya', () => {
+  const w = sepi(), kalahkan = (n: number) => { for (let i = 0; i < n; i++) { w.spawn({ k: 'begal', dx: 700 }, 850); w.foes.at(-1)!.st = 'move'; w.strikeFoe(w.foes.at(-1)!, 999, 1, { ...pukul, lift: 300 }); } };
+  kalahkan(RAMUAN.tiap); assert.equal(w.ramuan.length, 1); w.p.hp = 10; run(w, 1); w.p.x = w.ramuan[0]!.x; run(w, 0.1); assert.equal(w.ramuan.length, 0); assert.equal(w.p.hp, 10 + RAMUAN.hp);
+  kalahkan(RAMUAN.tiap * 2); assert.equal(w.ramuan.length, 0);
+  assert.equal(new World('tumapel', w.save()).kendi, RAMUAN.kali);
 });
 
 test('menghindar tepat waktu memperlambat dunia, bukan melukai', () => {

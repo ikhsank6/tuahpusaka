@@ -87,7 +87,7 @@ function onEvent(e: Ev) {
 /** Petunjuk kendi hanya muncul sampai ramuan pertama diminum. */
 let diminum = false;
 function hint(): string {
-  if (!diminum && w.ramuan.length && w.p.hp < w.p.maxHp) return 'Lewati kendi ramuan untuk memulihkan nyawa.';
+  if (!diminum && w.ramuan.length && w.p.hp < w.p.maxHp) return 'Lewati kendi ramuan untuk memulihkan nyawa. Hanya ada satu.';
   if (w.boss || w.foes.some((f) => f.st === 'rontek')) return ''; const t = input.device === 'touch', g = ui.ikon.bind(ui), K = (k: string) => `<kbd>${k}</kbd>`, id = w.stage.id;
   if (id !== 'tumapel') return w.keris.length > 1 && w.enc === 0 && w.p.x > 700 && !w.arena ? `${t ? g('ganti') : K('Q')} menukar pusaka` : '';
   if (w.enc > 1) return ''; if (!w.arena) return w.enc > 0 ? '' : w.p.x < 380 ? `${t ? 'Geser tuas' : `${K('A')} ${K('D')}`} untuk berjalan, ${t ? g('lompat') : input.device === 'pad' ? K('A') : K('Spasi')} melompat` : `${t ? 'Tarik tuas ke bawah' : K('S')} untuk menunduk, ${t ? g('hindar') : K('L')} berguling`;
