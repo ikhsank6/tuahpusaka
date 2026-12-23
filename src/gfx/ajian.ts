@@ -1,6 +1,7 @@
 import { TAU, clamp, easeOut, lerp, rng } from '../core/math.ts';
 import { AJIAN, type AjianId } from '../game/data.ts';
 import type { Actor } from './characters.ts';
+import { rapalan } from './ajianSakti.ts';
 import { FIRE, flame, glow, type Fx } from './fx.ts';
 import { PUSAKA_LOOK, type PusakaId } from './keris.ts';
 
@@ -40,8 +41,9 @@ export function charge(c: C2, hero: Actor, id: AjianId, keris: PusakaId, t: numb
   const u = unit(t / AJIAN[id].at), color = AJIAN[id].color;
   const hand = hero.joints.haB;
   let x = hand.x * hero.scale, y = hand.y * hero.scale;
-  if (id === 3) { x = 0; y = -108; }
-  if (id === 4) {
+  const diri = id === 3 || id === 6 || id === 9 || id === 11, langit = id === 4 || id === 8;
+  if (diri) { x = 0; y = id === 11 ? -250 : -108; }
+  if (langit) {
     const len = keris === 'plered' ? 191 : keris === 'kujang' ? 122 : PUSAKA_LOOK[keris].len + 9;
     const { b } = hero.weaponTip(0, 0, 1, len, keris === 'kujang' ? 32 : 0);
     x = b.x; y = b.y;
@@ -56,6 +58,8 @@ export function charge(c: C2, hero: Actor, id: AjianId, keris: PusakaId, t: numb
       c.save(); c.rotate(i * TAU / 4 + u * 0.6); c.translate(0, -30 - 88 * easeOut(u));
       kawung(c, 12 + 9 * u, '#ffedaa'); c.restore();
     }
+  } else if (id > 4) {
+    c.save(); rapalan(c, id, u, t); c.restore();
   } else {
     for (const d of [-1, 1]) {
       c.save(); c.scale(d, 1);
@@ -67,11 +71,11 @@ export function charge(c: C2, hero: Actor, id: AjianId, keris: PusakaId, t: numb
   // Bara dan serpih prada tersedot ke titik pelepasan.
   for (let i = 0; i < 12; i++) {
     const k = (u * 1.3 + i * 0.37) % 1;
-    c.save(); c.rotate(i * 2.4 + u * 0.75); c.translate(0, -12 - (1 - k) ** 2 * (id === 4 ? 185 : 98));
+    c.save(); c.rotate(i * 2.4 + u * 0.75); c.translate(0, -12 - (1 - k) ** 2 * (langit ? 185 : 98));
     c.scale(4, 6 + k * 16); c.globalAlpha *= Math.sin(k * Math.PI);
     c.fillStyle = i % 3 ? color : '#fffde5'; c.fill(kilau); c.restore();
   }
-  if (id !== 3) {
+  if (!diri && id !== 8) {
     c.scale(12 + u * 37, 12 + u * 37); c.fillStyle = '#fffde5'; c.fill(kilau);
   }
   c.restore();

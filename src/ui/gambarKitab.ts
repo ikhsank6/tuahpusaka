@@ -16,6 +16,7 @@ export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
   if (e.id === 'maung') { c.translate(300, 236); c.scale(1.9, 1.9); maung(c, 0.4, 'wind', 0); }
   else if (e.id === 'rawarontek') { const a = new Actor('rontek'); for (let i = 0; i < 40; i++) a.update('idle', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.98, 0.98); a.draw(c, 0, 0, 1, TAMPANG); }
   else if (e.id === 'mentaok') hutan(c);
+  else if (e.id === 'saipi') angin(c);
   else kawung(c);
 }
 /** Alas Mentaok: beringin rapat dengan satu celah tempat hutan mulai dibuka. */
@@ -26,6 +27,12 @@ function hutan(c: CanvasRenderingContext2D) {
     cel(c, new Path2D('M-62 -104C-84 -122 -70 -152 -48 -150 -46 -184 -12 -196 4 -180 24 -202 58 -184 52 -156 78 -152 82 -118 58 -106 40 -92 22 -104 8 -96 -14 -86 -30 -104 -42 -96 -50 -94 -58 -98 -62 -104Z'), daun[m]!, 3, -7, -8); c.restore();
   }
   cel(c, new Path2D('M236 250C238 238 236 230 232 222H300C296 230 294 238 298 250Z'), batang, 3, -4, 0); c.fillStyle = '#e8c98a'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.ellipse(266, 220, 34, 9, 0, 0, TAU); c.fill(); c.stroke(); c.lineWidth = 1.8; for (const r of [0.62, 0.3]) { c.beginPath(); c.ellipse(266, 220, 34 * r, 9 * r, 0, 0, TAU); c.stroke(); }
+}
+/** Saipi Angin: satu lesatan, tiga jejak badan yang makin pudar. */
+function angin(c: CanvasRenderingContext2D) {
+  const a = new Actor('panji'); for (let i = 0; i < 24; i++) a.update('dash', 0.09, 0, 0, 1, 1 / 60, 0);
+  c.strokeStyle = 'rgba(28,18,40,.5)'; for (const [y, x0, x1] of [[92, 10, 150], [136, 2, 128], [186, 18, 170]] as const) { c.lineWidth = 5; c.beginPath(); c.moveTo(x0, y); c.quadraticCurveTo((x0 + x1) / 2, y - 10, x1, y); c.stroke(); }
+  for (const [x, k] of [[112, 0.2], [172, 0.45], [238, 1]] as const) { c.save(); c.globalAlpha = k; c.translate(x, 246); c.scale(1.02, 1.02); a.draw(c, 0, 0, 1, { ...TAMPANG, mood: 'calm' }); c.restore(); }
 }
 /** Pancasona: titik hijau di pusat kelopak kawung, persis seperti di layar pertarungan. */
 function kawung(c: CanvasRenderingContext2D) {

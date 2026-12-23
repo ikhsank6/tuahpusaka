@@ -9,7 +9,18 @@ export const SERU: Record<string, Seru> = {
   aji1: { latin: 'SEGARA GENI', aksara: 'ꦱꦼꦒꦫꦒꦼꦤꦶ', color: AJIAN[1].color, size: 0.74, y: 163, core: '#fff0b0' },
   aji2: { latin: 'BRAJAMUSTI', aksara: 'ꦧꦿꦗꦩꦸꦱ꧀ꦠꦶ', color: AJIAN[2].color, size: 0.74, y: 163, core: '#fffbe0' },
   aji3: { latin: 'LEMBU SEKILAN', aksara: 'ꦊꦩ꧀ꦧꦸꦱꦼꦏꦶꦭꦤ꧀', color: AJIAN[3].color, size: 0.74, y: 163, core: '#ffffff' },
-  dodge: { latin: 'SEPI ANGIN', aksara: 'ꦱꦼꦥꦶꦲꦔꦶꦤ꧀', color: '#6fdcff', core: '#ffffff', size: 0.72 },
+  aji5: { latin: 'RENGKAH GUNUNG', aksara: 'ꦉꦁꦏꦃꦒꦸꦤꦸꦁ', color: '#e08a42', size: 0.7, y: 163, core: '#ffeccb' },
+  aji6: { latin: 'HALIMUN', aksara: 'ꦲꦭꦶꦩꦸꦤ꧀', color: '#8fb9c6', size: 0.78, y: 163, core: '#ffffff' },
+  aji7: { latin: 'MLIWIS PUTIH', aksara: 'ꦩ꧀ꦭꦶꦮꦶꦱ꧀ꦥꦸꦠꦶꦃ', color: '#8fb4ea', size: 0.74, y: 163, core: '#ffffff' },
+  aji8: { latin: 'LEBUR SAKETI', aksara: 'ꦊꦧꦸꦂꦱꦏꦼꦠꦶ', color: AJIAN[8].color, size: 0.74, y: 163, core: '#fff3da' },
+  aji9: { latin: 'NGROGOH SUKMA', aksara: 'ꦔꦿꦺꦴꦒꦺꦴꦃꦱꦸꦏ꧀ꦩ', color: '#4fc6ee', size: 0.72, y: 163, core: '#f2fdff' },
+  aji10: { latin: 'AJI GINENG', aksara: 'ꦲꦗꦶꦒꦶꦤꦼꦁ', color: '#9dc43a', size: 0.76, y: 163, core: '#fbffd8' },
+  aji11: { latin: 'DASENDRIA', aksara: 'ꦢꦱꦺꦤ꧀ꦢꦿꦶꦪ', color: '#b46ff0', core: '#fff0c2' },
+  puting: { latin: 'PUTING BELIUNG', aksara: 'ꦥꦸꦠꦶꦁꦧꦼꦭꦶꦪꦸꦁ', color: '#ff9a3c', size: 0.62, y: 150, core: '#fff6dc' },
+  sundul: { latin: 'SUNDUL LANGIT', aksara: 'ꦱꦸꦤ꧀ꦢꦸꦭ꧀ꦭꦔꦶꦠ꧀', color: '#ff9a3c', size: 0.62, y: 150, core: '#fff6dc' },
+  purnama: { latin: 'TEBAS PURNAMA', aksara: 'ꦠꦼꦧꦱ꧀ꦥꦸꦂꦤꦩ', color: '#ff9a3c', size: 0.62, y: 150, core: '#fff6dc' },
+  kitiran: { latin: 'KITIRAN', aksara: 'ꦏꦶꦠꦶꦫꦤ꧀', color: '#ff9a3c', size: 0.66, y: 150, core: '#fff6dc' },
+  dodge: { latin: 'SAIPI ANGIN', aksara: 'ꦱꦻꦥꦶꦲꦔꦶꦤ꧀', color: '#6fdcff', core: '#ffffff', size: 0.72 },
   revive: { latin: 'PANCASONA', aksara: 'ꦥꦚ꧀ꦕꦱꦺꦴꦤ', color: '#9be86a', core: '#fdffd8' },
   sakti: { latin: 'KESAKTIAN NAIK', aksara: 'ꦏꦱꦏ꧀ꦠꦶꦪꦤ꧀', color: '#ffcf5a', core: '#fffbe0', size: 0.74 },
   wave: { latin: 'KOBARAN DENDAM', aksara: 'ꦏꦺꦴꦧꦫꦤ꧀ꦢꦼꦤ꧀ꦢꦩ꧀', color: '#ff3b2f', core: '#ffd9b8', size: 0.8 },
@@ -21,6 +32,9 @@ export const SERU: Record<string, Seru> = {
   crows: { latin: 'GAGAK KOBER', aksara: 'ꦒꦒꦏ꧀ꦏꦺꦴꦧꦼꦂ', color: '#a35bff', core: '#f1dcff', size: 0.8 },
   rimang: { latin: 'GAGAK RIMANG', aksara: 'ꦒꦒꦏ꧀ꦫꦶꦩꦁ', color: '#a35bff', core: '#f1dcff', size: 0.8 },
 };
+
+/** Tokoh merapal ajiannya sendiri: namanya diserukan sama seperti saat pemain memakainya. */
+for (const [k, id] of [['rengkah', 5], ['halimun', 6], ['sukma', 9], ['dasa', 11]] as const) SERU[k] = { ...SERU[`aji${id}`]!, size: 0.74 };
 
 interface Word { x: number; y: number; s: string; color: string; size: number; rot: number; t: number; life: number; j: number[] }
 interface Band { d: Seru; t: number; life: number; edge: number[]; drop: { x: number; y: number; r: number }[] }
@@ -43,8 +57,9 @@ export class Teriak {
     if (this.words.some((w) => near(w) && w.size >= size)) return; this.words = this.words.filter((w) => !near(w)); this.last.set(key, this.now);
     this.words.push({ x, y, s, color, size, rot: (Math.random() - 0.5) * 0.34 - 0.06, t: 0, life: 0.62, j: [...s].map(() => Math.random() - 0.5) }); if (this.words.length > 7) this.words.shift();
   }
-  name(key: string) {
-    const d = SERU[key]; if (!d) return; const n = 26;
+  /** `gap`: nama yang sama tidak diserukan lagi sebelum sekian detik, dan tidak memotong nama ajian yang masih tampil. */
+  name(key: string, gap = 0) {
+    const d = SERU[key]; if (!d || (gap && (this.now - (this.last.get(key) ?? -99) < gap || (this.band && this.band.t < 0.7)))) return; const n = 26; this.last.set(key, this.now);
     this.band = { d, t: 0, life: 1.15, edge: Array.from({ length: n * 2 + 2 }, () => Math.random()), drop: Array.from({ length: 22 }, () => ({ x: (Math.random() - 0.5) * 1.15, y: (Math.random() - 0.5) * 2.5, r: 2 + Math.random() ** 3 * 13 })) };
   }
   update(dt: number) { this.now += dt; for (const w of this.words) w.t += dt; this.words = this.words.filter((w) => w.t < w.life); if (this.band && (this.band.t += dt) > this.band.life) this.band = null; }

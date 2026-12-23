@@ -5,18 +5,27 @@ export const PENJAGA = { panji: 'Panji', ratri: 'Ratri', jaka: 'Jaka' } as const
 export type HeroId = keyof typeof PENJAGA;
 export const HEROES = Object.keys(PENJAGA) as HeroId[];
 
-export type AjianId = 1 | 2 | 3 | 4;
+export type AjianId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | Bos;
 export type Bos = 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya';
 /** Pusaka yang direbut dari tiap tokoh. */
 export const HADIAH: Record<Bos, PusakaId> = { arok: 'gandring', siliwangi: 'kujang', penangsang: 'kober', sutawijaya: 'plered' };
+/** Ajian yang ikut berpindah tangan: ajian yang tadi dipakai tokoh itu melawanmu. */
+export const WARISAN: Record<Bos, AjianId> = { arok: 5, siliwangi: 6, penangsang: 9, sutawijaya: 11 };
+/** Punggawa: lawan bernama di tengah babak. Lebih liat, tidak mudah goyah, lebih rapat menyerang, dan menjaga satu ajian. */
+export const PUNGGAWA = { hp: 3.2, poise: 48, jeda: 0.7 };
+/** Musuh menguat tiap babak, seiring naiknya kesaktian pemain. */
+export const TANGGUH = { hp: 0.11, dmg: 0.12, sigap: 0.06 };
+/** Tokoh yang ditebas beruntun akan menangkis lalu membalas. `kesal`: jumlah tebasan sebelum ia menangkis, di atas dan di bawah separuh nyawa.
+ *  `tegar`: tambahan keseimbangannya tiap kali pernah dipatahkan. */
+export const TANGKIS = { kesal: [7, 5], lama: 0.8, balas: 0.22, tegar: 0.35 } as const;
 /** [belakang, atas, depan, bawah] relatif kaki tokoh, x positif = arah hadap */
 export type Box = readonly [number, number, number, number];
 
 export interface Arc { r: number; from: number; to: number; w: number; cy: number; cx: number; squash?: number }
 export interface Move {
   clip: string; dur: number; a0: number; a1: number; box: Box; dmg: number; kb: number; lift: number;
-  stop: number; lunge: number; cancel: number; heavy?: boolean; thrust?: boolean; arc?: Arc;
+  stop: number; lunge: number; cancel: number; heavy?: boolean; thrust?: boolean; arc?: Arc; /** saat hantaman berikutnya dalam gerakan yang sama */ ulang?: readonly number[];
 }
 
 export const MOVES = {
@@ -30,10 +39,19 @@ export const MOVES = {
   air2: { clip: 'air2', dur: 0.28, a0: 0.07, a1: 0.15, box: [-20, -220, 165, 20], dmg: 7, kb: 30, lift: 280, stop: 0.045, lunge: 90, cancel: 0.17, arc: { r: 152, from: -30, to: 204, w: 46, cx: 12, cy: -112 } },
   air3: { clip: 'air3', dur: 0.4, a0: 0.13, a1: 0.22, box: [-60, -240, 180, 50], dmg: 15, kb: 240, lift: -900, stop: 0.1, lunge: 60, cancel: 0.3, heavy: true, arc: { r: 182, from: 300, to: -6, w: 66, cx: 8, cy: -112 } },
   dashAtk: { clip: 'dashAtk', dur: 0.36, a0: 0.05, a1: 0.18, box: [-40, -160, 210, -30], dmg: 13, kb: 210, lift: 0, stop: 0.06, lunge: 720, cancel: 0.24, thrust: true },
+  // Kombo penutup: lahir dari urutan tebasan, bukan dari tombol tersendiri.
+  puting: { clip: 'puting', dur: 0.62, a0: 0.08, a1: 0.2, ulang: [0.3], box: [-178, -170, 178, 12], dmg: 13, kb: 170, lift: 320, stop: 0.06, lunge: 210, cancel: 0.46, heavy: true, arc: { r: 176, from: -84, to: 264, w: 58, cx: 0, cy: -92, squash: 0.42 } },
+  sundul: { clip: 'launcher', dur: 0.46, a0: 0.1, a1: 0.24, box: [-30, -300, 165, 10], dmg: 18, kb: 40, lift: 980, stop: 0.09, lunge: 90, cancel: 0.3, heavy: true, arc: { r: 204, from: 30, to: 250, w: 74, cx: 16, cy: -132 } },
+  purnama: { clip: 'atk1', dur: 0.46, a0: 0.1, a1: 0.18, box: [-20, -200, 180, 0], dmg: 16, kb: 260, lift: 0, stop: 0.07, lunge: -60, cancel: 0.34, heavy: true, arc: { r: 180, from: 240, to: 30, w: 66, cx: 12, cy: -112 } },
+  kitiran: { clip: 'kitiran', dur: 0.54, a0: 0.05, a1: 0.13, ulang: [0.2, 0.35], box: [-150, -230, 150, 40], dmg: 7, kb: 40, lift: 300, stop: 0.035, lunge: 40, cancel: 0.44, arc: { r: 164, from: -84, to: 264, w: 46, cx: 0, cy: -104, squash: 0.8 } },
 } satisfies Record<string, Move>;
 export type MoveId = keyof typeof MOVES;
 export const GROUND_CHAIN: MoveId[] = ['atk1', 'atk2', 'atk3', 'atk4'];
 export const AIR_CHAIN: MoveId[] = ['air1', 'air2', 'air3'];
+/** Kombo yang namanya diserukan di layar. */
+export const JURUS: Partial<Record<MoveId, string>> = { puting: 'Puting Beliung', sundul: 'Sundul Langit', purnama: 'Tebas Purnama', kitiran: 'Kitiran' };
+/** Lama menahan tebasan sebelum Tebas Purnama siap dilepas. */
+export const TAHAN = 0.6;
 
 export const PUSAKA: Record<PusakaId, { name: string; dmg: number; speed: number; reach: number; color: string; core: string; desc: string }> = {
   lurus: { name: 'Keris Tanpa Nama', dmg: 1, speed: 1, reach: 0.96, color: '#dfe8f2', core: '#ffffff', desc: 'Keris biasa tanpa riwayat. Cukup tajam untuk merebut pusaka pertamamu.' },
@@ -51,12 +69,32 @@ export const PANCASONA = { kali: 1, hp: 55 };
 export const RAMUAN = { hp: 50, jarak: 330 };
 /** Kesaktian naik satu tingkat tiap tokoh yang baru dikalahkan. Angkanya berlaku per tingkat: nyawa penuh, tajam serangan, isi tenaga, dan lama ajian pelindung. */
 export const SAKTI = { nyawa: 10, tebasan: 0.06, tenaga: 0.15, lama: 0.12 };
-export const AJIAN: Record<AjianId, { name: string; cost: number; color: string; clip: string; at: number; hint: string }> = {
-  1: { name: 'Segara Geni', cost: 25, color: '#ff771d', clip: 'castGround', at: 0.31, hint: 'Lautan api menjalar di tanah' },
-  2: { name: 'Brajamusti', cost: 20, color: '#ffc02e', clip: 'castPalm', at: 0.29, hint: 'Hantaman telapak, meremukkan pertahanan' },
-  3: { name: 'Lembu Sekilan', cost: 30, color: '#ffd873', clip: 'castGuard', at: 0.3, hint: 'Serangan berhenti sejengkal dari badan' },
-  4: { name: 'Gelap Ngampar', cost: 100, color: '#80bfff', clip: 'castSky', at: 0.76, hint: 'Petir menyambar seluruh gelanggang' },
+export interface Ajian {
+  name: string; cost: number; color: string; clip: string; /** saat tenaga dilepas */ at: number; /** saat penjaga boleh bergerak lagi */ lama: number; hint: string;
+  /** bisa dirapal di udara */ udara?: boolean; /** kecepatan pose terhadap rapalan */ tempo?: number; /** dunia berhenti untuk seruannya */ pamungkas?: boolean;
+}
+export const AJIAN: Record<AjianId, Ajian> = {
+  1: { name: 'Segara Geni', cost: 25, color: '#ff771d', clip: 'castGround', at: 0.31, lama: 0.55, hint: 'Lautan api menjalar di tanah' },
+  2: { name: 'Brajamusti', cost: 20, color: '#ffc02e', clip: 'castPalm', at: 0.29, lama: 0.5, hint: 'Hantaman telapak, meremukkan pertahanan' },
+  3: { name: 'Lembu Sekilan', cost: 30, color: '#ffd873', clip: 'castGuard', at: 0.3, lama: 0.5, udara: true, hint: 'Serangan berhenti sejengkal dari badan' },
+  4: { name: 'Gelap Ngampar', cost: 100, color: '#80bfff', clip: 'castSky', at: 0.76, lama: 1.35, pamungkas: true, hint: 'Petir menyambar seluruh gelanggang' },
+  5: { name: 'Rengkah Gunung', cost: 45, color: '#d98a4a', clip: 'castGround', at: 0.55, lama: 0.95, tempo: 0.56, hint: 'Tanah merekah ke depan. Buyar bila kau kena pukul' },
+  6: { name: 'Halimun', cost: 35, color: '#b9d4dc', clip: 'castGuard', at: 0.3, lama: 0.45, udara: true, hint: 'Musuh kehilangan jejakmu. Tebasan pertama dari kabut lebih dalam' },
+  7: { name: 'Mliwis Putih', cost: 30, color: '#f4f8ff', clip: 'castPalm', at: 0.29, lama: 0.5, udara: true, hint: 'Enam belibis putih mengejar musuh sendiri' },
+  8: { name: 'Lebur Saketi', cost: 60, color: '#ff5f8f', clip: 'castSky', at: 0.5, lama: 0.9, tempo: 1.54, hint: 'Ledakan ke segala arah, serangan musuh ikut lenyap' },
+  9: { name: 'Ngrogoh Sukma', cost: 45, color: '#8fe6ff', clip: 'castGuard', at: 0.3, lama: 0.5, udara: true, hint: 'Sukma keluar dari raga dan mengulang tebasanmu' },
+  10: { name: 'Aji Gineng', cost: 40, color: '#c8e06a', clip: 'castGround', at: 0.31, lama: 0.55, hint: 'Tiga maung menerjang, binatang musuh menjadi tenang' },
+  11: { name: 'Dasendria', cost: 100, color: '#e9b8ff', clip: 'castGuard', at: 0.3, lama: 0.5, pamungkas: true, hint: 'Sepuluh indra menyatu, dunia melambat untukmu' },
 };
+export const SEMUA_AJIAN = Object.keys(AJIAN).map(Number) as AjianId[];
+/** Berapa detik ajian penguat diri bertahan. */
+export const LAMA = { halimun: 4.5, sukma: 8, gineng: 7, dasa: 6 };
+/** Hanya empat ajian yang bisa dibawa sekaligus, satu untuk tiap kelopak. */
+export const SUSUN_AWAL: AjianId[] = [1, 2, 3, 4];
+/** Pasang ajian di satu kelopak. Bila ia sudah ada di kelopak lain, keduanya bertukar tempat. */
+export function pasang(susun: readonly AjianId[], kelopak: number, id: AjianId): AjianId[] { const r = [...susun], lama = r.indexOf(id); if (lama >= 0) r[lama] = r[kelopak]!; r[kelopak] = id; return r; }
+/** Ajian yang baru terbuka menempati kelopak yang isinya masih terkunci. `null` bila keempatnya sudah berisi. */
+export function tempati(susun: readonly AjianId[], punya: ReadonlySet<AjianId>, id: AjianId): AjianId[] | null { if (susun.includes(id)) return [...susun]; const i = susun.findIndex((q) => !punya.has(q)); return i < 0 ? null : pasang(susun, i, id); }
 
 export interface Strike { wind: number; windClip: string; clip: string; dur: number; a0: number; a1: number; box: Box; dmg: number; kb: number; lunge: number; heavy?: boolean; arc?: Arc }
 export interface EnemyDef { hp: number; w: number; h: number; speed: number; range: number; poise: number; boss?: boolean; fly?: boolean; beast?: boolean; name: string; title?: string; strikes: Strike[]; rest: number }
@@ -78,20 +116,20 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   rontek: { name: 'Buto Rontek', hp: 130, w: 86, h: 240, speed: 96, range: 175, poise: 55, rest: 1.4, strikes: [
     { wind: 0.7, windClip: 'windA', clip: 'hitA', dur: 0.6, a0: 0.09, a1: 0.2, box: [-20, -220, 200, 0], dmg: 15, kb: 420, lunge: 260, arc: arcA(168, 40) },
     { wind: 0.85, windClip: 'windSlam', clip: 'hitSlam', dur: 0.8, a0: 0.1, a1: 0.22, box: [-90, -150, 230, 20], dmg: 18, kb: 380, lunge: 60, heavy: true }] },
-  arok: { name: 'Bayangan Ken Arok', title: 'Perebut Tumapel', hp: 560, w: 60, h: 230, speed: 190, range: 170, poise: 120, boss: true, rest: 0.75, strikes: [
-    { wind: 0.46, windClip: 'windA', clip: 'hitA', dur: 0.3, a0: 0.06, a1: 0.16, box: [-20, -230, 190, 0], dmg: 11, kb: 200, lunge: 420, arc: arcA(172, 50) },
-    { wind: 0.2, windClip: 'windB', clip: 'hitB', dur: 0.3, a0: 0.05, a1: 0.16, box: [0, -180, 220, -114], dmg: 11, kb: 200, lunge: 620 },
-    { wind: 0.34, windClip: 'windSlam', clip: 'hitSlam', dur: 0.6, a0: 0.09, a1: 0.22, box: [-60, -240, 220, 20], dmg: 16, kb: 460, lunge: 220, heavy: true, arc: { r: 190, from: 262, to: 50, w: 64, cx: 10, cy: -118 } }] },
-  siliwangi: { name: 'Bayangan Prabu Siliwangi', title: 'Raja Pajajaran', hp: 600, w: 58, h: 232, speed: 225, range: 172, poise: 125, boss: true, rest: 0.68, strikes: [
-    { wind: 0.4, windClip: 'windA', clip: 'hitA', dur: 0.24, a0: 0.05, a1: 0.14, box: [-20, -230, 190, 0], dmg: 10, kb: 160, lunge: 430, arc: arcA(170, 44) },
-    { wind: 0.13, windClip: 'windB', clip: 'hitB', dur: 0.24, a0: 0.05, a1: 0.14, box: [0, -180, 210, -114], dmg: 10, kb: 160, lunge: 600 },
-    { wind: 0.26, windClip: 'windA', clip: 'hitA', dur: 0.48, a0: 0.06, a1: 0.16, box: [-30, -240, 205, 10], dmg: 14, kb: 420, lunge: 380, heavy: true, arc: arcA(190, 62) }] },
-  penangsang: { name: 'Bayangan Arya Penangsang', title: 'Adipati Jipang', hp: 640, w: 58, h: 232, speed: 250, range: 180, poise: 130, boss: true, rest: 0.6, strikes: [
-    { wind: 0.36, windClip: 'windA', clip: 'hitA', dur: 0.24, a0: 0.05, a1: 0.14, box: [-20, -230, 195, 0], dmg: 10, kb: 160, lunge: 460, arc: arcA(178, 46) },
-    { wind: 0.14, windClip: 'windB', clip: 'hitB', dur: 0.24, a0: 0.05, a1: 0.14, box: [0, -180, 225, -114], dmg: 10, kb: 160, lunge: 640 },
-    { wind: 0.22, windClip: 'windA', clip: 'hitA', dur: 0.5, a0: 0.06, a1: 0.16, box: [-30, -240, 210, 10], dmg: 14, kb: 420, lunge: 420, heavy: true, arc: arcA(196, 62) }] },
-  sutawijaya: { name: 'Bayangan Danang Sutawijaya', title: 'Kelak Panembahan Senapati', hp: 680, w: 58, h: 230, speed: 240, range: 250, poise: 135, boss: true, rest: 0.62, strikes: [
-    { wind: 0.4, windClip: 'windB', clip: 'hitB', dur: 0.26, a0: 0.05, a1: 0.15, box: [20, -174, 300, -114], dmg: 11, kb: 200, lunge: 480 },
-    { wind: 0.2, windClip: 'windA', clip: 'hitA', dur: 0.28, a0: 0.05, a1: 0.15, box: [-30, -230, 235, 0], dmg: 11, kb: 200, lunge: 320, arc: arcA(214, 48) },
-    { wind: 0.3, windClip: 'windB', clip: 'hitB', dur: 0.5, a0: 0.05, a1: 0.17, box: [10, -184, 320, -114], dmg: 16, kb: 460, lunge: 760, heavy: true }] },
+  arok: { name: 'Bayangan Ken Arok', title: 'Perebut Tumapel', hp: 1000, w: 60, h: 230, speed: 190, range: 170, poise: 120, boss: true, rest: 0.75, strikes: [
+    { wind: 0.46, windClip: 'windA', clip: 'hitA', dur: 0.3, a0: 0.06, a1: 0.16, box: [-20, -230, 190, 0], dmg: 14, kb: 200, lunge: 420, arc: arcA(172, 50) },
+    { wind: 0.2, windClip: 'windB', clip: 'hitB', dur: 0.3, a0: 0.05, a1: 0.16, box: [0, -180, 220, -114], dmg: 14, kb: 200, lunge: 620 },
+    { wind: 0.34, windClip: 'windSlam', clip: 'hitSlam', dur: 0.6, a0: 0.09, a1: 0.22, box: [-60, -240, 220, 20], dmg: 20, kb: 460, lunge: 220, heavy: true, arc: { r: 190, from: 262, to: 50, w: 64, cx: 10, cy: -118 } }] },
+  siliwangi: { name: 'Bayangan Prabu Siliwangi', title: 'Raja Pajajaran', hp: 1350, w: 58, h: 232, speed: 225, range: 172, poise: 125, boss: true, rest: 0.68, strikes: [
+    { wind: 0.4, windClip: 'windA', clip: 'hitA', dur: 0.24, a0: 0.05, a1: 0.14, box: [-20, -230, 190, 0], dmg: 12, kb: 160, lunge: 430, arc: arcA(170, 44) },
+    { wind: 0.13, windClip: 'windB', clip: 'hitB', dur: 0.24, a0: 0.05, a1: 0.14, box: [0, -180, 210, -114], dmg: 12, kb: 160, lunge: 600 },
+    { wind: 0.26, windClip: 'windA', clip: 'hitA', dur: 0.48, a0: 0.06, a1: 0.16, box: [-30, -240, 205, 10], dmg: 18, kb: 420, lunge: 380, heavy: true, arc: arcA(190, 62) }] },
+  penangsang: { name: 'Bayangan Arya Penangsang', title: 'Adipati Jipang', hp: 1500, w: 58, h: 232, speed: 250, range: 180, poise: 130, boss: true, rest: 0.6, strikes: [
+    { wind: 0.36, windClip: 'windA', clip: 'hitA', dur: 0.24, a0: 0.05, a1: 0.14, box: [-20, -230, 195, 0], dmg: 12, kb: 160, lunge: 460, arc: arcA(178, 46) },
+    { wind: 0.14, windClip: 'windB', clip: 'hitB', dur: 0.24, a0: 0.05, a1: 0.14, box: [0, -180, 225, -114], dmg: 12, kb: 160, lunge: 640 },
+    { wind: 0.22, windClip: 'windA', clip: 'hitA', dur: 0.5, a0: 0.06, a1: 0.16, box: [-30, -240, 210, 10], dmg: 18, kb: 420, lunge: 420, heavy: true, arc: arcA(196, 62) }] },
+  sutawijaya: { name: 'Bayangan Danang Sutawijaya', title: 'Kelak Panembahan Senapati', hp: 1700, w: 58, h: 230, speed: 240, range: 250, poise: 135, boss: true, rest: 0.62, strikes: [
+    { wind: 0.4, windClip: 'windB', clip: 'hitB', dur: 0.26, a0: 0.05, a1: 0.15, box: [20, -174, 300, -114], dmg: 14, kb: 200, lunge: 480 },
+    { wind: 0.2, windClip: 'windA', clip: 'hitA', dur: 0.28, a0: 0.05, a1: 0.15, box: [-30, -230, 235, 0], dmg: 14, kb: 200, lunge: 320, arc: arcA(214, 48) },
+    { wind: 0.3, windClip: 'windB', clip: 'hitB', dur: 0.5, a0: 0.05, a1: 0.17, box: [10, -184, 320, -114], dmg: 20, kb: 460, lunge: 760, heavy: true }] },
 };

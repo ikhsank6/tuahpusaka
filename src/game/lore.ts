@@ -119,6 +119,37 @@ export const KITAB: Entry[] = [
     text: 'Dalam bahasa Jawa, gelap berarti petir. Para pendekar menuturkannya sebagai bentakan yang menyambar seperti guntur. Kami belum menemukan naskah lama yang memuatnya.',
     singkat: 'Bentakan yang menyambar seperti guntur. Butuh tenaga penuh.',
     play: 'Butuh tenaga penuh. Petir menyambar semua musuh di gelanggang.', source: 'Belum ada sumber tertulis yang kami temukan' },
+  { id: 'rengkah', name: 'Rengkah Gunung', basis: 'Tradisi lisan', ajian: 5,
+    text: 'Dalam cerita Angling Dharma, ajian ini lekat dengan Durgandini dan Sudawirat. Rapalannya menuntut pikiran yang bulat; konon segerombol semut pun cukup untuk membuyarkannya. Kami belum menemukan naskah lama yang memuatnya.',
+    singkat: 'Tanah merekah di depanmu. Rapalannya lama, dan buyar bila kau kena pukul.',
+    play: 'Enam tonggak batu mengangkat semua yang ada di depanmu. Rapalannya buyar bila kau kena pukul.', source: 'Cerita Angling Dharma; sumber tertulis lama belum kami temukan' },
+  { id: 'halimun', name: 'Halimun', basis: 'Tradisi lisan', ajian: 6,
+    text: 'Halimun berarti kabut. Pemilik ajian ini dituturkan bisa menyamarkan diri di balik lapisan udara, sehingga lawan yang berdiri di depannya pun tidak melihatnya. Kami belum menemukan naskah lama yang memuatnya.',
+    singkat: 'Kabut menelan tubuhmu. Tebasan pertama dari dalamnya jauh lebih dalam.',
+    play: 'Musuh kehilangan jejakmu. Tebasan pertama lebih dari dua kali lipat, lalu kabutnya pecah. Tokoh lebih cepat menemukanmu.', source: 'Tutur kesaktian Jawa; sumber tertulis lama belum kami temukan' },
+  { id: 'mliwis', name: 'Mliwis Putih', basis: 'Tradisi lisan', ajian: 7,
+    text: 'Mliwis adalah belibis. Dalam ceritanya, Prabu Angling Dharma dikutuk menjadi belibis putih dan mengembara sampai ke Bojonegoro. Namanya lalu melekat pada ajian andalannya dalam duel besar.',
+    singkat: 'Prabu Angling Dharma pernah dikutuk menjadi belibis putih. Kini belibis itu mengejar musuhmu.',
+    play: 'Enam belibis mencari musuh terdekat sendiri. Paling berguna melawan yang melayang.', source: 'Cerita Angling Dharma' },
+  { id: 'lebur', name: 'Lebur Saketi', basis: 'Tradisi lisan', ajian: 8,
+    text: 'Lebur berarti hancur, dan saketi adalah bilangan besar, seratus ribu. Ajian ini sering disebut bersama Pancasona dan Rawarontek dalam cerita kesaktian. Kami belum menemukan naskah lama yang memuatnya.',
+    singkat: 'Ledakan ke segala arah. Serangan musuh yang mendekat ikut lenyap.',
+    play: 'Menghantam semua yang ada di sekelilingmu dan melenyapkan serangan yang sedang terbang.', source: 'Cerita kesaktian Jawa; sumber tertulis lama belum kami temukan' },
+  { id: 'sukma', name: 'Ngrogoh Sukma', basis: 'Tradisi lisan', ajian: 9,
+    text: 'Ngrogoh berarti merogoh ke dalam. Pemiliknya mengeluarkan sukma dari raganya sendiri, lalu sukma itu berjalan dan bertindak. Dalam laku kebatinan Jawa, ini termasuk ilmu tingkat tinggi.',
+    singkat: 'Sukmamu keluar dari raga dan ikut menebas di depanmu.',
+    play: 'Sukma berdiri di depanmu dan mengulang tiap tebasan dengan tenaga separuh, paling singkat delapan detik.', source: 'Tutur kebatinan Jawa; sumber tertulis lama belum kami temukan' },
+  { id: 'gineng', name: 'Aji Gineng', basis: 'Tradisi lisan', ajian: 10,
+    text: 'Ilmu memahami bahasa binatang, warisan seorang raja naga kepada Angling Dharma. Tutur menamainya Naga Bergola. Rahasianya tidak boleh bocor: ketika sang prabu menolak membukanya, Dewi Setyawati memilih mati di api.',
+    singkat: 'Kau memahami bahasa binatang. Tiga maung datang saat kau memanggil.',
+    play: 'Tiga maung menerjang dari belakangmu. Paling singkat tujuh detik, binatang milik musuh tidak menyerangmu.', source: 'Cerita Angling Dharma' },
+  { id: 'dasendria', name: 'Dasendria', basis: 'Tradisi lisan', ajian: 11,
+    text: 'Dasa berarti sepuluh, indria berarti indra. Filsafat India mengenal lima indra untuk mengetahui dan lima indra untuk bertindak. Dalam cerita, laku tirakat menyatukan kesepuluhnya menjadi satu kekuatan.',
+    singkat: 'Sepuluh indra menyatu. Dunia melambat, hanya kau yang tidak.',
+    play: 'Butuh tenaga penuh. Dunia melambat paling singkat enam detik, sedangkan kau tetap bergerak seperti biasa.', source: 'Cerita Angling Dharma; ajaran Samkhya tentang sepuluh indriya' },
+  { id: 'saipi', name: 'Saipi Angin', basis: 'Tradisi lisan',
+    text: 'Ilmu berpindah secepat angin. Para pendekar dalam cerita silat Jawa memakainya untuk menempuh jarak jauh dalam sekejap. Kami belum menemukan naskah lama yang memuatnya.',
+    play: 'Selalu bersamamu. Berguling atau melesat tepat sebelum kena, dan dunia melambat sesaat.', source: 'Cerita silat Jawa; sumber tertulis lama belum kami temukan' },
   { id: 'pancasona', name: 'Pancasona', basis: 'Lakon wayang',
     text: 'Aji milik Rahwana dalam Serat Lokapala. Selama tubuhnya menyentuh bumi, ia tidak bisa mati.',
     singkat: 'Selama tubuhmu menyentuh bumi, kau bangkit lagi. Sekali saja.',
@@ -126,5 +157,5 @@ export const KITAB: Entry[] = [
 ];
 export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
 
-/** Teriakan nama ajian, direkam untuk kedua penjaga. */
-export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!' };
+/** Teriakan nama ajian, direkam untuk tiap penjaga. */
+export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!' };

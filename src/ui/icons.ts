@@ -2,6 +2,7 @@ import type { AjianId } from '../game/data.ts';
 import { PUSAKA } from '../game/data.ts';
 import { Actor, type HeroId } from '../gfx/characters.ts';
 import { drawKujang, drawPusaka, setPendar, type PusakaId } from '../gfx/keris.ts';
+import { siluetMliwis, siluetTapak } from '../gfx/ajianSakti.ts';
 import { FIRE, flame } from '../gfx/fx.ts';
 import { INK, setOverride } from '../gfx/ink.ts';
 
@@ -24,13 +25,20 @@ function lukisPusaka(cv: HTMLCanvasElement, id: PusakaId, t: number) {
   if (id === 'plered') c.translate(-44, 0); else if (id === 'kujang') c.translate(-50, -18); else c.translate(-54, 0);
   if (id !== 'kujang') { drawPusaka(c, id, t, 0.4); return; } drawKujang(c, false, t, 0.4); c.translate(4, 38); drawKujang(c, true, t, 0.4); // sepasang: hitam di atas, putih di bawah
 }
-/** Lambang ajian: api yang menjalar, telapak, jengkal pelindung, petir. Bentuknya mengikuti arti namanya. */
+/** Lambang ajian, bentuknya mengikuti arti namanya: api yang menjalar, telapak, jengkal pelindung, petir, gunung terbelah, sosok yang mengabur, belibis, ledakan, sukma di samping raga, tapak maung, mata dengan sepuluh berkas. */
 export function ajianIcon(cv: HTMLCanvasElement, id: AjianId, ink = '#fff6dc', tepi = 0) { if (tepi) bertepi(cv, tepi, (c) => { c.scale(cv.width / 116, cv.width / 116); c.translate(8, 8); lambang(c, id, ink); }); else { const c = cv.getContext('2d')!; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.scale(cv.width / 100, cv.width / 100); lambang(c, id, ink); } }
 function lambang(c: C2, id: AjianId, ink: string) {
   c.lineJoin = c.lineCap = 'round'; c.fillStyle = c.strokeStyle = ink;
   if (id === 1) for (const [x, h, s] of [[26, 38, 1], [74, 42, 2], [50, 64, 3]] as const) { c.save(); c.translate(x, 86); flame(c, h, 0.3, s, FIRE); c.restore(); }
   else if (id === 2) { c.beginPath(); c.roundRect(28, 46, 42, 38, 12); c.fill(); for (let i = 0; i < 4; i++) { c.beginPath(); c.roundRect(28 + i * 11, [28, 18, 16, 24][i]!, 9.4, 36, 5); c.fill(); } c.save(); c.translate(72, 62); c.rotate(0.6); c.beginPath(); c.roundRect(-5, -24, 11, 32, 5); c.fill(); c.restore(); }
   else if (id === 3) { c.lineWidth = 7; c.beginPath(); c.arc(50, 50, 35, 0, 7); c.stroke(); c.lineWidth = 4; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.beginPath(); c.moveTo(50 + Math.cos(a) * 40, 50 + Math.sin(a) * 40); c.lineTo(50 + Math.cos(a) * 46, 50 + Math.sin(a) * 46); c.stroke(); } c.beginPath(); c.arc(50, 38, 8, 0, 7); c.fill(); c.beginPath(); c.moveTo(36, 68); c.quadraticCurveTo(50, 40, 64, 68); c.fill(); }
+  else if (id === 5) { c.fill(new Path2D('M4 88L38 20L47 10L42 34L50 52L39 70L43 88Z')); c.fill(new Path2D('M57 88L53 70L64 52L56 34L60 16L96 88Z')); }
+  else if (id === 6) { c.beginPath(); c.arc(50, 20, 13, 0, 7); c.fill(); c.lineWidth = 8.5; for (const [x, y, w] of [[26, 46, 48], [14, 63, 62], [28, 80, 58]] as const) { c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + w * 0.34, y - 13, x + w * 0.62, y + 13, x + w, y - 1); c.stroke(); } }
+  else if (id === 7) { c.save(); c.translate(46, 70); c.scale(0.84, 0.84); c.rotate(-0.14); siluetMliwis(c); c.restore(); }
+  else if (id === 8) { c.beginPath(); for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, r = i % 2 ? 23 : i % 4 ? 36 : 47; c.lineTo(50 + Math.sin(a) * r, 50 - Math.cos(a) * r); } c.closePath(); c.moveTo(62, 50); c.arc(50, 50, 12, 0, 7); c.fill('evenodd'); }
+  else if (id === 9) { c.lineWidth = 5; c.beginPath(); c.arc(67, 26, 12, 0, 7); c.stroke(); c.beginPath(); c.moveTo(58, 46); c.quadraticCurveTo(90, 42, 91, 86); c.lineTo(74, 86); c.stroke(); c.beginPath(); c.arc(36, 28, 15, 0, 7); c.fill(); c.beginPath(); c.moveTo(8, 90); c.quadraticCurveTo(8, 48, 36, 48); c.quadraticCurveTo(64, 48, 64, 90); c.fill(); }
+  else if (id === 10) { c.save(); c.translate(50, 56); c.scale(1.36, 1.36); siluetTapak(c); c.restore(); }
+  else if (id === 11) { for (let i = 0; i < 10; i++) { c.save(); c.translate(50, 50); c.rotate(i * Math.PI / 5); c.beginPath(); c.moveTo(-3.6, -33); c.lineTo(0, i % 2 ? -44 : -50); c.lineTo(3.6, -33); c.fill(); c.restore(); } c.beginPath(); c.moveTo(19, 50); c.quadraticCurveTo(50, 17, 81, 50); c.quadraticCurveTo(50, 83, 19, 50); c.closePath(); c.moveTo(60.5, 50); c.arc(50, 50, 10.5, 0, 7); c.fill('evenodd'); }
   else { c.beginPath(); c.moveTo(60, 8); c.lineTo(26, 54); c.lineTo(47, 54); c.lineTo(36, 92); c.lineTo(76, 40); c.lineTo(54, 40); c.closePath(); c.fill(); }
 }
 

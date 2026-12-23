@@ -1,4 +1,4 @@
-import type { AjianId } from '../game/data.ts';
+import { SUSUN_AWAL, type AjianId } from '../game/data.ts';
 import { idleCmd, type Cmd } from '../game/world.ts';
 
 type Act = 'left' | 'right' | 'up' | 'down' | 'attack' | 'launcher' | 'jump' | 'dash' | 'swap' | 'ride' | 'a1' | 'a2' | 'a3' | 'a4' | 'pause' | 'mute';
@@ -13,6 +13,7 @@ const PADAJI: [number, Act][] = [[2, 'a1'], [0, 'a2'], [1, 'a3'], [3, 'a4']];
 
 export class Input {
   private held = new Set<Act>(); private edge = new Set<Act>(); private pad = new Set<Act>(); private touch = new Set<Act>(); private stickX = 0; private padX = 0; device: 'keys' | 'pad' | 'touch' = 'keys';
+  /** ajian di tiap kelopak, urut dari tombol 1 sampai 4 */ susun: AjianId[] = [...SUSUN_AWAL];
   /** aktif hanya saat bertarung, supaya menu memakai perilaku papan ketik bawaan */
   live = false; onPause = () => {}; onMute = () => {}; onMenu: (a: 'up' | 'down' | 'left' | 'right' | 'ok' | 'back') => void = () => {};
 
@@ -57,6 +58,6 @@ export class Input {
     const c = idleCmd(), e = this.edge; c.mx = Math.sign((this.on('right') ? 1 : 0) - (this.on('left') ? 1 : 0) + this.stickX) as number;
     c.up = this.on('up') || e.has('launcher') || e.has('up');
     c.down = this.on('down') || (e.has('attack') && e.has('down')); c.jumpHeld = this.on('jump');
-    c.attack = e.has('attack') || e.has('launcher'); c.jump = e.has('jump'); c.dash = e.has('dash'); c.swap = e.has('swap'); c.ride = e.has('ride'); for (const n of [1, 2, 3, 4] as AjianId[]) if (e.has(`a${n}`)) c.ajian = n; e.clear(); return c;
+    c.attack = e.has('attack') || e.has('launcher'); c.attackHeld = this.on('attack'); c.jump = e.has('jump'); c.dash = e.has('dash'); c.swap = e.has('swap'); c.ride = e.has('ride'); for (const n of [1, 2, 3, 4] as const) if (e.has(`a${n}`)) c.ajian = this.susun[n - 1]!; e.clear(); return c;
   }
 }

@@ -1,7 +1,8 @@
 import { TAU, clamp, damp, easeOut, lerp } from '../core/math.ts';
-import { AJIAN, HADIAH, PUSAKA, SAKTI, SHIELD_DURATION, type Bos, type EnemyKind } from '../game/data.ts';
-import type { Enemy, Ev, World } from '../game/world.ts';
+import { AJIAN, HADIAH, LAMA, MOVES, PUSAKA, SAKTI, SHIELD_DURATION, TAHAN, type AjianId, type Bos, type EnemyKind, type Move } from '../game/data.ts';
+import { SUKMA, type Enemy, type Ev, type World } from '../game/world.ts';
 import { block, bolt, braja, charge, guard, praba, segara, shield, skyDivider } from './ajian.ts';
+import { batu, bulan, bulu, dasa, gelang, gineng, halimun, indra, kabut, lebur, mliwis, purnama, sukma } from './ajianSakti.ts';
 import { Actor, type CharId, type HeroId, type Look, drawPortrait } from './characters.ts';
 import { FIRE, Fx, SOUL, banaspati, crow, flame, ghostKeris, glow, horse, tiger } from './fx.ts';
 import { INK, setOverride } from './ink.ts';
@@ -12,7 +13,7 @@ import { maung } from './satwa.ts';
 import { tunggangan, turangga } from './turangga.ts';
 import { Keraton } from './keraton.ts';
 import { GY, Scenery, VH, VW } from './scenery.ts';
-import { Teriak } from './teriak.ts';
+import { SERU, Teriak } from './teriak.ts';
 
 type C2 = CanvasRenderingContext2D;
 interface Ghost { img: HTMLCanvasElement; x: number; y: number; t: number; life: number; a: number }
@@ -26,12 +27,18 @@ const aura = (k: EnemyKind) => { const b = k in BOS ? (k as Bos) : 'arok'; retur
 /** Latar yang bisa dipakai perender: hutan dan kota tiap babak, atau keraton di layar judul. */
 type Latar = Pick<Scenery, 'sky' | 'layers' | 'fore' | 'props' | 'stage' | 'p' | 'ground' | 'platform' | 'stone'>;
 const latar = (st: World['stage'], s: number): Latar => (st.keraton ? new Keraton(st, s) : new Scenery(st, s)), kunci = (st: World['stage']) => (st.keraton ? 'keraton' : st.id);
+/** Pita seruan ajian pamungkas: warna latar, tinta, dan namanya. */
+const CUT: Record<4 | 11, { latar: [string, string, string]; tinta: string; kata: string[]; aksara: string }> = {
+  4: { latar: ['#101a5c', '#3a62d8', '#b8d8ff'], tinta: '#0a0a34', kata: ['GELAP', 'NGAMPAR'], aksara: 'ꦒꦼꦭꦥ꧀ꦔꦩ꧀ꦥꦂ' }, 11: { latar: ['#2a1040', '#7a35b8', '#f2c98a'], tinta: '#1c0830', kata: ['DASENDRIA'], aksara: SERU.aji11!.aksara },
+};
+/** Punggawa sedikit lebih besar daripada anak buahnya. */
+const besar = (f: Enemy) => (f.pun ? 1.12 : 1);
 export interface Options { shake: boolean; flash: boolean }
 
 export class Renderer {
   private cv = document.createElement('canvas'); private buf = document.createElement('canvas'); private c: C2; private post: Post; private scale = 0; private cache = new Map<string, Latar>();
   fx = new Fx(); private seru = new Teriak(); scn!: Latar; private hero!: Actor; private actors = new Map<number, Actor>(); private ghosts: Ghost[] = []; private heroId: HeroId = 'panji';
-  cam = { x: 640, y: 0, z: 1 }; private t = 0; private cut = 0; private cutT = 0; private power = 0; private ghostT = 0; private desat = 0; private dark = 0;
+  cam = { x: 640, y: 0, z: 1 }; private t = 0; private cut = 0; private cutT = 0; private cutId: AjianId = 4; private power = 0; private ghostT = 0; private desat = 0; private dark = 0;
   private drops = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 0.6 })); private motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), k: Math.random() * TAU }));
   opt: Options = { shake: true, flash: true }; focus: { x: number; z: number } | null = null; /** bagian lebar dunia yang tampak; kurang dari 1 di ponsel tegak */ view = 1; /** dunia naik saat bercakap, supaya tokoh tidak tertutup lembar dialog */ angkat = 0; /** tombol untuk mengangkat Buto Rontek: tulisan, atau gambar tombol sentuh */ angkatTombol: string | HTMLCanvasElement = 'H';
 
@@ -76,13 +83,20 @@ export class Renderer {
       case 'heal': fx.pulih(e.x, e.y); fx.num(e.x, e.y - 190, e.hp, false, '#b6f58a', '+'); break; case 'ramuan': fx.ring(e.x, e.y, '#c9ff9a', 90, 0.35, 1, 7); break;
       case 'swap': { const k = PUSAKA[p.keris]; fx.ring(e.x, e.y, k.color, 150, 0.35, 1, 9); fx.burst(14, () => ({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 600, vy: (Math.random() - 0.5) * 600, color: k.color, size: 8, life: 0.35 })); this.power = 1; break; }
       case 'sakti': fx.sakti(e.x, e.y); this.power = 1.6; break;
-      case 'cutin': this.cut = 1.15; this.cutT = 0; break;
+      case 'rengkah': fx.shake(14); fx.ring(e.x, e.y, '#f0b878', 190, 0.4, 0.26, 14); fx.dust(e.x, e.y, 16, 0, '#c9a37c'); break; case 'batu': batu(fx, e.x, e.y, e.dir, e.k); break; case 'punggawa': if (e.tumbang) { fx.lines(e.x, e.y, '#ffe9a8', 26, 200, 0.6); fx.ring(e.x, e.y, '#ffcf5a', 380, 0.8, 1, 18); } else { fx.ring(e.x, e.y, '#ffcf5a', 260, 0.7, 0.26, 16); fx.shake(12); fx.dust(e.x, e.y, 18, 0, this.scn.p.dust); } break;
+      case 'kepung': fx.ring(e.x, e.y - 100, e.on ? '#ff5a4a' : '#ffe9a8', e.on ? 520 : 760, 0.9, 1, 20); if (!e.on) fx.lines(e.x, e.y - 100, '#ffe9a8', 30, 220, 0.8); break;
+      case 'halimun': halimun(fx, e.x, e.y); break; case 'mliwis': bulu(fx, e.x + e.dir * 30, e.y - 20, 16); fx.ring(e.x, e.y, '#dbe9ff', 170, 0.4, 1, 8); break;
+      case 'lebur': lebur(fx, e.x, e.y); break; case 'sukma': sukma(fx, e.x, e.y, e.dir); break; case 'gineng': gineng(fx, e.x, e.y, e.dir); break; case 'dasa': indra(fx, e.x, e.y); break;
+      case 'purnama': fx.ring(e.x, e.y, PUSAKA[p.keris].color, 150, 0.32, 1, 11); fx.s.zoom = 0.03; fx.shake(7); break;
+      case 'jurus': if (e.id === 'puting') { fx.dust(e.x, e.y, 14, 0, this.scn.p.dust); fx.ring(e.x, e.y, '#fff0cc', 190, 0.5, 0.26, 10); } break;
+      case 'cutin': this.cut = 1.15; this.cutT = 0; this.cutId = e.ajian; break;
       case 'cast': this.power = 1; break;
       case 'kill': fx.kill(e.x, e.y, e.dir, e.kind in BOS); if (e.rontek) fx.ring(e.x, e.y, '#ffd35e', 260, 0.6, 1, 14); break;
       case 'fell': fx.dust(e.x, e.y, 14, 0, this.scn.p.dust); fx.shake(9); break;
       case 'rise': fx.ring(e.x, e.y, '#ff5a3a', 220, 0.5, 0.3, 14); fx.burst(22, () => ({ x: e.x + (Math.random() - 0.5) * 120, y: e.y, vy: -300 * Math.random() - 60, kind: 'ember', color: '#ff7a3a', size: 7, life: 0.8 })); break;
       case 'stun': fx.ring(e.x, e.y + 90, '#fff', 200, 0.4, 1, 14); fx.s.invert = 0.05; break;
       case 'phase': fx.lines(e.x, e.y, aura(e.kind).terang, 30, 160, 0.7); fx.ring(e.x, e.y, aura(e.kind).c, 460, 0.8, 1, 24); fx.shake(24); break;
+      case 'siaga': fx.ring(e.x + e.dir * 40, e.y, aura(e.kind).terang, 150, 0.35, 1, 10); break;
       case 'blink': fx.ring(e.x, e.y, aura(e.kind).c, 130, 0.3, 1, 8); fx.shake(6); break;
       case 'summon': fx.ring(e.x, e.y, aura(e.kind).c, 170, 0.5, 1, 8); break;
       case 'warn': fx.add(0.42, (c, u) => { c.translate(e.x, e.y); const k = u < 0.2 ? u * 5 : 1; c.scale(k, k); c.globalAlpha = 1 - u ** 4; c.fillStyle = '#ff2f3f'; c.strokeStyle = INK; c.lineWidth = 6; c.font = '44px "Reggae One"'; c.textAlign = 'center'; c.strokeText('!', 0, 0); c.fillText('!', 0, 0); }); break;
@@ -95,7 +109,7 @@ export class Renderer {
   private bunyi(e: Ev, w: World) {
     const s = this.seru, k = PUSAKA[w.p.keris];
     switch (e.type) {
-      case 'cast': if (e.ajian !== 4) s.name(`aji${e.ajian}`); break; case 'dodge': case 'revive': case 'sakti': s.name(e.type); break; case 'summon': if (e.act) s.name(e.act); break;
+      case 'cast': if (!AJIAN[e.ajian].pamungkas) s.name(`aji${e.ajian}`); break; case 'jurus': s.name(e.id, 2.6); break; case 'batu': s.word('batu', e.x + e.dir * 60, e.y - 250 * (e.k ?? 1), 'KRRAK!', '#f0a860', 60, 0.4); break; case 'lebur': s.word('lebur', e.x - e.dir * 250, e.y - 30, 'DHUAAR!', '#ff5f8f', 84, 0.2); break; case 'dodge': case 'revive': case 'sakti': s.name(e.type); break; case 'summon': if (e.act) s.name(e.act); break;
       case 'hit': if (e.onPlayer) s.word('kena', e.x, e.y - 60, 'DUGH!', '#ff4a55', 44); else if (e.heavy && e.dmg > 0 && !e.ajian) s.word('berat', e.x + e.dir * 40, e.y - 74, w.p.keris === 'plered' ? 'JLEB!' : Math.random() < 0.5 ? 'CRAAS!' : 'SRAAK!', k.color, 58, 0.45); break;
       case 'curse': s.word('kutuk', e.x, e.y - 96, 'DHUAR!', '#ff6a1f', 84, 0.2); break; case 'braja': s.word('braja', e.x + e.dir * 195, e.y - 139, 'DUAGH!', '#ffc02e', 66, 0.2); break; case 'bolt': s.word('petir', e.x, e.y - 296, 'JEDAR!', '#7fc4ff', 68, 0.65); break;
       case 'block': s.word('tangkis', e.x - e.dir * 72, e.y - 78, 'TANG!', '#ffd873', 50, 0.25); break; case 'maung': s.word('maung', e.x + e.dir * 130, e.y - 214, 'AUUUM!', '#8fe0ff', 74); break; case 'tusuk': s.word('tusuk', e.x + e.dir * 170, e.y - 66, 'SYUUT!', k.color, 50); break;
@@ -115,7 +129,7 @@ export class Renderer {
 
   frame(w: World, dt: number, live: boolean, alpha = 1) {
     this.t += dt; const { c, fx, scn } = this, p = w.p, sm = w.hitstop > 0 || w.cutin > 0 ? 0 : w.slow > 0 ? dt * 0.35 : dt;
-    this.seru.update(w.cutin > 0 ? 0 : dt); fx.update(w.cutin > 0 ? 0 : w.hitstop > 0 ? dt * 0.25 : w.slow > 0 ? dt * 0.5 : dt); this.power = Math.max(0, this.power - dt * 1.6); this.desat = damp(this.desat, w.slow > 0 && !w.bossDone ? 0.75 : 0, 10, dt); this.dark = damp(this.dark, w.p.ajian === 4 && w.p.st === 'cast' ? 0.62 : 0, 8, dt);
+    this.seru.update(w.cutin > 0 ? 0 : dt); fx.update(w.cutin > 0 ? 0 : w.hitstop > 0 ? dt * 0.25 : w.slow > 0 ? dt * 0.5 : dt); this.power = Math.max(0, this.power - dt * 1.6); this.desat = damp(this.desat, w.slow > 0 && !w.bossDone ? 0.75 : p.dasa > 0 ? 0.26 : 0, 10, dt); this.dark = damp(this.dark, w.p.st === 'cast' && (w.p.ajian === 4 || w.p.ajian === 8 || w.p.ajian === 11) ? (w.p.ajian === 4 ? 0.62 : 0.42) : w.p.dasa > 0 ? 0.3 : 0, 8, dt);
     // kamera
     const a = w.arena, B = w.boss; let tx = p.x + p.face * 90 + p.vx * 0.16, tz = a ? 1 : 1.03, ty = Math.min(0, p.y + 150) * 0.42;
     if (a) { const near = w.foes.filter((f) => f.st !== 'dead'); if (near.length) { const q = near.reduce((s, f) => s + f.x, 0) / near.length; tx = lerp(p.x, q, 0.32); } }
@@ -143,11 +157,12 @@ export class Renderer {
     const wind = scn.stage.id === 'tumapel' ? -260 : scn.stage.id === 'sancang' ? -210 : -170; this.ghostT -= sm;
     // musuh
     for (const f of w.foes) {
+      if (f.pun && f.st !== 'dead') this.tanda(c, f);
       if (f.def.fly) { c.save(); c.translate(f.x, f.y); if (f.st === 'spawn') c.globalAlpha = f.t * 2; if (f.st === 'dead') c.globalAlpha = clamp(1 - f.t * 1.6, 0, 1); glow(c, 0, 0, 120, 'rgba(255,120,30,.55)'); banaspati(c, this.t + f.id, f.st, f.face, f.flash > 0); c.restore(); continue; }
       if (f.kind === 'turangga') {
         const al = f.st === 'spawn' ? clamp(f.t * 2.4, 0, 1) : f.st === 'dead' ? clamp(1 - f.t * 1.4, 0, 1) : 1;
         const badan = (tint: string | null) => (g: C2) => {
-          g.save(); g.translate(f.x, f.y); g.scale(f.face, 1); setOverride(tint);
+          g.save(); g.translate(f.x, f.y); g.scale(f.face * besar(f), besar(f)); setOverride(tint);
           turangga(g, f, this.t + f.id);
           setOverride(null); g.restore();
         };
@@ -157,16 +172,19 @@ export class Renderer {
         this.darah(c, f); continue;
       }
       if (f.def.beast) {
-        const al = f.st === 'spawn' ? clamp(f.t * 2.4, 0, 1) : f.st === 'dead' ? clamp(1.05 - f.t * 1.4, 0, 1) : 1, rebah = f.st === 'down' || f.st === 'getup', badan = (tint: string | null) => (g: C2) => { g.save(); g.translate(f.x, f.y); g.scale(f.face, 1); if (rebah) { g.translate(0, -20); g.scale(1, 0.62); g.translate(0, 26); } else if (f.st === 'air' || f.st === 'dead') { g.translate(0, -50); g.rotate(-f.t * 3.4); g.translate(0, 50); } else if (f.st === 'hurt') g.rotate(-0.12); setOverride(tint); maung(g, this.t + f.id, f.st, Math.abs(f.vx)); setOverride(null); g.restore(); };
+        const al = f.st === 'spawn' ? clamp(f.t * 2.4, 0, 1) : f.st === 'dead' ? clamp(1.05 - f.t * 1.4, 0, 1) : 1, rebah = f.st === 'down' || f.st === 'getup', badan = (tint: string | null) => (g: C2) => { g.save(); g.translate(f.x, f.y); g.scale(f.face * besar(f), besar(f)); if (rebah) { g.translate(0, -20); g.scale(1, 0.62); g.translate(0, 26); } else if (f.st === 'air' || f.st === 'dead') { g.translate(0, -50); g.rotate(-f.t * 3.4); g.translate(0, 50); } else if (f.st === 'hurt') g.rotate(-0.12); setOverride(tint); maung(g, this.t + f.id, f.st, Math.abs(f.vx)); setOverride(null); g.restore(); };
         if (al < 1) this.rata(f.x, f.y, al, badan(null)); else badan(null)(c); if (f.flash > 0.03) this.rata(f.x, f.y, 0.72 * al, badan('#fff3dc')); this.darah(c, f); continue;
       }
       let ac = this.actors.get(f.id); if (!ac) { ac = new Actor(f.kind as CharId); this.actors.set(f.id, ac); }
       const look: Look = { keris: aura(f.kind).keris, mood: f.st === 'hurt' || f.st === 'air' || f.st === 'stun' ? 'hurt' : f.st === 'act' || f.st === 'wind' ? 'shout' : 'angry', power: f.phase === 2 ? 0.7 : f.st === 'wind' ? 0.5 : 0, seam: f.st === 'rontek' ? 1 : 0 };
       ac.update(f.anim, f.animT, f.x, f.y, f.face, sm, wind - f.vx * 0.6);
       if (f.def.boss && (f.phase === 2 || f.st === 'dash' || f.st === 'leap') && this.ghostT <= 0 && Math.abs(f.vx) + (f.st === 'leap' ? 300 : 0) > 260) this.capture(ac, f.x, f.y, f.face, look, aura(f.kind).c, 0.26, 0.55);
-      if (f.def.boss) glow(c, f.x, f.y - 110, f.phase === 2 ? 210 : 140, `rgba(${aura(f.kind).rgb},.35)`);
-      const al = f.st === 'spawn' ? clamp(f.t * 2.4, 0, 1) : f.st === 'dead' ? clamp(1.05 - f.t * (f.def.boss ? 1 : 1.3), 0, 1) : 1, jig = f.st === 'wind' && f.strike ? Math.sin(this.t * 70) * 1.6 : f.flash > 0 && w.hitstop > 0 ? Math.sin(this.t * 120) * 5 : 0, X = f.x + jig, body = (tint: string | null) => (g: C2) => ac!.draw(g, X, f.y, f.face, look, tint);
+      if (f.def.boss) glow(c, f.x, f.y - 110, f.phase === 2 ? 210 : 140, `rgba(${aura(f.kind).rgb},${0.35 * (1 - f.samar)})`);
+      if (f.sukma > 0) { const k = Math.min(1, f.sukma * 1.5) * 0.5, dx = f.gx - f.x, gy = w.floor(f.gx), hadap = Math.sign(p.x - f.gx) || 1; glow(c, f.gx, gy - 105, 130, `rgba(${aura(f.kind).rgb},.4)`); this.rata(f.gx, gy, k, (g) => ac!.draw(g, f.x + dx, gy, hadap, look, aura(f.kind).terang)); }
+      const al = f.st === 'spawn' ? clamp(f.t * 2.4, 0, 1) : f.st === 'dead' ? clamp(1.05 - f.t * (f.def.boss ? 1 : 1.3), 0, 1) : 1 - f.samar * 0.97, jig = f.st === 'wind' && f.strike ? Math.sin(this.t * 70) * 1.6 : f.flash > 0 && w.hitstop > 0 ? Math.sin(this.t * 120) * 5 : 0, X = f.x + jig, body = (tint: string | null) => (g: C2) => { if (!f.pun) { ac!.draw(g, X, f.y, f.face, look, tint); return; } g.save(); g.translate(X, f.y); g.scale(1.12, 1.12); g.translate(-X, -f.y); ac!.draw(g, X, f.y, f.face, look, tint); g.restore(); };
       if (al < 1) this.rata(X, f.y, al, body(f.st === 'spawn' && f.t < 0.2 ? '#1c0f22' : null)); else body(null)(c); if (f.flash > 0.03) this.rata(X, f.y, 0.72 * al, body('#fff3dc'));
+      if (f.act === 'tangkis' && f.st === 'cast') this.perisai(c, f.x + f.face * 62, f.y - 112, f.face, 132, aura(f.kind).terang, clamp(f.t * 9, 0, 1));
+      if (f.dasa > 0) { c.save(); c.translate(f.x, f.y - f.def.h - 78); c.globalAlpha = Math.min(1, f.dasa * 2) * 0.92; dasa(c, 0.42, 0.82 + Math.sin(this.t * 5) * 0.18, this.t * 0.9, '#f3dcff'); c.restore(); }
       if (f.st === 'rontek') this.prompt(c, f.x, f.y - 120, clamp(1 - f.t / 3, 0, 1)); if (f.st === 'stun') for (let i = 0; i < 4; i++) { const q = this.t * 5 + i * TAU / 4; c.fillStyle = '#ffe27a'; c.save(); c.translate(f.x + f.face * 14 + Math.cos(q) * 36, f.y - 214 + Math.sin(q) * 9); c.beginPath(); for (let k = 0; k < 8; k++) c.lineTo(Math.cos(k * TAU / 8) * (k % 2 ? 3 : 8), Math.sin(k * TAU / 8) * (k % 2 ? 3 : 8)); c.fill(); c.restore(); }
       this.darah(c, f);
     }
@@ -183,8 +201,15 @@ export class Renderer {
     }
     this.hero.update(p.anim, p.animT, p.x, heroY, p.face, sm, wind - p.vx * 0.7); if (fast && !look.mounted && this.ghostT <= 0) this.capture(this.hero, p.x, p.y, p.face, look, PUSAKA[p.keris].color, 0.24, 0.5); if (this.ghostT <= 0) this.ghostT = 0.035;
     if (this.power > 0) glow(c, p.x, p.y - 100, 170, p.st === 'cast' && p.ajian ? AJIAN[p.ajian].color : PUSAKA[p.keris].color, this.power * 0.45);
-    if (w.tingkat && p.st !== 'down' && p.st !== 'dead' && !p.roll) { c.save(); c.translate(p.x - p.face * 4, heroY - (p.duck ? 74 : 128)); c.scale(p.face, 1); praba(c, w.tingkat, this.t, Math.min(1, this.power + (p.st === 'atk' || p.st === 'cast' ? 0.4 : 0))); c.restore(); }
-    const kebal = !look.mounted && p.inv > 0.04 && p.st !== 'dash' && p.st !== 'cast' && Math.sin(this.t * 50) > 0.2 && !w.over, badan = (g: C2) => this.hero.draw(g, p.x, heroY, p.face, look, p.st === 'hurt' && p.t < 0.06 ? '#ff5a5a' : null); if (kebal) this.rata(p.x, p.y, 0.4, badan); else badan(c);
+    if (w.tingkat && !p.halimun && p.st !== 'down' && p.st !== 'dead' && !p.roll) { c.save(); c.translate(p.x - p.face * 4, heroY - (p.duck ? 74 : 128)); c.scale(p.face, 1); praba(c, w.tingkat, this.t, Math.min(1, this.power + (p.st === 'atk' || p.st === 'cast' ? 0.4 : 0))); c.restore(); }
+    const tahan = 1 + SAKTI.lama * w.tingkat, tubuh = heroY - (p.duck ? 62 : 108), mendung = p.halimun > 0 && !look.mounted;
+    if (p.isi > 0 && !look.mounted) bulan(c, p.x, tubuh, p.isi / TAHAN, this.t, PUSAKA[p.keris].color);
+    if (!look.mounted) gelang(c, p.x, p.y, [[6, p.halimun, LAMA.halimun * tahan], [9, p.sukma, LAMA.sukma * tahan], [10, p.gineng, LAMA.gineng * tahan], [11, p.dasa, LAMA.dasa * tahan]], this.t);
+    // Puting Beliung dan Kitiran: badan dipilin seperti wayang pada gapitnya.
+    const gerak: Move | null = p.st === 'atk' && p.move ? MOVES[p.move] : null, m = gerak?.ulang ? gerak : null, pilin = m ? clamp((p.t - m.a0 + 0.03) / (m.ulang!.at(-1)! + m.a1 - m.a0), 0, 1) : 0, putar = m && pilin < 1 ? Math.cos(pilin * TAU * (m.ulang!.length + 1)) : 1, lebar = Math.sign(putar || 1) * Math.max(0.24, Math.abs(putar)), dipilin = (fn: (g: C2) => void) => (g: C2) => { if (lebar === 1) { fn(g); return; } g.save(); g.translate(p.x, 0); g.scale(lebar, 1); g.translate(-p.x, 0); fn(g); g.restore(); };
+    if (p.sukma > 0 && !look.mounted) { const dx = p.face * SUKMA, k = Math.min(1, p.sukma * 1.5) * (0.5 + Math.sin(this.t * 7) * 0.06); glow(c, p.x + dx, p.y - 105, 130, AJIAN[9].color, k * 0.6); this.rata(p.x + dx, p.y, k, dipilin((g) => { g.save(); g.translate(dx, -5 + Math.sin(this.t * 4) * 4); this.hero.draw(g, p.x, heroY, p.face, look, '#8fe6ff'); g.restore(); })); }
+    if (p.dasa > 0) { c.save(); c.translate(p.x, heroY - 262); c.globalAlpha = Math.min(1, p.dasa * 2) * 0.92; dasa(c, 0.36, 0.82 + Math.sin(this.t * 3) * 0.18, this.t * 0.5, '#f3dcff'); c.restore(); }
+    const kebal = !look.mounted && !p.dasa && p.inv > 0.04 && p.st !== 'dash' && p.st !== 'cast' && Math.sin(this.t * 50) > 0.2 && !w.over, badan = dipilin((g) => this.hero.draw(g, p.x, heroY, p.face, look, p.st === 'hurt' && p.t < 0.06 ? '#ff5a5a' : null)); if (kebal || mendung) this.rata(p.x, p.y, mendung ? 0.34 : 0.4, badan); else badan(c); if (mendung) kabut(c, p.x, p.y, this.t, p.halimun);
     if (p.st === 'cast' && p.ajian && !p.fired) {
       c.save(); c.translate(p.x, p.y); c.scale(p.face, 1); charge(c, this.hero, p.ajian, p.keris, p.t); c.restore();
     }
@@ -199,8 +224,16 @@ export class Renderer {
     const { c, scale: S } = this, zz = lerp(1, z, par), off = -((this.cam.x * par) % W); c.setTransform(S * zz, 0, 0, S * zz, S * (VW / 2 * (1 - zz) + ox * par), S * (GY * (1 - zz) - this.cam.y * par + oy * par));
     for (let x = off - W; x < VW + 200; x += W) if (x + W > -200) { c.drawImage(img, x, 0, W, VH); if (GY * (1 - zz) - this.cam.y * par + oy * par > 0) { c.save(); c.translate(x, 1); c.scale(1, -1); c.drawImage(img, 0, 0, img.width, img.height * 0.32, 0, 0, W, VH * 0.32); c.restore(); } } c.setTransform(S, 0, 0, S, 0, 0); // bagian atas dicerminkan, supaya lompatan dan guncangan tidak membuka celah
   }
+  /** Lengkung tangkisan di depan badan: selama tampak, tebasan dari depan terpental. */
+  private perisai(c: C2, x: number, y: number, dir: number, r: number, warna: string, al: number) {
+    c.save(); c.translate(x, y); c.scale(dir * 0.42, 1); c.globalAlpha = al; c.lineCap = 'round'; const g = c.createLinearGradient(-r * 0.2, 0, r * 0.8, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, warna); c.fillStyle = g; c.globalAlpha = al * 0.5; c.beginPath(); c.arc(-r * 0.3, 0, r, -1.12, 1.12); c.fill(); c.globalAlpha = al; for (const [w, s] of [[24, INK], [16, warna], [6, '#fff']] as const) { c.strokeStyle = s; c.lineWidth = w; c.beginPath(); c.arc(-r * 0.3, 0, r, -1.12, 1.12); c.stroke(); } c.restore();
+  }
+  /** Punggawa berdiri di atas lingkaran prada, supaya terbaca di antara anak buahnya. */
+  private tanda(c: C2, f: Enemy) {
+    c.save(); c.translate(f.x, f.y + 2); c.scale(1, 0.24); c.globalAlpha = 0.85 * clamp(f.t * 3 + (f.st === 'spawn' ? 0 : 1), 0, 1); c.strokeStyle = '#ffcf5a'; c.lineWidth = 9; c.beginPath(); c.arc(0, 0, f.def.w * 0.95 + 26, 0, TAU); c.stroke(); c.lineWidth = 16; c.setLineDash([5, 21]); c.lineDashOffset = -this.t * 30; c.beginPath(); c.arc(0, 0, f.def.w * 0.95 + 44, 0, TAU); c.stroke(); c.restore();
+  }
   private darah(c: C2, f: Enemy) {
-    if (f.def.boss || f.hp >= f.def.hp || f.st === 'dead' || f.st === 'rontek') return; const W = f.def.w * 1.1, y = f.y - f.def.h - 22; c.fillStyle = 'rgba(12,8,20,.75)'; c.fillRect(f.x - W / 2 - 2, y - 2, W + 4, 8); c.fillStyle = '#ff5a4a'; c.fillRect(f.x - W / 2, y, W * clamp(f.hp / f.def.hp, 0, 1), 4);
+    if (f.def.boss || f.pun || f.hp >= f.max || f.st === 'dead' || f.st === 'rontek') return; const W = f.def.w * 1.1, y = f.y - f.def.h - 22; c.fillStyle = 'rgba(12,8,20,.75)'; c.fillRect(f.x - W / 2 - 2, y - 2, W + 4, 8); c.fillStyle = '#ff5a4a'; c.fillRect(f.x - W / 2, y, W * clamp(f.hp / f.max, 0, 1), 4);
   }
   private marks(c: C2, w: World) {
     // Petunjuk hilang seketika jika ancang-ancang dipatahkan.
@@ -217,7 +250,7 @@ export class Renderer {
       }
       c.restore();
     }
-    const { rgb, c: warna } = aura(w.boss?.kind ?? 'penangsang');
+    const { rgb, c: warna } = aura(w.boss?.kind ?? w.stage.boss?.k ?? 'penangsang');
     for (const m of w.marks) { if (m.t < 0) continue; const y = w.floor(m.x), u = m.t / m.dur; c.save();
       if (m.kind === 'line') { c.translate(m.x, y - 105); c.scale(m.dir, 1); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(0, 0, m.w, 0); g.addColorStop(0, `rgba(${rgb},.85)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; const h = 58 * (1 - u) + 5; c.fillRect(0, -h / 2, m.w * easeOut(Math.min(1, u * 2.5)), h); }
       else if (m.kind === 'horse') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.35 + Math.sin(this.t * 26) * 0.2; c.fillStyle = warna; const n = 15; for (let i = 0; i < n; i++) { const x = m.x + m.dir * ((i + (this.t * 6) % 1) / n) * m.w, gy = w.floor(x); c.beginPath(); c.moveTo(x, gy - 34); c.lineTo(x + m.dir * 34, gy - 17); c.lineTo(x, gy); c.lineTo(x + m.dir * 12, gy - 17); c.fill(); } }
@@ -230,11 +263,12 @@ export class Renderer {
       if (s.kind === 'maung' && s.foe) { c.translate(0, -30 - Math.abs(Math.sin(s.t * 7)) * 46); c.scale(d * 0.95, 0.95); c.rotate(Math.cos(s.t * 14) * 0.1); glow(c, 0, -60, 200, 'rgba(255,214,120,.42)'); tiger(c, this.t, clamp((s.life - s.t) * 7, 0, 1) * clamp(s.t * 9, 0.2, 1)); }
       else if (s.kind === 'maung') { c.translate(0, -26 - Math.sin(clamp(s.t / s.life, 0, 1) * Math.PI) * 60); c.scale(d, 1); c.rotate(lerp(-0.22, 0.2, s.t / s.life)); glow(c, 0, -60, 190, 'rgba(70,150,230,.3)'); tiger(c, this.t, clamp((s.life - s.t) * 7, 0, 1) * clamp(s.t * 14, 0.2, 1)); }
       else if (s.kind === 'tusuk') { c.translate(0, -108); c.scale(d, 1); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(-300, 0, 90, 0); g.addColorStop(0, 'rgba(80,200,255,0)'); g.addColorStop(1, '#bff0ff'); c.fillStyle = g; c.beginPath(); c.moveTo(-300, 0); c.lineTo(20, -30); c.lineTo(130, 0); c.lineTo(20, 30); c.fill(); c.globalCompositeOperation = 'source-over'; c.translate(-70, 0); drawPusaka(c, 'plered', this.t, 1); }
+      else if (s.kind === 'mliwis') mliwis(c, this.t + s.id * 0.31, Math.atan2(s.vy, s.vx)); else if (s.kind === 'purnama') purnama(c, d, s.t, s.life - s.t, PUSAKA[w.p.keris].color, PUSAKA[w.p.keris].core); else if (s.kind === 'rengkah') { if (Math.random() < 0.7) this.fx.dust(s.x, s.y, 2, d, '#c9a37c'); }
       else if (s.kind === 'geni') segara(c, d, s.t, s.life - s.t);
       else if (s.kind === 'wave') { for (let i = 0; i < 3; i++) { c.save(); c.translate(-d * i * 24, 8); c.rotate(d * 0.5); flame(c, 112 - i * 22, this.t * 1.5, i + 4, FIRE); c.restore(); } glow(c, 0, -40, 120, 'rgba(255,90,30,.55)'); }
       else if (s.kind === 'ember') { glow(c, 0, 0, 74, 'rgba(255,130,40,.8)'); c.rotate(Math.atan2(s.vy, s.vx) - Math.PI / 2 + Math.PI); c.translate(0, 18); flame(c, 62, this.t, s.id, FIRE); }
       else if (s.kind === 'crow') { glow(c, 0, 0, 60, 'rgba(150,70,255,.55)'); crow(c, this.t + s.id, Math.atan2(s.vy, s.vx)); }
-      else if (s.kind === 'horse') { c.scale(d * 1.15, 1.15); glow(c, 0, -90, 260, `rgba(${aura(w.boss?.kind ?? 'penangsang').rgb},.45)`); const betina = w.stage.id !== 'jipang' && w.boss?.kind !== 'penangsang'; horse(c, this.t, betina); if (Math.random() < 0.6) this.fx.dust(s.x - d * 80, s.y, 2, -d, betina ? '#8fb0b8' : '#8a6fc0'); }
+      else if (s.kind === 'horse') { c.scale(d * 1.15, 1.15); glow(c, 0, -90, 260, `rgba(${aura(w.boss?.kind ?? w.stage.boss?.k ?? 'penangsang').rgb},.45)`); const betina = w.stage.id !== 'jipang' && w.boss?.kind !== 'penangsang'; horse(c, this.t, betina); if (Math.random() < 0.6) this.fx.dust(s.x - d * 80, s.y, 2, -d, betina ? '#8fb0b8' : '#8a6fc0'); }
       c.restore(); }
   }
   /** Isyarat "angkat" di atas Buto Rontek yang rebah; tombolnya digambar menurut alat yang dipakai. */
@@ -254,10 +288,10 @@ export class Renderer {
   }
   /** Cut-in jurus pamungkas: pita miring, wajah tokoh, garis kecepatan, nama ajian. */
   private cutin(c: C2, look: Look) {
-    const t = this.cutT, k = easeOut(clamp(t * 6, 0, 1)), out = clamp((t - 0.98) * 7, 0, 1); c.save(); c.fillStyle = `rgba(8,5,24,${0.72 * (1 - out)})`; c.fillRect(0, 0, VW, VH); c.translate(VW / 2, VH / 2); c.scale(this.view, this.view); c.rotate(-0.075); const h = 158 * k * (1 - out); if (h < 2) { c.restore(); return; }
-    c.beginPath(); c.rect(-900, -h, 1800, h * 2); c.save(); c.clip(); const g = c.createLinearGradient(-640, 0, 640, 0); g.addColorStop(0, '#101a5c'); g.addColorStop(0.5, '#3a62d8'); g.addColorStop(1, '#b8d8ff'); c.fillStyle = g; c.fillRect(-900, -h, 1800, h * 2);
-    for (let i = 0; i < 40; i++) { const y = -160 + (i * 73) % 320, sp = 1600 + (i * 331) % 1500, x = 900 - ((t * sp + i * 190) % 2200); c.fillStyle = i % 4 ? 'rgba(255,255,255,.5)' : '#0c1040'; c.fillRect(x, y, 230 + (i * 53) % 320, 1.5 + (i % 4)); }
-    c.save(); c.translate(-215 - (1 - k) * 420 - t * 30, 6); c.scale(3.7, 3.7); drawPortrait(c, this.heroId, t < 0.5 ? 'angry' : 'shout', this.t, look); c.restore(); skyDivider(c, t); c.restore();
-    c.fillStyle = '#fff'; c.fillRect(-900, -h - 7, 1800, 6); c.fillRect(-900, h + 1, 1800, 6); const q = easeOut(clamp((t - 0.16) * 6, 0, 1)); c.globalAlpha = q * (1 - out); c.textAlign = 'center'; c.lineJoin = 'round'; c.translate(270 + (1 - q) * 320, -6); c.font = '92px "Reggae One"'; for (const [i, s] of ['GELAP', 'NGAMPAR'].entries()) { c.strokeStyle = '#0a0a34'; c.lineWidth = 20; c.strokeText(s, i * 34 - 20, i * 92 - 28); c.fillStyle = i ? '#ffe27a' : '#fff'; c.fillText(s, i * 34 - 20, i * 92 - 28); } c.font = '600 44px "Noto Sans Javanese"'; c.strokeStyle = '#0a0a34'; c.lineWidth = 12; c.strokeText('ꦒꦼꦭꦥ꧀ꦔꦩ꧀ꦥꦂ', 26, 142); c.fillStyle = '#fff'; c.fillText('ꦒꦼꦭꦥ꧀ꦔꦩ꧀ꦥꦂ', 26, 142); c.restore();
+    const pal = CUT[this.cutId === 11 ? 11 : 4], t = this.cutT, k = easeOut(clamp(t * 6, 0, 1)), out = clamp((t - 0.98) * 7, 0, 1); c.save(); c.fillStyle = `rgba(8,5,24,${0.72 * (1 - out)})`; c.fillRect(0, 0, VW, VH); c.translate(VW / 2, VH / 2); c.scale(this.view, this.view); c.rotate(-0.075); const h = 158 * k * (1 - out); if (h < 2) { c.restore(); return; }
+    c.beginPath(); c.rect(-900, -h, 1800, h * 2); c.save(); c.clip(); const g = c.createLinearGradient(-640, 0, 640, 0); pal.latar.forEach((q, i) => g.addColorStop(i / 2, q)); c.fillStyle = g; c.fillRect(-900, -h, 1800, h * 2);
+    for (let i = 0; i < 40; i++) { const y = -160 + (i * 73) % 320, sp = 1600 + (i * 331) % 1500, x = 900 - ((t * sp + i * 190) % 2200); c.fillStyle = i % 4 ? 'rgba(255,255,255,.5)' : pal.tinta; c.fillRect(x, y, 230 + (i * 53) % 320, 1.5 + (i % 4)); }
+    c.save(); c.translate(-215 - (1 - k) * 420 - t * 30, 6); c.scale(3.7, 3.7); drawPortrait(c, this.heroId, t < 0.5 ? 'angry' : 'shout', this.t, look); c.restore(); if (this.cutId === 11) { c.save(); c.translate(6, 0); dasa(c, 1.35, easeOut(clamp((t - 0.12) * 5, 0, 1)), t * 0.8, '#ffe9a8'); c.restore(); } else skyDivider(c, t); c.restore();
+    c.fillStyle = '#fff'; c.fillRect(-900, -h - 7, 1800, 6); c.fillRect(-900, h + 1, 1800, 6); const q = easeOut(clamp((t - 0.16) * 6, 0, 1)); c.globalAlpha = q * (1 - out); c.textAlign = 'center'; c.lineJoin = 'round'; c.translate(270 + (1 - q) * 320, -6); c.font = '92px "Reggae One"'; const kata = pal.kata, tunggal = kata.length === 1; for (const [i, s] of kata.entries()) { const x = tunggal ? 40 : i * 34 - 20, y = tunggal ? 24 : i * 92 - 28; c.strokeStyle = pal.tinta; c.lineWidth = 20; c.strokeText(s, x, y); c.fillStyle = i || tunggal ? '#ffe27a' : '#fff'; c.fillText(s, x, y); } c.font = '600 44px "Noto Sans Javanese"'; c.strokeStyle = pal.tinta; c.lineWidth = 12; const ya = tunggal ? 104 : 142; c.strokeText(pal.aksara, 26, ya); c.fillStyle = '#fff'; c.fillText(pal.aksara, 26, ya); c.restore();
   }
 }

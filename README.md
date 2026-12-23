@@ -40,25 +40,55 @@ Setiap push ke `main` menjalankan [workflow deploy](https://github.com/ikhsank6/
 
 Di ponsel, tombolnya muncul di layar dan permainan selalu lanskap. Sentuhan pertama meminta layar penuh. Safari di iPhone tidak menyediakannya; pasang gim ini lewat Bagikan, lalu Tambah ke Layar Utama.
 
-## Pusaka dan babak
+## Pusaka, ajian, dan babak
 
-| Babak | Tokoh | Pusaka yang direbut |
-|---|---|---|
-| Bara Lulumbang | Ken Arok | Keris Mpu Gandring |
-| Maung Sancang | Prabu Siliwangi | Kujang Kembar Siliwangi |
-| Sungai Merah Jipang | Arya Penangsang | Keris Setan Kober |
-| Alas Mentaok | Sutawijaya | Tombak Kiai Plered |
-| Gelanggang Tanpa Akhir | Semuanya, bergiliran | |
+Permainan dimulai dengan keris biasa dan satu ajian, Segara Geni. Sisanya direbut dari lawan. Tiap babak punya seorang *punggawa* di tengah jalan dan seorang tokoh di ujungnya, dan masing-masing menjaga satu ajian. Tokoh memakai ajian itu untuk melawanmu dulu, lalu ajiannya berpindah tangan bersama pusakanya.
 
-Permainan dimulai dengan keris biasa. Ajiannya meliputi Segara Geni, Brajamusti, Lembu Sekilan, Gelap Ngampar, dan Pancasona.
+| Babak | Punggawa dan ajiannya | Tokoh | Pusaka dan ajiannya | Yang khas |
+|---|---|---|---|---|
+| Bara Lulumbang | Penunggu Lulumbang: Brajamusti | Ken Arok | Keris Mpu Gandring, Rengkah Gunung | Keris kutukan jatuh di jalan |
+| Maung Sancang | Maung Tua Sancang: Aji Gineng | Prabu Siliwangi | Kujang Kembar Siliwangi, Ajian Halimun | Cakar gaib menyambar di jalan |
+| Sungai Merah Jipang | Senapati Bengawan: Mliwis Putih | Arya Penangsang | Keris Setan Kober, Ngrogoh Sukma | Kuda menerjang di antara pertarungan |
+| Alas Mentaok | Bertahan sampai fajar | Sutawijaya | Tombak Kiai Plered, Ajian Dasendria | Tombak jatuh di jalan, lalu kepungan 42 detik |
+| Gelanggang Tanpa Akhir | | Semuanya, bergiliran | | Gelombang tidak berhenti |
 
-Pendekar Pamor di Tumapel menyusul tusukan tinggi dengan tebasan. Di Jipang, perhatikan panah di tanah saat Wira Turangga bersiap menerjang. Bergulinglah melewatinya. Di Mentaok keduanya datang bersama.
+Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar jeda, pilih babak, atau layar kemenangan. Pancasona tidak memakan kelopak: ia membangkitkan penjaga sekali dalam satu percobaan.
 
-Kalahkan Sutawijaya untuk membuka **Pacu Kuda** bersama Tombak Kiai Plered. Semua pendekar bisa memakainya dengan pusaka apa pun. Saat berpijak, tekan **5** atau **RT**, atau sentuh ikon kuda di samping tombol jeda. Kuda menerjang selama 4 detik dengan biaya 40 tenaga. Arahkan ke kiri atau kanan dan tekan serang untuk menebas. Tekan lagi tombol kuda untuk turun lebih awal.
+| Ajian | Gunanya |
+|---|---|
+| Segara Geni | Api menjalar di tanah lalu tinggal membakar |
+| Brajamusti | Hantaman telapak, meremukkan tangkisan |
+| Lembu Sekilan | Serangan berhenti sejengkal dari badan |
+| Gelap Ngampar | Petir menyambar seluruh gelanggang |
+| Rengkah Gunung | Tanah merekah beruntun ke depan. Rapalannya lama dan buyar bila kau kena pukul |
+| Ajian Halimun | Lenyap dari mata musuh, serangan berikutnya lebih dalam |
+| Mliwis Putih | Enam belibis putih mengejar musuh sendiri |
+| Lebur Saketi | Ledakan ke segala arah, serangan yang sedang terbang ikut lenyap |
+| Ngrogoh Sukma | Sukma keluar dari raga dan mengulang tiap tebasan dengan separuh tenaga |
+| Aji Gineng | Tiga maung menerjang, binatang milik musuh menjadi tenang |
+| Ajian Dasendria | Sepuluh indra menyatu: dunia melambat, penjaganya tidak |
+
+### Kombo
+
+| Kombo | Cara |
+|---|---|
+| Puting Beliung | Tebas, tebas, lalu bawah + tebas |
+| Sundul Langit | Tebas, tebas, tebas, lalu atas + tebas |
+| Tebas Purnama | Tahan tebasan, lepas saat bulannya penuh |
+| Kitiran | Di udara: atas + tebas, sekali tiap lompatan |
+
+### Supaya tidak cukup asal tebas
+
+- Tokoh yang ditebas beruntun akan menangkis lalu membalas. Tahan dirimu, serang dari belakang, atau remukkan dengan Brajamusti.
+- Musuh menguat tiap babak, seiring naiknya kesaktianmu.
+- Pendekar Pamor menyusul tusukan tinggi dengan tebasan. Wira Turangga menerjang mengikuti panah di tanah: bergulinglah melewatinya.
+- Kendi ramuan jarang: hanya satu, menunggu di jalan menuju tokoh, sekali pakai, dan memulihkan 50 nyawa. Di Gelanggang Tanpa Akhir kendinya turun bersama tokoh, tiap lima gelombang.
 
 Tiap tokoh yang baru dikalahkan menaikkan kesaktian satu tingkat: nyawa penuh bertambah 10, serangan 6% lebih tajam, tenaga terisi 15% lebih cepat, dan ajian pelindung bertahan 12% lebih lama. Tandanya praba, helai cahaya di punggung penjaga dan di samping nama pusakanya.
 
-Pancasona membangkitkan penjaga sekali dalam satu percobaan. Kendi ramuan jarang: hanya satu, menunggu di jalan menuju tokoh, dan memulihkan 50 nyawa. Di Gelanggang Tanpa Akhir kendinya turun bersama tokoh, tiap lima gelombang.
+Kalahkan Sutawijaya untuk membuka **Pacu Kuda** bersama Tombak Kiai Plered. Semua pendekar bisa memakainya dengan pusaka apa pun. Saat berpijak, tekan **5** atau **RT**, atau sentuh ikon kuda di samping tombol jeda. Kuda menerjang selama 4 detik dengan biaya 40 tenaga. Arahkan ke kiri atau kanan dan tekan serang untuk menebas. Tekan lagi tombol kuda untuk turun lebih awal.
+
+Kesulitannya diukur dengan bot: `node tools/ukur.ts` menamatkan tiap babak berkali-kali dengan tiga tingkat kegesitan, lalu mencetak jumlah gugur dan lama melawan tokoh.
 
 ## Sejarah, tutur, dan rekaan
 
@@ -67,6 +97,8 @@ Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, 
 - Kisah Mpu Gandring hanya ada di Pararaton, yang ditulis jauh sesudah zamannya.
 - Kisah Siliwangi, maung, dan Sancang adalah tutur, dan versinya lebih dari satu.
 - Belum ditemukan sumber tertulis untuk Segara Geni, Gelap Ngampar, dan pasangan kujang hitam putih.
+- Dasendria menyatukan lima indra pengenal (buddhindriya) dan lima indra pelaku (karmendriya) dari ajaran Hindu. Aji Gineng dan Mliwis Putih diambil dari kisah Angling Dharma. Selebihnya adalah nama ajian dalam tutur dan cerita silat, dan bentuk jurusnya di gim ini rekaan kami.
+- Nama para punggawa adalah rekaan.
 - Panji, Ratri, Jaka, dan pertemuan mereka dengan para tokoh adalah rekaan.
 
 ## Suara

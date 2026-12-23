@@ -216,5 +216,51 @@ ready.save('warn', 0.49);
 const draw = new Clip(0.63);
 draw.noise(0, 0.4, 0.76, 1600, 6900, 0.08); draw.bronze(0.12, 0.5, 1175, 0.46);
 draw.save('swap', 0.67);
+// Ajian kelima dan seterusnya, dan kombo penutup. Tetap paling akhir supaya deret acak bunyi di atasnya tidak bergeser.
+for (const [id, f, duration] of [[5, 70, 0.55], [6, 250, 0.3], [7, 420, 0.29], [8, 105, 0.5], [9, 300, 0.3], [10, 140, 0.31], [11, 165, 1.45]]) {
+  const c = new Clip(duration + 0.19), dalam = id === 5 || id === 8 || id === 10;
+  c.noise(0, duration, 0.42, dalam ? 90 : 700, dalam ? 1500 : 6200, duration * 0.86, 0.12);
+  for (const ratio of [1, 1.5, 2.01]) c.tone(0, duration, f * ratio, 0.22, (id === 9 ? 1.5 : 2.6) * f * ratio, duration * 0.78, 0.35);
+  if (id === 5) for (let i = 0; i < 9; i++) c.drum(i * 0.058, 52 + i * 3, 0.24 + i * 0.05);
+  if (id === 11) for (let i = 0; i < 10; i++) c.bronze(i * 0.125, 1.1, [220, 261.63, 293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 784][i], 0.4); // sepuluh indra, sepuluh nada
+  c.save('tarik' + id, id === 11 ? 0.72 : 0.49);
+}
+// Rengkah Gunung: retakan panjang, lalu tonggak batu satu per satu.
+const rengkah = new Clip(1.5);
+rengkah.drum(0, 44, 1.4); rengkah.noise(0, 1.4, 1.2, 28, 240, 0.02, 2.4); rengkah.noise(0, 0.5, 0.7, 240, 2600);
+for (let i = 0; i < 26; i++) rengkah.noise(random() * 0.85, 0.02 + random() * 0.05, random() * 0.7, 700, 5200);
+rengkah.save('rengkah', 0.94);
+const stone = new Clip(0.5);
+stone.drum(0, 58, 1); stone.noise(0, 0.2, 0.95, 160, 3000); for (let i = 0; i < 7; i++) stone.noise(0.03 + i * 0.045, 0.05, 0.5, 500, 4200);
+stone.save('batu', 0.8);
+const mist = new Clip(1.5);
+mist.noise(0, 1.45, 0.9, 260, 2300, 0.4, 1.4); mist.bronze(0.05, 1.3, 587, 0.16); mist.tone(0, 1.3, 392, 0.13, 294, 0.3, 1.6);
+mist.save('halimun', 0.62);
+// Belibis: kepak sayap beruntun dan siulan pendek.
+const bird = new Clip(1.05);
+for (let i = 0; i < 11; i++) bird.noise(i * 0.075, 0.07, 0.75 - i * 0.04, 260, 2100, 0.016);
+for (const [t, f] of [[0.05, 1500], [0.23, 1720], [0.41, 1600], [0.62, 1880]]) { bird.tone(t, 0.1, f, 0.3, f * 1.24, 0.014, 1.4); bird.tone(t + 0.1, 0.08, f * 1.22, 0.22, f * 0.94, 0.01, 1.6); }
+bird.save('mliwis', 0.66);
+const burst = new Clip(1.7);
+burst.drum(0, 46, 1.6); burst.drum(0.05, 78, 1); burst.noise(0, 0.14, 1.2, 600, 9400); burst.noise(0.02, 1.5, 1.2, 40, 420, 0.02, 2.6); burst.bronze(0.02, 1.5, 98, 0.7);
+for (let i = 0; i < 30; i++) burst.noise(0.08 + random() * 0.8, 0.03, random() * 0.42, 1800, 9000);
+burst.save('lebur', 0.96);
+const soul = new Clip(1.5);
+for (const [i, f] of [293.66, 440, 587.33, 880].entries()) soul.tone(i * 0.07, 1.25, f, 0.24, f * 1.035, 0.16, 1.7);
+soul.noise(0, 1, 0.3, 900, 5200, 0.3, 1.5); soul.save('sukma', 0.62);
+const beast = new Clip(1.3);
+beast.add(0, 1.1, 0.62, (t, u) => sin(TAU * t * (96 - 22 * u) + 2.2 * sin(150 * t)) * (0.6 + 0.4 * sin(78 * t)), 0.1, 2.2);
+beast.bronze(0.05, 1.1, 196, 0.42); for (const t of [0.1, 0.24, 0.42, 0.56]) beast.drum(t, 70, 0.6);
+beast.save('gineng', 0.8);
+const sense = new Clip(2.4);
+sense.bronze(0, 2.3, 110, 0.7); [440, 523.25, 587.33, 698.46, 880].forEach((f, i) => sense.bronze(0.05 + i * 0.05, 1.9, f, 0.3)); sense.noise(0, 1.4, 0.3, 1400, 6000, 0.5, 1.2);
+sense.save('dasa', 0.78);
+const moon = new Clip(0.85);
+moon.noise(0, 0.5, 0.9, 320, 5200, 0.06); moon.tone(0, 0.6, 820, 0.26, 330, 0.03); moon.bronze(0.03, 0.8, 784, 0.42);
+moon.save('purnama', 0.76);
+for (const [name, dur, turns] of [['puting', 0.72, 5], ['kitiran', 0.6, 7]] as const) {
+  const c = new Clip(dur); for (let i = 0; i < turns; i++) { const t = i * (dur - 0.18) / turns; c.noise(t, 0.17, 0.95, 300, name === 'puting' ? 2600 : 4400, 0.06); c.tone(t, 0.15, name === 'puting' ? 240 : 420, 0.18, name === 'puting' ? 380 : 640, 0.05); }
+  c.save(name, 0.68);
+}
 const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

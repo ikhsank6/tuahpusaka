@@ -88,6 +88,17 @@ export const CLIPS: Record<string, Clip> = {
     { t: 0.2, p: { lean: 38, chest: 34, aF: [-44, -34], wpn: -70, aB: [40, 80], lF: [-12, -96], lB: [82, -38] } },
     { t: 0.44, p: { lean: -8, chest: -18, head: -10, y: -14, aF: [166, 176], wpn: 184, aB: [-50, -30], lF: [-14, -20], lB: [16, -40], tF: 50, tB: 40 }, e: snap },
     { t: 1, p: { lean: -6, chest: -14, head: -8, aF: [186, 204], wpn: 224, aB: [-40, -10], ...wide } }] },
+  // Puting Beliung dan Kitiran: badan berputar seperti wayang yang dipilin; putarannya sendiri digambar perender.
+  puting: { dur: 0.62, keys: [
+    { t: 0, p: { lean: 20, chest: 26, aF: [-60, -50], wpn: -80, aB: [60, 100], ...lunge } },
+    { t: 0.13, p: { lean: 4, chest: 2, head: 4, aF: [86, 92], wpn: 96, aB: [-86, -92], lF: [-34, -52], lB: [42, -10] }, e: snap },
+    { t: 0.76, p: { lean: 2, chest: 0, head: 4, aF: [90, 94], wpn: 98, aB: [-90, -94], lF: [-34, -52], lB: [42, -10] } },
+    { t: 1, p: { lean: 16, chest: 14, aF: [40, 34], wpn: 16, aB: [-30, 10], ...lunge }, e: easeOut }] },
+  kitiran: { dur: 0.54, keys: [
+    { t: 0, p: { g: false, lean: 14, chest: 18, aF: [-50, -40], wpn: -70, aB: [60, 100], lF: [36, -50], lB: [0, -70], tF: 30, tB: 40 } },
+    { t: 0.12, p: { g: false, lean: 6, chest: 4, aF: [84, 88], wpn: 90, aB: [-84, -88], lF: [46, -52], lB: [8, -84], tF: 40, tB: 50 }, e: snap },
+    { t: 0.8, p: { g: false, lean: 4, chest: 2, aF: [92, 96], wpn: 98, aB: [-92, -96], lF: [46, -52], lB: [8, -84], tF: 40, tB: 50 } },
+    { t: 1, p: { g: false, lean: 16, chest: 16, aF: [36, 24], wpn: 4, aB: [-30, 10], lF: [20, -60], lB: [20, -60], tF: 40, tB: 40 }, e: easeOut }] },
   air1: { dur: 0.28, keys: [
     { t: 0, p: { g: false, lean: 0, chest: -10, aF: [196, 226], wpn: 250, aB: [80, 110], lF: [40, -30], lB: [-10, -60], tF: 20, tB: 30 } },
     { t: 0.4, p: { g: false, lean: 24, chest: 22, aF: [64, 54], wpn: 40, aB: [-40, 0], lF: [-20, -70], lB: [44, -30], tF: 40, tB: 20 }, e: snap },
