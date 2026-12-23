@@ -262,5 +262,15 @@ for (const [name, dur, turns] of [['puting', 0.72, 5], ['kitiran', 0.6, 7]] as c
   const c = new Clip(dur); for (let i = 0; i < turns; i++) { const t = i * (dur - 0.18) / turns; c.noise(t, 0.17, 0.95, 300, name === 'puting' ? 2600 : 4400, 0.06); c.tone(t, 0.15, name === 'puting' ? 240 : 420, 0.18, name === 'puting' ? 380 : 640, 0.05); }
   c.save(name, 0.68);
 }
+// Babak Merapi. Pecut: desing naik lalu letusan sangat pendek; ekornya kering supaya tetap tajam saat beruntun.
+const whip = new Clip(0.42);
+whip.noise(0, 0.06, 0.4, 700, 5200, 0.05, 0.4); whip.noise(0.052, 0.035, 2.6, 1500, 14000, 0.0006, 5); whip.tone(0.052, 0.03, 2600, 1.1, 500, 0.0006, 5); whip.noise(0.056, 0.3, 0.5, 300, 3600, 0.001, 9);
+whip.save('cambuk', 0.92);
+const laugh = new Clip(1.3); // hentakan udara di belakang tawa; suara orangnya direkam terpisah
+laugh.drum(0, 52, 1.2); for (let i = 0; i < 6; i++) { laugh.noise(i * 0.085, 0.2, 0.9 - i * 0.12, 240, 2400, 0.012); laugh.tone(i * 0.085, 0.18, 196 - i * 9, 0.34, 150 - i * 9, 0.01, 3); } laugh.bronze(0.02, 1.2, 82.4, 0.6); laugh.bronze(0.03, 1.1, 116.5, 0.4);
+laugh.save('tawa', 0.84);
+const crater = new Clip(10);
+crater.noise(0, 10, 0.9, 18, 130, 0.3, 0.1); crater.noise(0, 10, 0.2, 260, 1500, 0.3, 0.1); for (let i = 0; i < 90; i++) crater.noise(random() * 10, 0.012 + random() * 0.03, random() * 0.5, 1300, 7600); for (const t of [1.7, 4.9, 7.8]) crater.noise(t, 1.9, 0.7, 24, 170, 0.7, 1.6);
+crater.save('kawah', 0.17, true);
 const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

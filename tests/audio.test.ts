@@ -9,7 +9,7 @@ const dir = new URL('../public/audio/', import.meta.url);
 const { files }: { files: string[] } = JSON.parse(readFileSync(new URL('manifest.json', dir), 'utf8'));
 
 test('musik, suasana dan efek yang terdaftar punya berkas audio', () => {
-  for (const name of ['intro', 'lirih', 'tarung', 'bos', 'hujan', 'hutan', 'malam', 'slash1', 'slash2', 'heavy', 'thrust', 'hit1', 'hit2', 'block']) {
+  for (const name of ['intro', 'lirih', 'tarung', 'bos', 'hujan', 'hutan', 'malam', 'kawah', 'cambuk', 'tawa', 'slash1', 'slash2', 'heavy', 'thrust', 'hit1', 'hit2', 'block']) {
     assert.ok(files.includes(name), name);
   }
   assert.equal(files.length, new Set(files).size);

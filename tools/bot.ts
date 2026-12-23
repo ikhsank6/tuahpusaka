@@ -25,7 +25,7 @@ export function bot(seed: number, skill = 0.6) {
     if (p.energy >= 100 && besar.length && foes.length > 1) c.ajian = besar[Math.floor(r() * besar.length)]!;
     else if (p.energy > 60 && r() < 0.12) { const bisa = bawa.filter((q) => AJIAN[q].cost <= p.energy && !AJIAN[q].pamungkas && (q !== 2 || d < 220)); c.ajian = bisa.length ? bisa[Math.floor(r() * bisa.length)]! : (0 as 0 | AjianId); }
     if (near.def.fly && r() < 0.3) { c.jump = true; c.jumpHeld = true; }
-    if (r() < 0.01) c.swap = true;
+    if (r() < 0.01 || (near.kind === 'lampir' && p.keris !== 'pecut' && w.keris.includes('pecut'))) c.swap = true;
     return (last = c);
   };
 }

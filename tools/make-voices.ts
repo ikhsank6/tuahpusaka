@@ -6,11 +6,13 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { HEROES } from '../src/game/data.ts';
-import { DIALOG, KITAB, SHOUT, type Line } from '../src/game/lore.ts';
+import { DIALOG, KITAB, SHOUT, SORAK, type Line } from '../src/game/lore.ts';
 
 const KUNCI = process.env.ELEVENLABS_API_KEY; if (!KUNCI) throw new Error('ELEVENLABS_API_KEY belum ada di .env.local');
 const API = 'https://api.elevenlabs.io/v1', DIR = join(import.meta.dirname, '../public/audio/suara'), PERIKSA = !process.argv.includes('--tanpa-periksa');
-const SUARA = { narator: 'JBFqnCBsd6RMkjVDRZzb', panji: 'SOYHLrjzK2X1ezoPC6cr', ratri: 'EXAVITQu4vr4xnSDxMaL', jaka: 'IKne3meq5aSn9XLyUdCD', arok: 'pNInz6obpgDQGcFmaJgB', gajahmada: 'nPczCjzI2devNBz1zQrb', hayamwuruk: 'cjVigY5qzO86Huf0OWal', siliwangi: 'pqHfZKP75CvOlQylNhV4', penangsang: 'N2lVS1w4EtoT3dr4eOWO', sutawijaya: 'TX3LPaxmHKxFdv7VOQHJ' };
+const SUARA = { narator: 'JBFqnCBsd6RMkjVDRZzb', panji: 'SOYHLrjzK2X1ezoPC6cr', ratri: 'EXAVITQu4vr4xnSDxMaL', jaka: 'IKne3meq5aSn9XLyUdCD', arok: 'pNInz6obpgDQGcFmaJgB', gajahmada: 'nPczCjzI2devNBz1zQrb', hayamwuruk: 'cjVigY5qzO86Huf0OWal', siliwangi: 'pqHfZKP75CvOlQylNhV4', penangsang: 'N2lVS1w4EtoT3dr4eOWO', sutawijaya: 'TX3LPaxmHKxFdv7VOQHJ', lampir: 'pFZP5JQG7iQjIQuC4Bku', datuk: 'onwK4e9ZLuTAKqWW03F9', siti: 'cgSgspJ2msm6clMCkdW9' };
+/** Warna suara yang menetap pada seorang tokoh, mendahului arahan tiap baris. */
+const WARNA: Partial<Record<Tokoh, string>> = { lampir: 'raspy old crone, ' };
 type Tokoh = keyof typeof SUARA;
 const NADA: Record<string, string> = { calm: 'calm, resolute', angry: 'angry', shout: 'shouting', hurt: 'weak' };
 
@@ -18,8 +20,9 @@ interface Baris { nama: string; siapa: Tokoh; teks: string; arah: string }
 const naskah: Baris[] = [];
 for (const [id, isi] of Object.entries(DIALOG)) isi.forEach((l: Line, i) => {
   const arah = l.dir ?? (l.who === 'narator' ? 'hushed storyteller' : NADA[l.mood ?? 'calm']!);
-  if (l.who === 'hero') for (const h of HEROES) naskah.push({ nama: `${h}-${id}-${i}`, siapa: h, teks: l.text, arah }); else naskah.push({ nama: `${id}-${i}`, siapa: l.who as Tokoh, teks: l.text, arah });
+  if (l.who === 'hero') for (const h of HEROES) naskah.push({ nama: `${h}-${id}-${i}`, siapa: h, teks: l.text, arah }); else naskah.push({ nama: `${id}-${i}`, siapa: l.who as Tokoh, teks: l.text, arah: (WARNA[l.who as Tokoh] ?? '') + arah });
 });
+for (const [nama, l] of Object.entries(SORAK)) naskah.push({ nama, siapa: l.who as Tokoh, teks: l.text, arah: (WARNA[l.who as Tokoh] ?? '') + l.dir });
 for (const k of KITAB) naskah.push({ nama: `kitab-${k.id}`, siapa: 'narator', teks: k.singkat ?? k.play, arah: 'hushed storyteller' });
 for (const h of HEROES) for (const [n, teks] of Object.entries(SHOUT)) naskah.push({ nama: `${h}-${n}`, siapa: h, teks, arah: 'battle cry, shouting' });
 
@@ -38,9 +41,9 @@ async function dengar(mp3: Buffer): Promise<string> {
   const r = await fetch(`${API}/speech-to-text`, { method: 'POST', headers: { 'xi-api-key': KUNCI! }, body: f }); if (!r.ok) throw new Error(`transkrip: ${r.status} ${(await r.text()).slice(0, 200)}`); return ((await r.json()) as { text: string }).text;
 }
 /** Buang sunyi di awal dan akhir, samakan kerasnya, simpan mono 64 kbps. */
-function rapikan(mp3: Buffer, tujuan: string) {
+function rapikan(mp3: Buffer, tujuan: string, potong = '') {
   const t = join(tmpdir(), `tuah-${process.pid}-${basename(tujuan)}`); writeFileSync(t, mp3);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', t, '-af', 'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.12,areverse,loudnorm=I=-16:TP=-1.5:LRA=9', '-ar', '44100', '-ac', '1', '-b:a', '64k', tujuan]); rmSync(t);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', t, '-af', 'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.12,areverse,loudnorm=I=-16:TP=-1.5:LRA=9' + potong, '-ar', '44100', '-ac', '1', '-b:a', '64k', tujuan]); rmSync(t);
 }
 const lama = (f: string) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
 
@@ -52,7 +55,7 @@ async function rekam(b: Baris) {
     const mp3 = await bicara(b, 1222 + coba * 77); huruf += b.teks.length + b.arah.length + 3; if (!PERIKSA) { terbaik = { mp3, nilai: 1, teks: '' }; break; }
     const teks = await dengar(mp3), c = cocok(b.teks, teks), nilai = c.kata - Math.max(0, c.lebih - 1) * 0.1; if (!terbaik || nilai > terbaik.nilai) terbaik = { mp3, nilai, teks }; if (nilai >= 0.85) break;
   }
-  rapikan(terbaik!.mp3, tujuan); if (terbaik!.nilai < 0.85) ragu.push(`${b.nama} ${terbaik!.nilai.toFixed(2)}\n   naskah : ${b.teks}\n   dengar : ${terbaik!.teks}`); console.log(`${b.nama} ${lama(tujuan).toFixed(1)} dtk, cocok ${terbaik!.nilai.toFixed(2)}`);
+  rapikan(terbaik!.mp3, tujuan, b.nama in SORAK ? ',atrim=0:2.6,afade=t=out:st=2:d=0.6' : ''); if (terbaik!.nilai < 0.85) ragu.push(`${b.nama} ${terbaik!.nilai.toFixed(2)}\n   naskah : ${b.teks}\n   dengar : ${terbaik!.teks}`); console.log(`${b.nama} ${lama(tujuan).toFixed(1)} dtk, cocok ${terbaik!.nilai.toFixed(2)}`);
 }
 // Dua baris sekaligus: lebih cepat, dan masih di bawah batas permintaan serentak akun gratis.
 const antre = [...naskah]; await Promise.all([1, 2].map(async () => { for (let b = antre.shift(); b; b = antre.shift()) await rekam(b); }));

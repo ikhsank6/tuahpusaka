@@ -11,7 +11,7 @@ import { Sound } from './core/audio.ts';
 import { Input } from './core/input.ts';
 import { SENTUH, layar, layarPenuh, penuh, ukur } from './core/layar.ts';
 import { AJIAN, HADIAH, PENJAGA, PUSAKA, SEMUA_AJIAN, SUSUN_AWAL, pasang, tempati, type AjianId } from './game/data.ts';
-import { DIALOG, SPEAKER, entry } from './game/lore.ts';
+import { DIALOG, SORAK, SPEAKER, entry } from './game/lore.ts';
 import { STAGES, URUT, ajianBabak, type StageId } from './game/stages.ts';
 import { World, type Ev, type Save } from './game/world.ts';
 import type { HeroId, Look } from './gfx/characters.ts';
@@ -54,7 +54,7 @@ function naik() { R.angkat = mode === 'talk' ? (layar.H <= 560 ? 190 : 150) : 0;
 function title(opening = false) { w = new World('gelanggang'); w.stage = { ...w.stage, keraton: true, platforms: [], stones: [], length: 2400 }; w.started = true; w.p.x = 760; w.p.y = w.floor(760); w.p.keris = store.pusaka.at(-1) ?? 'lurus'; R.begin(w, store.hero); go('title'); R.cam.x = R.focus!.x; R.cam.z = R.focus!.z; R.cam.y = R.angkat - 20; ui.play(false); ui.set('judul'); if (!opening) snd.playMusic('lirih'); snd.ambience('hutan'); fade = 0; persist(); }
 function enter(id: StageId, from?: Save) {
   store.stage = id; w = new World(id, from, 7 + attempt++ * 31, store.pusaka, kuasa()); baru = rebut = null; snd.hush(); R.focus = null; R.begin(w, store.hero); ui.reset(); overT = 0; idle = 0; fade = 0; acc = 0; queue = []; after = null;
-  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ tumapel: 'hujan', majapahit: 'hutan', sancang: 'hutan', jipang: 'malam', mentaok: 'malam', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`));
+  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ tumapel: 'hujan', majapahit: 'hutan', sancang: 'hutan', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
 }
 /** Ajian baru menempati kelopak yang masih kosong. Bila keempatnya terisi, pemain sendiri yang memilih apa yang ditukar. */
 function terima(id: AjianId) { if (store.ajian.includes(id)) return; const s = tempati(store.susun, new Set(store.ajian), id); store.ajian.push(id); store.coba = id; if (s) store.susun = input.susun = s; persist(); snd.siapkan(`${store.hero}-aji${id}`); }
@@ -85,9 +85,10 @@ function onEvent(e: Ev) {
   else if (e.type === 'narasi') narasi(e.id);
   else if (e.type === 'lore') { const k = entry(e.id); if (e.unlock) { terima(e.unlock); ui.hapusCatatan(); } ui.catat({ judul: e.unlock ? `Ajian ${AJIAN[e.unlock].name} kini milikmu` : k.name, teks: k.singkat ?? k.play, ajian: e.unlock, pusaka: k.pusaka, suara: `kitab-${e.id}` }); }
   else if (e.type === 'hadiah') { if (!store.pusaka.includes(e.pusaka)) { store.pusaka.push(e.pusaka); baru = e.pusaka; persist(); if (w.stage.endless) ui.catat({ judul: PUSAKA[e.pusaka].name, teks: `Kini milikmu. ${PUSAKA[e.pusaka].desc}`, pusaka: e.pusaka }); } }
+  else if (e.type === 'pinjam') { const k = PUSAKA[e.pusaka]; ui.catat({ judul: `${k.name} dipinjamkan`, teks: k.desc, pusaka: e.pusaka }); }
   else if (e.type === 'warisan') { if (!store.ajian.includes(e.ajian)) { terima(e.ajian); rebut = e.ajian; if (w.stage.endless) ui.catat({ judul: `Ajian ${AJIAN[e.ajian].name} kini milikmu`, teks: `${AJIAN[e.ajian].hint}.`, ajian: e.ajian }); } }
   else if (e.type === 'cast') { if (e.ajian === store.coba) { store.coba = null; persist(); } }
-  else if (e.type === 'punggawa') { if (!e.tumbang) { snd.playMusic('bos'); ui.news(e.nama, 'Punggawa, penjaga sebuah ajian'); } else snd.playMusic('tarung'); }
+  else if (e.type === 'punggawa') { if (!e.tumbang) { snd.playMusic('bos'); ui.news(e.nama, e.arwah ? 'Dibangkitkan Mak Lampir' : 'Punggawa, penjaga sebuah ajian'); } else snd.playMusic('tarung'); }
   else if (e.type === 'kepung') ui.news(e.on ? 'Kepungan' : 'Kepungan patah', e.on ? 'Bertahanlah sampai bilahnya habis' : 'Yang tersisa tercerai ke dalam hutan');
   else if (e.type === 'arena') { snd.playMusic(e.on ? (w.bossOn ? 'bos' : 'tarung') : w.stage.endless ? 'tarung' : 'lirih'); if (e.on && !w.stage.endless) { store.cont = { stage: w.stage.id, save: w.save(), run: { ...run } }; persist(); } if (!e.on) { if (!w.stage.encounters[w.enc - 1]?.tahan) ui.news('Jalan terbuka'); store.seen = true; } }
   else if (e.type === 'heal') diminum = true; else if (e.type === 'wave') ui.news(`Gelombang ${e.n}`); else if (e.type === 'dead') overT = 1.5; else if (e.type === 'kill' && e.kind in HADIAH && !w.stage.endless) snd.playMusic('lirih');

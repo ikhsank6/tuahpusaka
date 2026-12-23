@@ -22,9 +22,13 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Lingkar prada di tanah | Prada emas menandai yang istimewa pada kain dan wayang | Punggawa: lawan bernama yang menjaga satu ajian |
 | Lengkung bilah di depan badan | Bilah yang diangkat untuk menahan | Tokoh sedang menangkis. Selama lengkung itu ada, tebasan dari depan tidak masuk |
 | Bilah nyawa yang memendek menuju fajar | Malam yang habis perlahan | Kepungan Mentaok: panjang bilah adalah sisa waktu, bukan sisa musuh |
-| Surya Majapahit di perisai | Lambang kerajaan | Perisai Bhayangkara dan pemegang Tombak Sumpah Palapa. Suryanya redup selama perisai belum pulih |
+| Surya Majapahit di perisai | Lambang kerajaan | Perisai Bhayangkara dan pemegang Tombak Emas Gajah Mada. Suryanya redup selama perisai belum pulih |
 | Nama negeri di pangkal tombak | Negeri yang disebut dalam Sumpah Palapa | Lima tombak tiap ucapan sumpah. Nama yang muncul di tanah menandai tempat jatuhnya |
 | Pelaminan kosong dan umbul-umbul merah putih | Tempat duduk pengantin, penanda jalan kerajaan | Gelanggang Bubat: pernikahan yang tidak pernah terjadi |
+| Suntiang, mahkota pengantin Minangkabau | Dipakai mempelai perempuan | Penanda bahwa Mak Lampir dan Siti Lampir satu orang: suntiang dan baju kurung yang sama, kusam dan patah pada yang satu, utuh pada yang lain |
+| Pecut | Menggiring, memberi aba-aba dengan bunyinya | Satu-satunya pusaka yang lentur. Talinya mengikuti gerak tangan, dan letusannya menjadi kilat |
+| Akar beringin mati | Yang tetap mencengkeram sesudah pohonnya mati | Tongkat dan singgasana Mak Lampir |
+| Harimau kumbang | Pengiring Datuk Panglima Kumbang dalam cerita | Tanda bahwa yang berdiri di jalan itu kawan, bukan lawan |
 | Praba: sinar di punggung wayang tokoh berderajat tinggi | Menandai derajat dan wibawa | Tingkat kesaktian. Penjaga mendapat satu helai tiap mengalahkan tokoh |
 | Kendi jamu | Wadah minuman dan ramuan | Bekal menjelang tokoh: satu kendi di jalan menuju gelanggangnya, sekali pakai. Uapnya hijau, warna yang hanya dipakai untuk pulihnya nyawa |
 | Bilah keris berluk | Pusaka | Batang nyawa, pemain dan bos |

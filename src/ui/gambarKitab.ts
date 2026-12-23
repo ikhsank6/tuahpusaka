@@ -11,7 +11,7 @@ const TAMPANG = { keris: 'lurus', mood: 'angry', power: 0, seam: 0 } as const;
 
 /** Gambar pembuka tiap halaman Kitab Pusaka. Semuanya dilukis dari bentuk yang sama dengan yang ada di dalam babak. */
 export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
-  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' ? 560 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : 360; cv.height = 256;
+  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' ? 560 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : e.id === 'lampir' ? 480 : 360; cv.height = 256;
   if (e.pusaka) { pusakaIcon(cv, e.pusaka); return; }
   if (e.ajian) { cv.width = 256; ajianIcon(cv, e.ajian, INK); return; }
   const c = cv.getContext('2d')!; c.lineJoin = c.lineCap = 'round';
@@ -20,6 +20,9 @@ export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
   else if (e.id === 'mentaok') hutan(c);
   else if (e.id === 'sumpah') { const a = new Actor('gajahmada'); for (let i = 0; i < 40; i++) a.update('tegak', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.74, 0.74); a.draw(c, 0, 0, 1, { ...TAMPANG, keris: 'palapa' }); }
   else if (e.id === 'bubat') { c.save(); c.translate(150, 250); c.scale(1.24, 1.24); lukisan(c); c.restore(); const a = new Actor('hayamwuruk'); for (let i = 0; i < 40; i++) a.update('berdiri', 0.4, 0, 0, -1, 1 / 40, 0); c.translate(330, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, -1, { ...TAMPANG, mood: 'calm' }); }
+  else if (e.id === 'lampir') for (const [id, x, dir] of [['siti', 356, -1], ['lampir', 150, 1]] as const) { // satu orang, sebelum dan sesudah
+    const a = new Actor(id); for (let i = 0; i < 40; i++) a.update(id === 'siti' ? 'berdiri' : 'idle', 0.4, 0, 0, dir, 1 / 40, 0); c.save(); c.translate(x, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, dir, { ...TAMPANG, mood: 'calm' }); c.restore();
+  }
   else if (e.id === 'saipi') angin(c);
   else kawung(c);
 }

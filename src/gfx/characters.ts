@@ -1,19 +1,19 @@
 import { TAU, clamp, lerp } from '../core/math.ts';
-import type { HeroId } from '../game/data.ts';
+import { PENJAGA, type HeroId } from '../game/data.ts';
 import { BASE, CLIPS } from './clips.ts';
-import { headArok, headBegal, headBhayangkara, headGajahMada, headGelung, headHayamWuruk, headJaka, headPanji, headPenangsang, headPrajurit, headRatri, headRontek, headSiliwangi, headSutawijaya, type HeadOpts, type Mood } from './heads.ts';
+import { headArok, headBegal, headBhayangkara, headDatuk, headGajahMada, headGelung, headHayamWuruk, headJaka, headLampir, headPanji, headPenangsang, headPrajurit, headRatri, headRontek, headSiliwangi, headSiti, headSutawijaya, type HeadOpts, type Mood } from './heads.ts';
 import { INK, cel, isOverride, limb2, limbPath, line, mat, poly, ribbon, setOverride, smoothPath, type Mat } from './ink.ts';
-import { bladePath, drawGolok, drawKujang, drawPerisai, drawPusaka, drawTameng, drawTombak, type PusakaId } from './keris.ts';
+import { bladePath, drawGolok, drawKujang, drawPerisai, drawPusaka, drawTali, drawTameng, drawTombak, drawTongkat, type PusakaId } from './keris.ts';
 import { Chain, blend, sample, solve, urai, type Body, type Joints, type Pose, type Pt } from './rig.ts';
 
 type C2 = CanvasRenderingContext2D;
 export type { HeroId };
-export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'gajahmada' | 'hayamwuruk';
+export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'gajahmada' | 'hayamwuruk' | 'lampir' | 'siti' | 'datuk';
 
 export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean; /** perisai Gajah Mada belum pulih */ redup?: boolean }
 
 interface CharDef {
-  body: Body; scale: number;
+  body: Body; scale: number; /** pembawaan badan yang menimpa semua gerak */ sikap?: (p: Pose) => Pose;
   chains: { n: number; seg: number; grav: number; drag: number; at: (j: Joints) => Pt; rest: Pt }[];
   draw: (ctx: C2, j: Joints, ch: Pt[][], t: number, look: Look, head: (fn: (c: C2, o: HeadOpts) => void) => void) => void;
   portrait: (ctx: C2, o: HeadOpts, t: number, look: Look) => void;
@@ -54,6 +54,18 @@ function weapon(ctx: C2, j: Joints, fn: () => void) {
   ctx.save(); ctx.translate(j.haF.x, j.haF.y); ctx.rotate(Math.PI / 2 - j.pose.wpn * Math.PI / 180); fn(); ctx.restore();
 }
 
+/** Sarung panjang sampai mata kaki. `robek` membuat tepinya compang-camping. */
+function sarung(ctx: C2, j: Joints, m: Mat, robek: number, motif?: (c: C2) => void) {
+  const w = j.body.hip, { H } = j, dpn = j.knF.x > j.knB.x ? [j.knF, j.anF] as const : [j.knB, j.anB] as const, blk = j.knF.x > j.knB.x ? [j.knB, j.anB] as const : [j.knF, j.anF] as const, a = at(dpn[1], 11, -9), b = at(blk[1], -12, -7), tepi: Pt[] = [], n = 8;
+  for (let i = 0; i <= n; i++) { const u = i / n, q = mid(a, b, u); tepi.push(at(q, 0, Math.sin(u * Math.PI) * 5 + (robek ? (i % 2 ? -robek : robek * 0.4) * (0.6 + ((i * 29) % 7) / 9) : 0))); }
+  const p = smoothPath([H(-w * 1.05, -8), H(0, -11), H(w * 1.05, -8), H(w * 1.2, 10), at(dpn[0], 13, 0), ...tepi, at(blk[0], -13, 2), H(-w * 1.28, 12)], true, robek ? 0.34 : 0.5);
+  cel(ctx, p, m, 2.3, -5, -4); if (motif && !isOverride()) { ctx.save(); ctx.clip(p); motif(ctx); ctx.restore(); }
+}
+/** Kuku panjang di ujung jari, searah lengan bawah. */
+function kuku(ctx: C2, el: Pt, ha: Pt, m: Mat) {
+  const a = Math.atan2(ha.y - el.y, ha.x - el.x); ctx.save(); ctx.translate(ha.x, ha.y); ctx.rotate(a);
+  for (const [y, r, l] of [[-4, -0.34, 15], [-1.4, -0.1, 18], [1.6, 0.14, 17], [4.4, 0.42, 13]] as const) { ctx.save(); ctx.translate(2, y); ctx.rotate(r); cel(ctx, new Path2D(`M-3,-2.3 L7,-2 C${l - 3},-1.4 ${l},0.6 ${l + 2},3 C${l - 3},2.6 8,2.4 -3,2.3Z`), m, 1.3, -0.4, -1); ctx.restore(); } ctx.restore();
+}
 /** Kain jarik/dodot membungkus pinggul mengikuti kedua paha. */
 function skirt(ctx: C2, j: Joints, m: Mat, len: number, flare: number, motif?: (c: C2) => void) {
   const w = j.body.hip;
@@ -298,7 +310,7 @@ const jaka: CharDef = {
   },
 };
 /** Kuda-kuda berjaga milik sendiri, menggantikan klip diam bersama. */
-const SIAGA: Partial<Record<CharId, string>> = { pamor: 'jagaPamor', jaka: 'jagaJaka' };
+const SIAGA: Partial<Record<CharId, string>> = { pamor: 'jagaPamor', jaka: 'jagaJaka', lampir: 'jagaLampir' };
 
 function soldier(o: { skin: Mat; cloth: Mat; pants: Mat; sash: Mat; vest?: Mat; motif: string; headFn: (c: C2, h: HeadOpts) => void; wpn: (c: C2) => void; tangan?: (c: C2) => void }): CharDef {
   return {
@@ -582,8 +594,80 @@ const hayamwuruk = bangsawan({
   body: { ...male, spine: 30, chest: 39, shoulder: 19, head: 25 }, skin: mat('#efc096', '#b57a5c'), kain: mat('#8a2f4a', '#43142c'), motif: '#f2cf86', celana: mat('#5a1f3a', '#2a0f20'), jubah: mat('#fff6e2', '#c4ad8a'), tepi: '#ffd873', selempang: mat('#f2a3ac', '#b0586c'), rambut: mat('#3b2c3c', '#150e1a'), headFn: headHayamWuruk, senjata: () => {},
 });
 
+/** Songket pengantin: deret bintang kecil, terang pada kain Siti, kusam pada kain Mak Lampir. */
+const bintang = (j: Joints, c: string, ada: number) => (ctx: C2) => { ctx.fillStyle = c; for (let r = 0; r < 10; r++) for (let i = -5; i < 6; i++) { if ((r * 7 + i * 13 + 91) % 10 >= ada) continue; const x = j.hip.x + i * 13 + (r % 2) * 6.5, y = j.hip.y - 6 + r * 11; ctx.fill(poly([[x, y - 3.6], [x + 1.2, y - 1.2], [x + 3.6, y], [x + 1.2, y + 1.2], [x, y + 3.6], [x - 1.2, y + 1.2], [x - 3.6, y], [x - 1.2, y - 1.2]])); } };
+/** Mak Lampir memakai baju pengantin yang tidak pernah ia lepas: bajunya sama dengan baju Siti, tetapi sudah lapuk. */
+const KULIT_LAMPIR = mat('#c3ac9a', '#725963'), UBAN = mat('#d6d0dc', '#7b7492'), KUKU = mat('#f0e0c4', '#8a6a5e');
+const lampir: CharDef = {
+  body: { ...human, spine: 30, chest: 41, neck: 11, head: 26, upper: 40, fore: 41, thigh: 48, shin: 49, shoulder: 18, hip: 14, rArm: [6.8, 5, 3.8], rLeg: [8.6, 6, 4.4], foot: 21 }, scale: 1.18,
+  sikap: (p) => ({ ...p, lean: p.lean + 9, chest: p.chest + 17, head: p.head - 24, wpn: p.lF[1] < -95 ? 98 : p.wpn }), // berlutut: tongkatnya direbahkan, bukan menembus tanah
+  chains: [
+    { n: 11, seg: 15, grav: 430, drag: 0.955, at: (j) => at(j.head, -20, -10), rest: { x: -0.84, y: 0.54 } },
+    { n: 9, seg: 14, grav: 760, drag: 0.94, at: (j) => at(j.head, -12, 6), rest: { x: -0.5, y: 0.86 } },
+    { n: 10, seg: 15, grav: 300, drag: 0.96, at: (j) => j.C(-11, 5), rest: { x: -0.95, y: 0.3 } },
+    { n: 7, seg: 14, grav: 900, drag: 0.93, at: (j) => j.H(-12, -5), rest: { x: -0.7, y: 0.7 } },
+    { n: 6, seg: 12, grav: 1200, drag: 0.92, at: (j) => mid(j.elB, j.haB, 0.7), rest: { x: -0.2, y: 1 } },
+  ],
+  draw(ctx, j, ch, t, look, head) {
+    const S = KULIT_LAMPIR, baju = mat('#63294a', '#270d24'), kain = mat('#41243c', '#1a0c1c'), selubung = mat('#7d2f4c', '#331026'), kusam = mat('#a48a62', '#4e3a30'), { C, H, mid: m } = j;
+    cel(ctx, ribbon(ch[2]!, (u) => 10 + Math.sin(u * 6 + t * 2.4) * 4 + u * 9), selubung, 2.6, -2, -8);
+    cel(ctx, ribbon(ch[0]!, (u) => (9 + Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.8) * 13) * (1 - u ** 3 * 0.94)), UBAN, 2.5, -4, -6); cel(ctx, ribbon(ch[1]!, (u) => 10 * (1 - u ** 2 * 0.9)), UBAN, 2.2, -3, -4);
+    if (!isOverride()) for (const d of [-7, 1, 8]) line(ctx, ch[0]!.slice(1, 9).map((p, i) => at(p, 0, d * (1 - i * 0.06))), '#8d86a4', 1.6);
+    cel(ctx, ribbon(ch[3]!, (u) => 9 + u * 7), kain, 2.3, -2, -4);
+    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, baju, S); cel(ctx, limbPath(j.shB, mid(j.elB, j.haB, 0.34), 9, 9.4), baju, 2, -3, -2); cel(ctx, ribbon(ch[4]!, (u) => 5 - u * 2), baju, 1.8, -1, -2); band(ctx, j.elB, j.haB, 0.8, 5.4, 3, kusam); hand(ctx, j.haB, 5.4, S); kuku(ctx, j.elB, j.haB, KUKU);
+    for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) { foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, S, S); }
+    sarung(ctx, j, kain, 15, bintang(j, '#8f7450', 5));
+    // baju kurung yang menjuntai sampai ke paha, tepinya koyak
+    const torso = smoothPath([C(-5, -2), C(-17, 4), C(-17, 20), { x: m.x - 12, y: m.y }, H(-16, -4), H(-19, 17), H(-11, 9), H(-4, 21), H(3, 11), H(11, 22), H(18, 10), H(15, -6), { x: m.x + 11, y: m.y }, C(17, 22), C(16, 6), C(6, -2)], true, 0.4);
+    cel(ctx, torso, baju, 2.4, -6, -3); if (!isOverride()) { ctx.save(); ctx.clip(torso); ctx.fillStyle = S.shade; ctx.fill(smoothPath([C(-4, -8), C(-2, 7), C(4, 15), C(11, 6), C(10, -8)])); bintang(j, '#a48a62', 3)(ctx); ctx.strokeStyle = baju.shade; ctx.lineWidth = 2.2; ctx.stroke(smoothPath([C(-10, 26), m, H(-3, -8), H(-6, 6)], false)); ctx.restore(); line(ctx, [C(-5, -1), C(-2, 8), C(4, 16), C(11, 7), C(12, 0)], '#a48a62', 2.2); }
+    limb2(ctx, C(0, 2), C(3, -6), at(j.head, 0, 14), [5.6, 5, 5], S, S, 1.8, 0);
+    cel(ctx, smoothPath([C(-9, 3), C(-4, 13), C(4, 18), C(13, 11), C(15, 3), C(9, 8), C(3, 11), C(-4, 8)]), kusam, 1.8, -1, -3);
+    cel(ctx, smoothPath([H(-15, -14), H(0, -17), H(15, -14), H(16, -3), H(0, -5), H(-16, -3)]), kusam, 2, 0, -4);
+    head(headLampir);
+    weapon(ctx, j, () => drawTongkat(ctx, t, 0.3 + look.power));
+    limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, baju, S); cel(ctx, limbPath(j.shF, mid(j.elF, j.haF, 0.3), 9.4, 9.8), baju, 2, -3, -2); band(ctx, j.elF, j.haF, 0.62, 5.8, 3, kusam); band(ctx, j.elF, j.haF, 0.8, 5.4, 3, kusam); hand(ctx, j.haF, 5.8, S); kuku(ctx, j.elF, j.haF, KUKU);
+  },
+  portrait(ctx, o, t) {
+    const S = KULIT_LAMPIR, w = (k: number) => Math.sin(t * 1.5 + k) * 5, baju = mat('#63294a', '#270d24');
+    cel(ctx, new Path2D(`M-20,-50 C-84,-64 -124,-16 ${-112 + w(0)},34 C-146,52 ${-120 + w(1)},92 ${-160 + w(2)},116 C-120,124 -100,112 -92,96 C-98,122 -90,138 -100,152 L-20,152 L-16,20Z`), UBAN, 3, -8, -8);
+    cel(ctx, new Path2D('M-14,30 L-10,66 C-52,76 -92,94 -106,152 L112,152 C104,102 78,80 40,70 L36,46Z'), S, 3, -9, -4); cel(ctx, new Path2D('M-106,152 C-98,104 -62,84 -34,76 C-14,96 4,116 22,120 C40,112 52,96 60,80 C90,90 106,112 112,152Z'), baju, 3, -8, -6);
+    if (!isOverride()) { ctx.strokeStyle = S.shade; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke(new Path2D('M2,60 L8,88 M26,60 L24,90')); }
+    line(ctx, [{ x: -34, y: 76 }, { x: -6, y: 104 }, { x: 22, y: 120 }, { x: 46, y: 104 }, { x: 60, y: 80 }], '#a48a62', 5);
+    cel(ctx, new Path2D('M-22,72 C-10,98 6,108 22,110 C38,106 50,94 54,76 C44,88 34,94 22,96 C6,94 -8,86 -22,72Z'), mat('#a48a62', '#4e3a30'), 2.6, -2, -6); headLampir(ctx, o);
+  },
+};
+const KULIT_SITI = mat('#f6caa2', '#c98668');
+const siti: CharDef = {
+  body: { ...human, shoulder: 14.5 }, scale: 1.08,
+  chains: [
+    { n: 8, seg: 13, grav: 760, drag: 0.95, at: (j) => at(j.head, -18, 0), rest: { x: -0.5, y: 0.86 } },
+    { n: 10, seg: 14, grav: 330, drag: 0.96, at: (j) => j.C(-9, 5), rest: { x: -0.95, y: 0.3 } },
+  ],
+  draw(ctx, j, ch, _t, _l, head) {
+    const S = KULIT_SITI, baju = mat('#c92f48', '#701633'), kain = mat('#92203e', '#470f28'), emas = mat('#ffe08a', '#b3701f'), { C, H, mid: m } = j;
+    selendang(ctx, ch[1]!, emas, 6, '#fff4d0'); cel(ctx, ribbon(ch[0]!, (u) => 11 * (1 - u ** 3 * 0.92)), mat('#3a2a40', '#150d1c'), 2.2, -3, -4);
+    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, baju, S); cel(ctx, limbPath(j.shB, mid(j.elB, j.haB, 0.7), 8, 8), baju, 2, -3, -2); band(ctx, j.elB, j.haB, 0.72, 7.6, 3, GOLD); hand(ctx, j.haB, 5, S);
+    for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) { foot(ctx, an, toe, j.body.foot, GOLD); limb2(ctx, hi, kn, an, j.body.rLeg, kain, kain); }
+    sarung(ctx, j, kain, 0, bintang(j, '#ffd873', 10));
+    const torso = smoothPath([C(-4, -2), C(-14, 4), C(-13, 19), { x: m.x - 10, y: m.y }, H(-15, -4), H(-17, 14), H(0, 19), H(17, 13), H(14, -5), { x: m.x + 9.5, y: m.y }, C(15, 24), C(13.5, 8), C(5, -2)]);
+    cel(ctx, torso, baju, 2.3, -5, -3); if (!isOverride()) { ctx.save(); ctx.clip(torso); bintang(j, '#ffd873', 8)(ctx); ctx.restore(); line(ctx, [H(-17, 13), H(0, 18), H(17, 12)], '#ffd873', 2.6); }
+    limb2(ctx, C(0, 2), C(1, -4), at(j.head, -2, 14), [4.8, 4.4, 4.4], S, S, 1.8, 0);
+    for (const [y, w] of [[4, 9], [11, 10], [18, 8]] as const) cel(ctx, smoothPath([C(3 - w, y - 2), C(3, y + 2), C(3 + w, y - 2), C(3 + w * 0.7, y + 4), C(3, y + 7), C(3 - w * 0.7, y + 4)]), GOLD, 1.5, -1, -2.4);
+    head(headSiti);
+    limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, baju, S); cel(ctx, limbPath(j.shF, mid(j.elF, j.haF, 0.7), 8.4, 8.4), baju, 2, -3, -2); band(ctx, j.elF, j.haF, 0.72, 8, 3, GOLD); hand(ctx, j.haF, 5.2, S);
+  },
+  portrait(ctx, o, t) {
+    const w = (k: number) => Math.sin(t * 1.5 + k) * 4; cel(ctx, new Path2D(`M-20,-44 C-66,-46 -84,0 ${-80 + w(0)},46 C${-82 + w(1)},96 -92,124 -96,152 L-20,152 L-18,30Z`), mat('#3a2a40', '#150d1c'), 3, -7, -8);
+    cel(ctx, new Path2D('M-14,30 L-14,62 C-50,68 -84,82 -94,152 L98,152 C94,98 74,76 30,64 L26,40Z'), KULIT_SITI, 3, -8, -4); cel(ctx, new Path2D('M-94,152 C-88,96 -58,76 -22,64 C-10,78 4,84 12,84 C22,82 32,76 38,66 C76,78 96,102 98,152Z'), mat('#c92f48', '#701633'), 3, -8, -6);
+    for (const [y, r] of [[84, 34], [108, 40], [132, 34]] as const) cel(ctx, new Path2D(`M${10 - r},${y - 10} C${10 - r * 0.4},${y + 4} ${10 + r * 0.4},${y + 4} ${10 + r},${y - 10} C${10 + r},${y + 8} ${10 + r * 0.4},${y + 17} 10,${y + 20} C${10 - r * 0.4},${y + 17} ${10 - r},${y + 8} ${10 - r},${y - 10}Z`), GOLD, 2.4, -3, -5); headSiti(ctx, o);
+  },
+};
+const datuk = bangsawan({
+  body: { ...male, spine: 31, chest: 41, shoulder: 21, head: 25 }, skin: mat('#c98f63', '#7f4c3a'), kain: mat('#9a2438', '#480f22'), motif: '#ffd873', celana: mat('#2a2633', '#0d0b13'), jubah: mat('#2d2838', '#0c0a12'), tepi: '#ffd873', selempang: mat('#9a2438', '#480f22'), baju: mat('#322c3e', '#100d17'), rambut: mat('#2b2632', '#0e0b14'), headFn: headDatuk, senjata: () => {},
+});
+
 export const CHARS: Record<CharId, CharDef> = {
-  panji, ratri, jaka, pamor, rontek, arok, siliwangi, penangsang, sutawijaya, gajahmada, hayamwuruk,
+  lampir, siti, datuk, panji, ratri, jaka, pamor, rontek, arok, siliwangi, penangsang, sutawijaya, gajahmada, hayamwuruk,
   bhayangkara: soldier({ skin: mat('#c98c5f', '#85503b'), cloth: mat('#8f2a30', '#46121f'), pants: mat('#2f2a3a', '#15111d'), sash: mat('#efe1c2', '#a8926c'), motif: '#e0b260', headFn: headBhayangkara, wpn: (c) => drawTombak(c, 142), tangan: drawTameng }),
   begal: soldier({ skin: mat('#d79c70', '#965a44'), cloth: mat('#7a4a2a', '#3c2020'), pants: mat('#3a3348', '#1c1628'), sash: mat('#6b4a8a', '#33244f'), vest: mat('#3f3a35', '#1e1a20'), motif: '#b98a4a', headFn: (c, o) => headBegal(c, o, 0), wpn: drawGolok }),
   begal2: soldier({ skin: mat('#c98f66', '#8d5340'), cloth: mat('#5a5a35', '#2a2a22'), pants: mat('#4a2d2a', '#241318'), sash: mat('#4d7a5a', '#23423a'), motif: '#c9b26a', headFn: (c, o) => headBegal(c, o, 1), wpn: drawGolok }),
@@ -595,6 +679,8 @@ export class Actor {
   readonly id: CharId; private def: CharDef; private chains: Chain[];
   private anim = ''; private from: Pose | null = null; private pose: Pose = BASE; private blendT = 0;
   joints: Joints; private clock = Math.random() * 9;
+  // Pecut: talinya jatuh menurut gravitasi, dan mengikuti jejak putaran gagang selagi menebas.
+  private tali: Chain | null = null; private lecut = 0; private mau = 0; private sudut: number[] = []; private jejak: Pt[] = [];
   constructor(id: CharId) {
     this.id = id; this.def = CHARS[id];
     this.chains = this.def.chains.map((c) => new Chain(c.n, c.seg * this.def.scale, c.grav, c.drag));
@@ -606,7 +692,7 @@ export class Actor {
   update(anim: string, t: number, x: number, y: number, face: number, dt: number, wind: number) {
     this.clock += dt;
     if (anim === 'idle') anim = SIAGA[this.id] ?? anim;
-    const clip = CLIPS[anim] ?? CLIPS.idle!, target = sample(clip, t, BASE);
+    const clip = CLIPS[anim] ?? CLIPS.idle!, mentah = sample(clip, t, BASE), target = this.def.sikap?.(mentah) ?? mentah;
     if (anim !== this.anim) { this.from = this.anim === 'guling' ? urai(this.pose, target) : this.pose; this.blendT = 0; this.anim = anim; }
     this.blendT += dt;
     const k = clamp(this.blendT / 0.07, 0, 1);
@@ -616,6 +702,17 @@ export class Actor {
       const d = this.def.chains[i]!, a = d.at(j);
       c.update(x + a.x * s * face, y + a.y * s, Math.min(dt, 1 / 40), wind, { x: d.rest.x * face, y: d.rest.y }, this.clock + i);
       if (this.pose.g || anim === 'guling') for (const p of c.pts) if (p.y > y - 4) p.y = y - 4; // kain terhampar di tanah, tidak menembusnya
+    });
+    if (this.tali) this.ayun(this.tali, x, y, face, dt);
+  }
+  private ayun(tali: Chain, x: number, y: number, face: number, dt: number) {
+    const { b } = this.weaponTip(x, y, face, 36), w = this.pose.wpn * Math.PI / 180, L = tali.n - 1, dasar = this.pose.g ? y - 3 : y + 60;
+    this.sudut.unshift(w); while (this.sudut.length < 60) this.sudut.push(w); this.sudut.length = 60; this.lecut += (this.mau - this.lecut) * (1 - Math.exp(-dt * (this.mau > this.lecut ? 40 : 9)));
+    tali.update(b.x, b.y, Math.min(dt, 1 / 40), 0, { x: Math.sin(w) * face, y: Math.cos(w) }, 0);
+    const langkah = Math.max(dt, 1 / 240); let px = b.x, py = b.y; this.jejak = tali.pts.map((q, i) => {
+      if (q.y > dasar) { q.y = dasar; q.px = q.x - (q.x - q.px) * 0.6; }
+      if (i) { const a = this.sudut[Math.min(59, Math.round((i / L) ** 1.2 * 0.075 / langkah))]!, r = tali.seg * 1.12; px += Math.sin(a) * r * face; py = Math.min(dasar, py + Math.cos(a) * r); }
+      const k = this.lecut, X = q.x + (px - q.x) * k, Y = q.y + (py - q.y) * k; if (k > 0.25 && i) { q.x = X; q.y = Y; q.px += (X - q.px) * 0.8; q.py += (Y - q.py) * 0.8; } return { x: X, y: Y };
     });
   }
 
@@ -629,6 +726,8 @@ export class Actor {
       ctx.save(); ctx.translate(j.head.x, j.head.y); ctx.rotate((this.pose.head * 0.7 + this.pose.chest * 0.45 + this.pose.lean * 0.12) * Math.PI / 180);
       const k = this.def.body.head / 48; ctx.scale(k, k); fn(ctx, { mood: look.mood, t: this.clock, blink, big: false }); ctx.restore();
     });
+    if (look.keris === 'pecut' && this.id in PENJAGA) { this.tali ??= new Chain(15, 11.4 * s, 1900, 0.93); this.mau = look.power > 0.2 && this.anim !== 'idle' ? 1 : 0; if (this.jejak.length) drawTali(ctx, this.jejak.map((p) => ({ x: (p.x - x) * face / s, y: (p.y - y) / s })), look.power * 0.7); }
+    else if (this.tali) { this.tali = null; this.jejak = []; }
     setOverride(null);
     ctx.restore();
   }

@@ -147,6 +147,7 @@ export const CLIPS: Record<string, Clip> = {
     { t: 1, p: { lean: 34, chest: 34, head: -10, aF: [40, 34], wpn: 16, aB: [30, 40], ...lunge } }] },
   // Layar akhir babak: pusaka diangkat ke arah gong; tombak yang panjang ditegakkan di tanah.
   menang: { dur: 3.4, loop: true, keys: [0, 0.5].map((t) => ({ t, p: { lean: -5 - t * 2, chest: -8 - t * 4, head: -6, aF: [92 + t * 4, 128 + t * 4], wpn: 164 + t * 4, aB: [-62, -28], lF: [-16, -20], lB: [20, 8] } })) },
+  jagaLampir: breathe({ lean: 7, chest: 12, head: -10, aF: [24, 46], wpn: 180, aB: [-20, 40], lF: [-12, -22], lB: [16, 2] }, 2), // bertumpu pada tongkat
   tegak: { dur: 3.4, loop: true, keys: [0, 0.5].map((t) => ({ t, p: { lean: -3, chest: -4 - t * 4, head: -4, aF: [62 + t * 2, 88 + t * 2], wpn: 180, aB: [-34, 40], lF: [-16, -20], lB: [20, 8] } })) },
   cheer: { dur: 0.7, keys: [{ t: 0, p: { lean: 6, chest: 4 } }, { t: 0.5, p: { lean: -2, chest: -4, aF: [40, 150], wpn: 196, aB: [-20, 40], lF: [-8, -14], lB: [12, 2] } }, { t: 1, p: { lean: -2, chest: -4, aF: [40, 150], wpn: 196, aB: [-20, 40], lF: [-8, -14], lB: [12, 2] } }] },
 

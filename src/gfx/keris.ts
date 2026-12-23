@@ -2,7 +2,7 @@ import { TAU } from '../core/math.ts';
 import { INK, cel, col, isOverride, limbPath, mat, poly } from './ink.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa';
+export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut';
 
 /** Pusaka bertangkai panjang; ukuran gambar dan gerak menangnya berbeda dari bilah genggam. */
 export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa';
@@ -96,6 +96,38 @@ export function drawPalapa(ctx: C2, t: number, power = 0) {
   ctx.stroke(new Path2D('M110,-1 C118,-10 126,-10 134,-4 M110,1 C118,10 126,10 134,4 M134,-4 C142,-8 150,-6 156,-1 M134,4 C142,8 150,6 156,1')); ctx.restore();
   ctx.strokeStyle = '#fff8dc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(106, 0); ctx.lineTo(186, 0); ctx.stroke(); ctx.lineWidth = 1; ctx.stroke(PALAPA);
 }
+const GAGANG = new Path2D('M-22,-3.6 C-12,-5.4 6,-3 18,-4.4 L36,-3 L36,3 L18,4.4 C6,3 -12,5.4 -22,3.6Z');
+/** Gagang Pecut Amarasuli: kayu pernis merah berselut emas, jumbai di pangkal. Talinya digambar terpisah, karena ia lentur. */
+function drawGagang(ctx: C2, t: number) {
+  for (const [i, m] of [[0, mat('#e0393b', '#86152c')], [1, mat('#ff7a5a', '#a8293a')]] as const) { const w = Math.sin(t * 4.6 + i * 1.4) * 3; cel(ctx, new Path2D(`M-21,1 C-29,${6 + i * 3} ${-33 + w},${14 + i * 3} ${-35 + w - i * 5},${24 - i * 4} C${-28 + w},19 -21,12 -17,3Z`), m, 1.2, -1, -1.6); }
+  cel(ctx, GAGANG, mat('#a8342f', '#4f1220'), 1.9, 0, -2.6);
+  for (const [x, r] of [[-20, 4.8], [-6, 4.2], [8, 4], [32, 4.6]] as const) cel(ctx, poly([[x - 2.6, -r], [x + 2.6, -r], [x + 2.6, r], [x - 2.6, r]]), mat('#ffd873', '#a86a1f'), 1.3, 0, -2.4);
+}
+/** Tali pecut mengikuti titik-titik lintasannya: anyaman kulit yang menipis, bercahaya kuning, berujung simpul berumbai. */
+export function drawTali(ctx: C2, pts: readonly { x: number; y: number }[], power = 0) {
+  const n = pts.length, ruas = (a: number, b: number) => { const p = new Path2D(); p.moveTo(pts[a]!.x, pts[a]!.y); for (let i = a + 1; i < b; i++) p.quadraticCurveTo(pts[i]!.x, pts[i]!.y, (pts[i]!.x + pts[i + 1]!.x) / 2, (pts[i]!.y + pts[i + 1]!.y) / 2); p.lineTo(pts[b]!.x, pts[b]!.y); return p; }, semua = ruas(0, n - 1), tiga = [0, Math.floor(n * 0.4), Math.floor(n * 0.75), n - 1];
+  ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+  if (pendar && !isOverride()) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16 + power * 0.4; ctx.strokeStyle = '#ffdf4a'; ctx.lineWidth = 11 + power * 8; ctx.stroke(semua); ctx.restore(); }
+  for (const [w, c] of [[4.6, INK], [0, '#a86a1f'], [-1.6, '#ffe27a']] as const) for (let k = 0; k < 3; k++) { ctx.strokeStyle = col(c); ctx.lineWidth = [6.4, 5, 3.6][k]! + w * (c === INK ? 0.8 : 1); ctx.stroke(ruas(tiga[k]!, tiga[k + 1]!)); }
+  if (!isOverride()) { ctx.strokeStyle = '#a86a1f'; ctx.lineCap = 'butt'; ctx.lineWidth = 3; ctx.setLineDash([1.6, 5.4]); ctx.stroke(ruas(0, tiga[2]!)); ctx.setLineDash([]); }
+  const e = pts[n - 1]!, q = pts[n - 2]!, a = Math.atan2(e.y - q.y, e.x - q.x); ctx.translate(e.x, e.y); ctx.rotate(a);
+  for (const s of [-1, 0, 1]) cel(ctx, new Path2D(`M-2,-1.6 C5,${s * 4 - 1.6} 11,${s * 7} 17,${s * 9} C10,${s * 5 + 2} 4,2 -2,1.6Z`), mat('#fff8d0', '#d8982c'), 1.1, 0, -0.8);
+  cel(ctx, poly([[-4, -3.4], [1, -3.4], [1, 3.4], [-4, 3.4]]), mat('#e0393b', '#86152c'), 1.2, 0, -1.6); ctx.restore();
+}
+/** Pecut tergulung, untuk gambar tombol, kitab, dan layar hadiah. */
+function drawGulungan(ctx: C2, t: number, power: number) {
+  const lilit: { x: number; y: number }[] = [{ x: 34, y: 0 }]; for (let i = 0; i <= 40; i++) { const u = i / 40, a = Math.PI * (1.12 + u * 4.3); lilit.push({ x: 90 + Math.cos(a) * (46 - u * 13), y: Math.sin(a) * (28 - u * 9) }); }
+  const e = lilit.at(-1)!; lilit.push({ x: e.x + 18, y: e.y + 9 }, { x: e.x + 38, y: e.y + 6 }); drawTali(ctx, lilit, power); drawGagang(ctx, t);
+}
+const AKAR = new Path2D('M-84,-1 C-60,-6 -44,3 -20,-3 C4,-8 26,3 50,-4 C68,-9 82,-14 96,-12 C110,-10 122,-2 122,9 C122,20 110,25 102,19 C108,17 112,12 109,6 C105,-1 94,-2 84,1 C70,5 58,6 44,5 C22,4 6,9 -16,5 C-40,1 -60,7 -84,4Z');
+/** Tongkat Mak Lampir: akar beringin yang melilit sebutir bara. */
+export function drawTongkat(ctx: C2, t: number, power = 0) {
+  halo(ctx, AKAR, '#ff6f91', t, power * 0.7); cel(ctx, AKAR, mat('#6e5a5e', '#2b1f2b'), 2, -1, -3);
+  for (const d of ['M34,-3 C40,-14 52,-20 62,-19 C54,-14 48,-8 46,-2Z', 'M-30,3 C-34,12 -44,17 -54,16 C-46,12 -40,7 -38,1Z', 'M92,-11 C96,-24 108,-30 118,-27 C110,-22 106,-16 106,-9Z']) cel(ctx, new Path2D(d), mat('#6e5a5e', '#2b1f2b'), 1.6, -1, -2);
+  const p = new Path2D(); p.arc(101, 7, 9.4, 0, TAU); cel(ctx, p, mat('#ff9fb4', '#b3214e'), 1.8, -2, -3); if (isOverride()) return;
+  ctx.strokeStyle = '#a08a8c'; ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.stroke(new Path2D('M-70,1 C-50,-2 -36,3 -14,0 M2,-1 C22,2 40,0 58,-3'));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(101, 7, 0, 101, 7, 34 + power * 20); g.addColorStop(0, `rgba(255,150,180,${0.7 + Math.sin(t * 6) * 0.12})`); g.addColorStop(1, 'rgba(255,60,110,0)'); ctx.fillStyle = g; ctx.fillRect(40, -60, 130, 130); ctx.restore();
+}
 const BUNDAR = (() => { const p = new Path2D(); p.arc(0, 0, 33, 0, TAU); return p; })();
 /** Perisai bundar bertatah intan dengan delapan sinar surya. `redup` 1 = baru menahan pukulan dan belum pulih. */
 export function drawPerisai(ctx: C2, power = 0, redup = 0) {
@@ -120,6 +152,7 @@ export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'kujang') return drawKujang(ctx, true, t, power);
   if (id === 'plered') return drawPlered(ctx, t, power);
   if (id === 'palapa') return drawPalapa(ctx, t, power);
+  if (id === 'pecut') return pendar ? drawGagang(ctx, t) : drawGulungan(ctx, t, power);
   const k = PUSAKA_LOOK[id], p = blade(id);
   if (id !== 'lurus') halo(ctx, p, k.glow, t, power);
   cel(ctx, p, mat(k.lit, k.shade), 2, 0, -3);

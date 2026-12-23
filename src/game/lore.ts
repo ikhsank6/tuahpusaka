@@ -1,10 +1,10 @@
 import type { AjianId, Bos } from './data.ts';
 import type { PusakaId } from '../gfx/keris.ts';
 
-export type Who = 'narator' | 'hero' | 'hayamwuruk' | Bos;
+export type Who = 'narator' | 'hero' | 'hayamwuruk' | 'datuk' | 'siti' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', arok: 'Bayangan Ken Arok', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', arok: 'Bayangan Ken Arok', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
@@ -88,6 +88,25 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'hero', text: 'Semua pusaka sudah pulang, masing-masing dengan ceritanya.', mood: 'calm' },
     { who: 'narator', text: 'Hutan ditebang, kerajaan berdiri, pusaka berpindah tangan. Yang tinggal adalah ceritanya, dan kini kau yang menjaganya.' },
   ],
+  introMerapi: [{ who: 'narator', text: 'Lereng Merapi. Konon Mak Lampir mendirikan kerajaan gaib di sini.', dir: 'hushed' }],
+  datukTemu: [
+    { who: 'datuk', text: 'Yang rebah di sini dibangkitkannya sekali lagi. Dahulu aku yang pertama.', mood: 'calm', dir: 'weary' },
+    { who: 'hero', text: 'Kau Datuk Panglima Kumbang.', mood: 'calm', dir: 'calm' },
+    { who: 'datuk', text: 'Siti Lampir menukar kecantikannya demi hidupku. Lalu aku berpaling, karena takut melihatnya.', mood: 'hurt', dir: 'ashamed' },
+    { who: 'datuk', text: 'Terimalah Pecut Amarasuli. Hanya cambuk ini yang dapat melepaskannya.', mood: 'calm', dir: 'pleading' },
+  ],
+  lampirBefore: [
+    { who: 'lampir', text: 'Anak manusia! Di kerajaanku tidak ada yang boleh mati.', mood: 'angry', dir: 'cackling' },
+    { who: 'hero', text: 'Termasuk kau, Siti Lampir?', mood: 'calm', dir: 'calm' },
+    { who: 'lampir', text: 'Jangan sebut nama itu!', mood: 'shout', dir: 'screaming' },
+  ],
+  lampirMid: [{ who: 'lampir', text: 'Bangun! Bangun semua, temani aku!', mood: 'shout', dir: 'screaming' }],
+  lampirTolak: [{ who: 'narator', text: 'Ia bangkit lagi. Habisi dengan Pecut Amarasuli.', dir: 'urgent' }],
+  lampirAfter: [
+    { who: 'siti', text: 'Datuk... kau datang juga.', mood: 'calm', dir: 'tearful, relieved' },
+    { who: 'datuk', text: 'Aku terlambat, Siti. Kali ini kita pulang bersama.', mood: 'calm', dir: 'gentle' },
+    { who: 'narator', text: 'Kisah ini cerita rakyat Minangkabau yang menyeberang ke Jawa. Versinya lebih dari satu.', dir: 'hushed' },
+  ],
 };
 
 export type Basis = 'Naskah' | 'Babad dan tutur' | 'Lakon wayang' | 'Tradisi lisan';
@@ -126,11 +145,19 @@ export const KITAB: Entry[] = [
   { id: 'plered', name: 'Tombak Kiai Plered', basis: 'Babad dan tutur', pusaka: 'plered',
     text: 'Tombak Sutawijaya, kelak Panembahan Senapati dari Mataram. Ujungnya merobek perut Penangsang. Sang adipati menyampirkan ususnya di hulu keris dan terus bertarung. Saat ia mencabut Setan Kober, bilahnya sendiri yang memutus nyawanya.',
     singkat: 'Tombak Sutawijaya. Ujungnya yang merobek perut Arya Penangsang.',
-    play: 'Jangkauan terpanjang. Kena di ujung mata tombak melukai jauh lebih dalam.', source: 'Babad Tanah Jawi lewat ensiklopedia Stekom' },
+    play: 'Jangkauannya panjang. Kena di ujung mata tombak melukai jauh lebih dalam.', source: 'Babad Tanah Jawi lewat ensiklopedia Stekom' },
   { id: 'mentaok', name: 'Alas Mentaok', basis: 'Babad dan tutur',
     text: 'Sultan Hadiwijaya dari Pajang menjanjikan hadiah bagi siapa pun yang mengalahkan Arya Penangsang. Alas Mentaok jatuh ke tangan Ki Ageng Pemanahan, ayah Sutawijaya. Hutan itu dibuka, dan dari sana tumbuh Mataram.',
     singkat: 'Hutan hadiah bagi Ki Ageng Pemanahan, ayah Sutawijaya. Dari sini Mataram tumbuh.',
     play: 'Hutan ini paling ramai. Bersihkan banaspati lebih dulu, baru hadapi yang di tanah.', source: 'detikJogja; mojok.co' },
+  { id: 'lampir', name: 'Mak Lampir', basis: 'Tradisi lisan',
+    text: 'Dalam cerita rakyat Minangkabau, Siti Lampir Maimunah mencintai Datuk Panglima Kumbang. Ketika sang datuk gugur, ia mempelajari ilmu membangkitkan yang mati dan membayarnya dengan kecantikannya. Sang datuk hidup lagi, lalu berpaling. Siti Lampir menyeberang ke Jawa dan mendirikan kerajaan gaib di Merapi. Namanya makin terkenal lewat sandiwara radio dan sinetron. Ada beberapa versi.',
+    singkat: 'Siti Lampir membangkitkan kekasihnya, lalu ditinggalkan.',
+    play: 'Laskarnya bangkit sekali lagi bila dibiarkan rebah. Angkat, habisi dengan ajian, atau pakai pecut.', source: 'Good News From Indonesia; VIVA' },
+  { id: 'pecut', name: 'Pecut Amarasuli', basis: 'Tradisi lisan', pusaka: 'pecut',
+    text: 'Dalam cerita populer, cambuk ini senjata yang ditakuti Mak Lampir. Namanya kami dapat dari cerita itu; sumber tertulisnya belum kami temukan. Di sini ia dititipkan Datuk Panglima Kumbang, dan bagian itu karangan kami.',
+    singkat: 'Yang rebah oleh cambuk ini tidak akan bangkit lagi.',
+    play: 'Tebasan ringan menarik musuh mendekat. Tebasan berat meledakkan kilat di ujungnya. Mak Lampir hanya bisa mati oleh pecut ini.', source: 'Cerita populer; belum ada sumber tertulis yang kami temukan' },
   { id: 'geni', name: 'Segara Geni', basis: 'Tradisi lisan', ajian: 1,
     text: 'Artinya lautan api. Nama ini beredar dalam cerita kesaktian Jawa. Kami belum menemukan naskah lama yang memuatnya.',
     play: 'Api menjalar di tanah ke arah hadapmu, lalu tinggal dan membakar.', source: 'Belum ada sumber tertulis yang kami temukan' },
@@ -189,4 +216,6 @@ export const KITAB: Entry[] = [
 export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
 
 /** Teriakan nama ajian, direkam untuk tiap penjaga. */
+/** Suara tokoh di tengah pertarungan, di luar percakapan. */
+export const SORAK: Record<string, Line> = { 'lampir-tawa': { who: 'lampir', text: 'Hihihihihi! Hahahahaha!', dir: 'wild witch cackle' } };
 export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!' };

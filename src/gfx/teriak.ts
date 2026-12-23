@@ -32,6 +32,11 @@ export const SERU: Record<string, Seru> = {
   sumpah: { latin: 'SUMPAH PALAPA', aksara: 'ꦱꦸꦩ꧀ꦥꦃꦥꦭꦥ', color: '#1fb89a', core: '#fff3c0', size: 0.8 },
   laskar: { latin: 'BHAYANGKARA', aksara: 'ꦧꦪꦁꦏꦫ', color: '#1fb89a', core: '#fff3c0', size: 0.8 },
   gelap: { latin: 'GELAP NGAMPAR', aksara: 'ꦒꦼꦭꦥ꧀ꦔꦩ꧀ꦥꦂ', color: '#1fb89a', core: '#fff3c0', size: 0.76 },
+  sirna: { latin: 'SIRNA', aksara: 'ꦱꦶꦂꦤ', color: '#ff5f86', core: '#ffe9ee', size: 0.84 },
+  tawa: { latin: 'TAWA MERAPI', aksara: 'ꦠꦮꦩꦼꦫꦥꦶ', color: '#ff5f86', core: '#ffe9ee', size: 0.8 },
+  bara: { latin: 'SEMBUR BARA', aksara: 'ꦱꦼꦩ꧀ꦧꦸꦂꦧꦫ', color: '#ff5f86', core: '#ffe9ee', size: 0.8 },
+  arwah: { latin: 'PANGGIL ARWAH', aksara: 'ꦥꦁꦒꦶꦭ꧀ꦲꦂꦮꦃ', color: '#ff5f86', core: '#ffe9ee', size: 0.76 },
+  bangkit: { latin: 'MENOLAK MATI', aksara: 'ꦩꦼꦤꦺꦴꦭꦏ꧀ꦩꦠꦶ', color: '#ff5f86', core: '#ffe9ee', size: 0.78 },
   crows: { latin: 'GAGAK KOBER', aksara: 'ꦒꦒꦏ꧀ꦏꦺꦴꦧꦼꦂ', color: '#a35bff', core: '#f1dcff', size: 0.8 },
   rimang: { latin: 'GAGAK RIMANG', aksara: 'ꦒꦒꦏ꧀ꦫꦶꦩꦁ', color: '#a35bff', core: '#f1dcff', size: 0.8 },
 };

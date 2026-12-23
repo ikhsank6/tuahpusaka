@@ -29,7 +29,7 @@ test('tokoh yang rebah menyerahkan ajiannya bersama pusakanya', () => {
 
 test('punggawa lebih liat, menyerahkan ajiannya sekali, dan memberi tenaga untuk mencobanya', () => {
   for (const id of BOS) for (const enc of STAGES[id].encounters) for (const q of enc.waves.flat()) {
-    if (!q.pun) continue; assert.ok(KITAB.some((k) => k.id === q.pun!.lore && k.singkat), `${q.pun.nama} tanpa entri kitab`);
+    if (!q.pun?.ajian) continue; assert.ok(KITAB.some((k) => k.id === q.pun!.lore && k.singkat), `${q.pun.nama} tanpa entri kitab`);
     const w = new World(id, undefined, 1); w.started = true; w.arena = { x0: 0, x1: 3000 }; w.p.x = 1000; w.waveT = 1e9; w.spawn(q, 1000); const e = w.lawan!; assert.equal(e.def.name, q.pun.nama); assert.ok(e.max > ENEMIES[q.k].hp * PUNGGAWA.hp * 0.99); assert.ok(e.poise > 40);
     w.p.energy = 0; w.p.inv = 1e9; w.events = []; w.strikeFoe(e, 1e6, 1, pukul); const lore = w.events.filter((x) => x.type === 'lore'); assert.deepEqual(lore, [{ type: 'lore', id: q.pun.lore, unlock: q.pun.ajian }]); assert.equal(w.p.energy, 100); assert.ok(w.ajian.has(q.pun.ajian));
     const lagi = new World(id, undefined, 1, undefined, [q.pun.ajian]); lagi.arena = { x0: 0, x1: 3000 }; lagi.spawn(q, 1000); lagi.strikeFoe(lagi.lawan!, 1e6, 1, pukul); assert.ok(lagi.events.some((x) => x.type === 'lore' && x.unlock === undefined), 'babak yang diulang mengaku memberi ajian baru');

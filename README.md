@@ -2,7 +2,7 @@
 
 [Mainkan di GitHub Pages](https://ikhsank6.github.io/tuahpusaka/)
 
-Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Ratri, atau Jaka mendatangi bayangan Ken Arok, Gajah Mada, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, lalu memulangkan pusaka mereka satu per satu.
+Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Ratri, atau Jaka mendatangi bayangan Ken Arok, Gajah Mada, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, memulangkan pusaka mereka satu per satu, lalu naik ke Merapi untuk menghadapi Mak Lampir.
 
 Seluruh gambar dilukis lewat kode (Canvas 2D dan WebGL), tanpa berkas gambar.
 
@@ -47,10 +47,11 @@ Permainan dimulai dengan keris biasa dan satu ajian, Segara Geni. Sisanya direbu
 | Babak | Punggawa dan ajiannya | Tokoh | Pusaka dan ajiannya | Yang khas |
 |---|---|---|---|---|
 | Bara Lulumbang | Penunggu Lulumbang: Brajamusti | Ken Arok | Keris Mpu Gandring, Rengkah Gunung | Keris kutukan jatuh di jalan |
-| Lapangan Bubat | Bekel Bhayangkara: Lembu Sekilan | Gajah Mada, sesudah bertemu Hayam Wuruk | Tombak Sumpah Palapa, Gelap Ngampar | Perisai surya menahan tebasan, petir menyambar di jalan |
+| Lapangan Bubat | Bekel Bhayangkara: Lembu Sekilan | Gajah Mada, sesudah bertemu Hayam Wuruk | Tombak Emas Gajah Mada, Gelap Ngampar | Perisai surya menahan tebasan, petir menyambar di jalan |
 | Maung Sancang | Maung Tua Sancang: Aji Gineng | Prabu Siliwangi | Kujang Kembar Siliwangi, Ajian Halimun | Cakar gaib menyambar di jalan |
 | Sungai Merah Jipang | Senapati Bengawan: Mliwis Putih | Arya Penangsang | Keris Setan Kober, Ngrogoh Sukma | Kuda menerjang di antara pertarungan |
 | Alas Mentaok | Bertahan sampai fajar | Sutawijaya | Tombak Kiai Plered, Ajian Dasendria | Tombak jatuh di jalan, lalu kepungan 42 detik |
+| Kerajaan Merapi | Tiga punggawa lama yang dibangkitkan lagi | Mak Lampir, sesudah bertemu Datuk Panglima Kumbang | Pecut Amarasuli, Lebur Saketi | Yang rebah di tanah bangkit sekali lagi, bara jatuh di jalan |
 | Gelanggang Tanpa Akhir | | Semuanya, bergiliran | | Gelombang tidak berhenti |
 
 Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar jeda, pilih babak, atau layar kemenangan. Pancasona tidak memakan kelopak: ia membangkitkan penjaga sekali dalam satu percobaan.
@@ -81,7 +82,9 @@ Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar 
 ### Supaya tidak cukup asal tebas
 
 - Tokoh yang ditebas beruntun akan menangkis lalu membalas. Tahan dirimu, serang dari belakang, atau remukkan dengan Brajamusti.
-- Perisai surya Bhayangkara menahan tebasan ringan dari depan. Lewati dari belakang, angkat, atau pakai ajian. Tombak Sumpah Palapa memberimu perisai yang sama: menahan satu pukulan, lalu pulih sendiri.
+- Perisai surya Bhayangkara menahan tebasan ringan dari depan. Lewati dari belakang, angkat, atau pakai ajian. Tombak Emas Gajah Mada memberimu perisai yang sama: menahan satu pukulan, lalu pulih sendiri.
+- Di Merapi, musuh yang rebah bangkit sekali lagi. Angkat ke udara (H) selagi ia tergeletak, habisi dengan ajian, atau pakai Pecut Amarasuli. Mak Lampir sendiri hanya bisa dikalahkan dengan pecut itu.
+- Pecut Amarasuli paling panjang jangkauannya. Tebasan ringannya menarik musuh mendekat, tebasan beratnya menyambarkan kilat ke sekitar sasaran.
 - Musuh menguat tiap babak, seiring naiknya kesaktianmu.
 - Pendekar Pamor menyusul tusukan tinggi dengan tebasan. Wira Turangga menerjang mengikuti panah di tanah: bergulinglah melewatinya.
 - Kendi ramuan jarang: hanya satu, menunggu di jalan menuju tokoh, sekali pakai, dan memulihkan 50 nyawa. Di Gelanggang Tanpa Akhir kendinya turun bersama tokoh, tiap lima gelombang.
@@ -100,6 +103,7 @@ Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, 
 - Peristiwa Bubat (1357) diceritakan Pararaton dan kidung-kidung Sunda yang ditulis kemudian. Nagarakretagama, yang ditulis delapan tahun sesudahnya, tidak menyebutnya, dan sebagian sejarawan meragukannya.
 - Sumpah Palapa hanya ada di Pararaton. Penyesalan Gajah Mada dan permintaan Hayam Wuruk di gim ini rekaan kami, begitu pula nama tombaknya.
 - Kisah Siliwangi, maung, dan Sancang adalah tutur, dan versinya lebih dari satu.
+- Mak Lampir berasal dari cerita rakyat Minangkabau tentang Siti Lampir Maimunah dan Datuk Panglima Kumbang, lalu makin dikenal lewat sandiwara radio dan sinetron. Versinya lebih dari satu. Kami tidak menemukan sumber tertulis untuk Pecut Amarasuli; bagian ketika Datuk meminjamkannya, dan akhir ceritanya, rekaan kami.
 - Belum ditemukan sumber tertulis untuk Segara Geni, Gelap Ngampar, dan pasangan kujang hitam putih.
 - Dasendria menyatukan lima indra pengenal (buddhindriya) dan lima indra pelaku (karmendriya) dari ajaran Hindu. Aji Gineng dan Mliwis Putih diambil dari kisah Angling Dharma. Selebihnya adalah nama ajian dalam tutur dan cerita silat, dan bentuk jurusnya di gim ini rekaan kami.
 - Nama para punggawa adalah rekaan.

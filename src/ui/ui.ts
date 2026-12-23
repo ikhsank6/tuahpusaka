@@ -28,7 +28,7 @@ export interface Host {
 }
 type Name = 'muat' | 'judul' | 'pilih' | 'kitab' | 'cara' | 'atur' | 'jeda' | 'dialog' | 'akhir' | 'bekal';
 const NAMES: Name[] = ['muat', 'judul', 'pilih', 'kitab', 'cara', 'atur', 'jeda', 'dialog', 'akhir', 'bekal'];
-export const AKSARA: Record<StageId, string> = { tumapel: '꧑', majapahit: '꧒', sancang: '꧓', jipang: '꧔', mentaok: '꧕', gelanggang: '꧖' };
+export const AKSARA: Record<StageId, string> = { tumapel: '꧑', majapahit: '꧒', sancang: '꧓', jipang: '꧔', mentaok: '꧕', merapi: '꧖', gelanggang: '꧗' };
 /** Bagian Kitab Pusaka, urut seperti tombolnya. */
 const BAGIAN = ['Pusaka', 'Ajian', 'Kisah'], bagianKitab = (k: Entry) => (k.pusaka ? 'Pusaka' : k.ajian || k.id === 'pancasona' || k.id === 'saipi' ? 'Ajian' : 'Kisah');
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', html = '') => { const e = document.createElement(t); if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -146,7 +146,7 @@ export class UI {
     });
     this.hud.append(pacu);
     this.face = this.q('.diri canvas'); this.aji = [...this.hud.querySelectorAll<HTMLButtonElement>('.kawung button')]; this.aji.forEach((b, i) => { b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.input.press(`a${(i + 1) as 1 | 2 | 3 | 4}`); }); });
-    for (const id of ['lurus', 'gandring', 'palapa', 'kujang', 'kober', 'plered'] as PusakaId[]) { const c = el('canvas'); c.width = 380; c.height = 152; pusakaIcon(c, id); this.pus.set(id, c); this.q('.pusaka').append(c); } this.touch();
+    for (const id of ['lurus', 'gandring', 'palapa', 'kujang', 'kober', 'plered', 'pecut'] as PusakaId[]) { const c = el('canvas'); c.width = 380; c.height = 152; pusakaIcon(c, id); this.pus.set(id, c); this.q('.pusaka').append(c); } this.touch();
   }
   private touch() {
     const T = this.sentuh; T.innerHTML = '<div class="tuas"><i></i></div>' + ([['serang', 'Serang'], ['lompat', 'Lompat'], ['hindar', 'Berguling'], ['ganti', 'Ganti pusaka']] as const).map(([c, n]) => `<button class="${c}" tabindex="-1" aria-label="${n}"><canvas width="184" height="184"></canvas></button>`).join('');
@@ -212,7 +212,7 @@ export class UI {
     if (dead || !r) { this.penutup('Ragamu rebah', { rebah: true, wira: 'kneel' }, `<p class="pesan">Pancasona hanya menolong sekali. Bumi menunggumu di titik terakhir.</p>${kaki(lem('Kembali ke judul', 'keluar'), lem('Bangkit dari titik terakhir', 'ulang', { main: true }))}`); return; }
     const p = r.hadiah && PUSAKA[r.hadiah], pulang = lem('Kembali ke judul', 'keluar', { main: !r.next });
     this.penutup('Ingatan ini tenang', { gelar: gelar(r.rank, r.aksara, `Gelar ${r.rank}`), ket: r.note, catat: r.catat, pusaka: r.hadiah ?? this.pegang, pukul: r.syarat.map((s) => s.ya) }, `<dl class="kempul">${r.syarat.map((s) => `<div class="sunyi">${gong(false)}<dt>${s.nama}</dt><dd${s.nilai.length > 2 ? ' class="panjang"' : ''}>${s.nilai}</dd><dd class="cap">${s.ya ? 'terpenuhi' : 'belum'}</dd></div>`).join('')}</dl>`
-      + (p ? `<div class="rebut"><canvas width="900" height="${bertangkai(r.hadiah) ? 170 : r.hadiah === 'kujang' ? 330 : 232}" aria-hidden="true"></canvas><div><h3>${p.name}</h3><p class="luas">${p.desc}</p>${r.ajian ? `<div class="rebutAji"><canvas width="120" height="120" aria-hidden="true"></canvas><p><b>${AJIAN[r.ajian].name}</b> kini milikmu.<span class="luas"> ${AJIAN[r.ajian].hint}.</span></p>${r.muat ? '' : '<button class="balik" data-a="bekal">Pilih kelopaknya</button>'}</div>` : ''}<p class="naik">Kesaktian naik: nyawa +${SAKTI.nyawa}, serangan +${SAKTI.tebasan * 100}%, ajian pelindung +${SAKTI.lama * 100}%.</p></div></div>` : '') + (r.next ? kaki(pulang, lem(`Masuki ${STAGES[r.next].name}`, 'babak', { main: true, id: r.next })) : kaki(pulang)));
+      + (p ? `<div class="rebut"><canvas width="900" height="${bertangkai(r.hadiah) ? 170 : r.hadiah === 'kujang' || r.hadiah === 'pecut' ? 330 : 232}" aria-hidden="true"></canvas><div><h3>${p.name}</h3><p class="luas">${p.desc}</p>${r.ajian ? `<div class="rebutAji"><canvas width="120" height="120" aria-hidden="true"></canvas><p><b>${AJIAN[r.ajian].name}</b> kini milikmu.<span class="luas"> ${AJIAN[r.ajian].hint}.</span></p>${r.muat ? '' : '<button class="balik" data-a="bekal">Pilih kelopaknya</button>'}</div>` : ''}<p class="naik">Kesaktian naik: nyawa +${SAKTI.nyawa}, serangan +${SAKTI.tebasan * 100}%, ajian pelindung +${SAKTI.lama * 100}%.</p></div></div>` : '') + (r.next ? kaki(pulang, lem(`Masuki ${STAGES[r.next].name}`, 'babak', { main: true, id: r.next })) : kaki(pulang)));
     if (r.hadiah) pusakaIcon(this.q('.rebut canvas', this.s.akhir), r.hadiah); if (r.ajian && r.hadiah) ajianIcon(this.q('.rebutAji canvas', this.s.akhir), r.ajian, '#1a1016');
   }
   endless(n: number, best: number) {
@@ -241,7 +241,7 @@ export class UI {
   /** Panggil tiap bingkai saat percakapan tampil. */
   talk(dt: number, level: number, look: Look) {
     const l = this.line; if (!l || this.top !== 'dialog') return; this.t += dt; if (!this.typed || this.shown > 1e3) { this.shown = Math.min(l.text.length, this.shown + dt * 46); this.tulis(Math.floor(this.shown)); } if (l.who === 'narator') return;
-    const cv = this.q<HTMLCanvasElement>('canvas', this.s.dialog), c = cv.getContext('2d')!, foe = l.who !== 'hero'; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 760, 660); const tinggi = l.who === 'siliwangi', k = tinggi ? 2.12 : 2.5; c.translate(360, tinggi ? 352 : 296); c.scale(foe ? -k : k, k); drawPortrait(c, foe ? (l.who as Bos | 'hayamwuruk') : this.host.hero, l.mood ?? 'calm', this.t, foe ? { ...look, keris: l.who === 'hayamwuruk' ? 'lurus' : HADIAH[l.who as Bos] } : look, level > 0.14 || (level === 0 && !this.typed));
+    const cv = this.q<HTMLCanvasElement>('canvas', this.s.dialog), c = cv.getContext('2d')!, foe = l.who !== 'hero'; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 760, 660); const tinggi = l.who === 'siliwangi', k = tinggi ? 2.12 : 2.5; c.translate(360, tinggi ? 352 : 296); c.scale(foe ? -k : k, k); drawPortrait(c, foe ? (l.who as Bos | 'hayamwuruk' | 'datuk' | 'siti') : this.host.hero, l.mood ?? 'calm', this.t, foe ? { ...look, keris: l.who === 'hayamwuruk' ? 'lurus' : HADIAH[l.who as Bos] } : look, level > 0.14 || (level === 0 && !this.typed));
   }
 
   // ───────────── HUD

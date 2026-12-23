@@ -261,7 +261,7 @@ test('tiap bos memberi pusaka miliknya, dan pusaka itu terbawa ke babak berikutn
     kalahkanBos(w); assert.equal(w.over, 'clear'); const h = w.events.find((e) => e.type === 'hadiah'); assert.ok(h && h.type === 'hadiah'); assert.equal(h.pusaka, HADIAH[s.boss.k]); assert.ok(!punya.includes(h.pusaka), `${h.pusaka} sudah dimiliki`);
     assert.ok(!w.keris.includes('lurus'), 'keris biasa disimpan sesudah punya pusaka'); punya = [...w.keris]; dapat.push(h.pusaka);
   }
-  assert.deepEqual(dapat, ['gandring', 'palapa', 'kujang', 'kober', 'plered']); assert.deepEqual(new World('gelanggang', undefined, 1, punya).keris, punya);
+  assert.deepEqual(dapat, ['gandring', 'palapa', 'kujang', 'kober', 'plered', 'pecut']); assert.deepEqual(new World('gelanggang', undefined, 1, punya).keris, punya);
 });
 
 test('tiap tokoh yang baru dikalahkan menaikkan kesaktian, dan kenaikannya terbawa', () => {
@@ -326,7 +326,7 @@ test('RT juga memanggil kuda dari gamepad', () => {
 });
 
 test('bos di gelanggang juga memberi pusakanya bila belum dimiliki', () => {
-  assert.deepEqual([5, 10, 15, 20, 25, 30].map((n) => endlessWave(n, () => 0.5)[0]!.k), ['arok', 'gajahmada', 'siliwangi', 'penangsang', 'sutawijaya', 'arok']);
+  assert.deepEqual([5, 10, 15, 20, 25, 30, 35].map((n) => endlessWave(n, () => 0.5)[0]!.k), ['arok', 'gajahmada', 'siliwangi', 'penangsang', 'sutawijaya', 'lampir', 'arok']);
   const w = new World('gelanggang', undefined, 1, []); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 4; w.waveT = 1e9; w.spawn({ k: 'penangsang', dx: 300 }, 850); w.strikeFoe(w.foes[0]!, 1e5, 1, pukul);
   assert.deepEqual(w.keris, ['kober']); assert.equal(w.over, '');
 });
