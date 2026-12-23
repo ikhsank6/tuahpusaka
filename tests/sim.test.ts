@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Input } from '../src/core/input.ts';
 import { bot } from '../tools/bot.ts';
 import { World, idleCmd, type Cmd } from '../src/game/world.ts';
-import { AJIAN, HADIAH, PUSAKA, SHIELD_DURATION } from '../src/game/data.ts';
+import { AJIAN, HADIAH, PUSAKA, RAMUAN, SHIELD_DURATION } from '../src/game/data.ts';
 import { DIALOG, KITAB } from '../src/game/lore.ts';
 import { STAGES, URUT, endlessWave } from '../src/game/stages.ts';
 
@@ -21,6 +21,9 @@ const arenaWith = (kind: Parameters<World['spawn']>[0]['k'], dx = 90) => {
   const w = new World('gelanggang'); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 99; w.waveT = 1e9; w.pending = [];
   w.spawn({ k: kind, dx: 300 }, 850); const e = w.foes[0]!; e.x = w.p.x + dx; e.st = 'rest'; e.cd = 1e9; w.p.inv = 0; return { w, e };
 };
+
+/** Lapangan kosong: tidak ada gelombang yang datang. */
+const sepi = () => { const w = new World('gelanggang'); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 99; w.waveT = 1e9; w.pending = []; w.p.inv = 0; return w; };
 
 test('tebasan ketujuh Keris Mpu Gandring meledakkan kutukan dan melukai pemegangnya', () => {
   const { w, e } = arenaWith('arok'); w.p.keris = 'gandring';
@@ -72,10 +75,22 @@ test('waktu Lembu Sekilan dihitung sejak perisai muncul', () => {
   assert.equal(w.p.shield, 0);
 });
 
-test('Pancasona membangkitkan sekali saja, setelah raga menyentuh tanah', () => {
-  const w = new World('gelanggang'); w.started = true; w.p.inv = 0; w.hurtPlayer(500, 1, 0); assert.equal(w.p.st, 'down');
-  w.arena = { x0: 130, x1: 1570 }; w.waveT = 1e9; run(w, 3); assert.ok(w.p.hp > 0); assert.equal(w.over, '');
+test('Pancasona membangkitkan dua kali, setelah raga menyentuh tanah', () => {
+  const w = new World('gelanggang'); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.waveT = 1e9;
+  for (const sisa of [1, 0]) { w.p.inv = 0; w.hurtPlayer(500, 1, 0); assert.equal(w.p.st, 'down'); run(w, 3); assert.ok(w.p.hp > 0); assert.equal(w.over, ''); assert.equal(w.p.pancasona, sisa); }
   w.p.inv = 0; w.hurtPlayer(500, 1, 0); assert.equal(w.over, 'dead');
+});
+
+test('tiap beberapa musuh kalah, satu kendi ramuan jatuh di gelanggang', () => {
+  const w = sepi(), o = { kb: 900, lift: 300, heavy: true, stop: 0, launcher: true, blade: false };
+  for (let i = 1; i <= RAMUAN.tiap * 2; i++) { w.spawn({ k: 'begal', dx: 700 }, 850); const e = w.foes.at(-1)!; e.st = 'move'; w.strikeFoe(e, 999, 1, o); assert.equal(w.ramuan.length, Math.floor(i / RAMUAN.tiap), `sesudah ${i} musuh`); }
+  run(w, 1.5); for (const r of w.ramuan) { assert.ok(r.x > w.arena!.x0 && r.x < w.arena!.x1, `kendi keluar gelanggang: ${r.x}`); assert.equal(r.y, w.floor(r.x)); }
+});
+
+test('kendi ramuan memulihkan nyawa saat disentuh, dan menunggu selama nyawa masih penuh', () => {
+  const w = sepi(); w.jatuhkanRamuan(w.p.x, w.p.y); w.ramuan[0]!.vx = 0; run(w, 1); assert.equal(w.ramuan.length, 1); assert.equal(w.p.hp, 100);
+  w.p.hp = 40; run(w, 0.1); assert.equal(w.p.hp, 40 + RAMUAN.hp); assert.equal(w.ramuan.length, 0);
+  assert.equal(w.events.filter((e) => e.type === 'heal').length, 1);
 });
 
 test('menghindar tepat waktu memperlambat dunia, bukan melukai', () => {
@@ -83,8 +98,6 @@ test('menghindar tepat waktu memperlambat dunia, bukan melukai', () => {
   assert.equal(w.p.hp, 100); assert.ok(w.slow > 0);
 });
 
-/** Lapangan kosong: tidak ada gelombang yang datang. */
-const sepi = () => { const w = new World('gelanggang'); w.started = true; w.arena = { x0: 130, x1: 1570 }; w.wave = 99; w.waveT = 1e9; w.pending = []; w.p.inv = 0; return w; };
 const puncakLompat = (tahan: number) => { const w = sepi(), g = w.floor(w.p.x); let top = 0; run(w, 1.2, (_, i) => { top = Math.max(top, g - w.p.y); return { ...idleCmd(), jump: i === 0, jumpHeld: i * DT < tahan }; }); assert.ok(w.p.ground, 'harus mendarat lagi'); return top; };
 
 test('ketukan singkat sudah menjadi lompatan yang terlihat, menahan tombol lebih tinggi', () => {

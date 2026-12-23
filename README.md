@@ -51,6 +51,8 @@ Di ponsel, tombolnya muncul di layar dan permainan selalu lanskap. Sentuhan pert
 
 Permainan dimulai dengan keris biasa. Ajiannya: Segara Geni, Brajamusti, Lembu Sekilan, Gelap Ngampar, dan Pancasona.
 
+Pancasona membangkitkan penjaga dua kali dalam satu percobaan. Setiap empat musuh kalah, satu kendi ramuan jatuh dan memulihkan 30 nyawa.
+
 ## Sejarah, tutur, dan rekaan
 
 Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, lakon wayang, atau tradisi lisan.

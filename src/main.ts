@@ -81,10 +81,13 @@ function onEvent(e: Ev) {
   else if (e.type === 'lore') { const k = entry(e.id); ui.catat({ judul: e.unlock ? `Ajian ${AJIAN[e.unlock].name} terbuka` : k.name, teks: k.singkat ?? k.play, ajian: e.unlock, pusaka: k.pusaka, suara: `kitab-${e.id}` }); }
   else if (e.type === 'hadiah') { if (!store.pusaka.includes(e.pusaka)) { store.pusaka.push(e.pusaka); baru = e.pusaka; persist(); if (w.stage.endless) ui.catat({ judul: PUSAKA[e.pusaka].name, teks: `Kini milikmu. ${PUSAKA[e.pusaka].desc}`, pusaka: e.pusaka }); } }
   else if (e.type === 'arena') { snd.playMusic(e.on ? (w.bossOn ? 'bos' : 'tarung') : w.stage.endless ? 'tarung' : 'lirih'); if (e.on && !w.stage.endless) { store.cont = { stage: w.stage.id, save: w.save(), run: { ...run } }; persist(); } if (!e.on) { ui.news('Jalan terbuka'); store.seen = true; } }
-  else if (e.type === 'wave') ui.news(`Gelombang ${e.n}`); else if (e.type === 'dead') overT = 1.5; else if (e.type === 'kill' && e.kind in HADIAH && !w.stage.endless) snd.playMusic('lirih');
+  else if (e.type === 'heal') diminum = true; else if (e.type === 'wave') ui.news(`Gelombang ${e.n}`); else if (e.type === 'dead') overT = 1.5; else if (e.type === 'kill' && e.kind in HADIAH && !w.stage.endless) snd.playMusic('lirih');
 }
 
+/** Petunjuk kendi hanya muncul sampai ramuan pertama diminum. */
+let diminum = false;
 function hint(): string {
+  if (!diminum && w.ramuan.length && w.p.hp < w.p.maxHp) return 'Lewati kendi ramuan untuk memulihkan nyawa.';
   if (w.boss || w.foes.some((f) => f.st === 'rontek')) return ''; const t = input.device === 'touch', g = ui.ikon.bind(ui), K = (k: string) => `<kbd>${k}</kbd>`, id = w.stage.id;
   if (id !== 'tumapel') return w.keris.length > 1 && w.enc === 0 && w.p.x > 700 && !w.arena ? `${t ? g('ganti') : K('Q')} menukar pusaka` : '';
   if (w.enc > 1) return ''; if (!w.arena) return w.enc > 0 ? '' : w.p.x < 380 ? `${t ? 'Geser tuas' : `${K('A')} ${K('D')}`} untuk berjalan, ${t ? g('lompat') : input.device === 'pad' ? K('A') : K('Spasi')} melompat` : `${t ? 'Tarik tuas ke bawah' : K('S')} untuk menunduk, ${t ? g('hindar') : K('L')} berguling`;

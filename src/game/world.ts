@@ -1,6 +1,6 @@
 import { approach, clamp, damp, lerp, rng, sign, type Rng } from '../core/math.ts';
 import type { PusakaId } from '../gfx/keris.ts';
-import { AIR_CHAIN, AJIAN, ENEMIES, GROUND_CHAIN, HADIAH, PUSAKA, MOVES, SHIELD_DURATION, type AjianId, type Arc, type Bos, type Box, type EnemyDef, type EnemyKind, type Move, type MoveId, type Strike } from './data.ts';
+import { AIR_CHAIN, AJIAN, ENEMIES, GROUND_CHAIN, HADIAH, PANCASONA, PUSAKA, RAMUAN, MOVES, SHIELD_DURATION, type AjianId, type Arc, type Bos, type Box, type EnemyDef, type EnemyKind, type Move, type MoveId, type Strike } from './data.ts';
 import { STAGES, endlessWave, warisan, type Encounter, type Spawn, type Stage, type StageId } from './stages.ts';
 
 export interface Cmd { mx: number; up: boolean; down: boolean; attack: boolean; jump: boolean; jumpHeld: boolean; dash: boolean; swap: boolean; ajian: 0 | AjianId }
@@ -10,7 +10,8 @@ export type Ev =
   | { type: 'slash'; x: number; y: number; face: number; arc: Arc; color: string; core: string; heavy: boolean; who: number }
   | { type: 'thrust'; x: number; y: number; face: number; len: number; color: string; core: string }
   | { type: 'hit'; x: number; y: number; dir: number; dmg: number; heavy: boolean; color: string; onPlayer?: boolean; ajian?: AjianId }
-  | { type: 'curse' | 'echo' | 'dodge' | 'block' | 'braja' | 'shield' | 'land' | 'jump' | 'dash' | 'guling' | 'slam' | 'revive' | 'swap' | 'plunge' | 'fizzle' | 'geni' | 'spit' | 'heal' | 'maung' | 'tusuk'; x: number; y: number; dir: number }
+  | { type: 'curse' | 'echo' | 'dodge' | 'block' | 'braja' | 'shield' | 'land' | 'jump' | 'dash' | 'guling' | 'slam' | 'revive' | 'swap' | 'plunge' | 'fizzle' | 'geni' | 'spit' | 'ramuan' | 'maung' | 'tusuk'; x: number; y: number; dir: number }
+  | { type: 'heal'; x: number; y: number; hp: number }
   | { type: 'bolt'; x: number; y: number }
   | { type: 'cutin'; ajian: AjianId }
   | { type: 'cast'; ajian: AjianId; x: number; y: number }
@@ -32,7 +33,7 @@ export interface Player {
   x: number; y: number; vx: number; vy: number; face: number; ground: boolean; st: PState; t: number;
   hp: number; maxHp: number; energy: number; keris: PusakaId; hits7: number; black: boolean;
   move: MoveId | null; hitSet: Set<number>; chain: number; chainT: number; airJumps: number; airSwings: number; airDash: boolean; dashCd: number; inv: number; dodgeLock: boolean;
-  shield: number; ajian: AjianId | 0; fired: boolean; pancasona: boolean; anim: string; animT: number; landT: number;
+  shield: number; ajian: AjianId | 0; fired: boolean; /** sisa kebangkitan */ pancasona: number; anim: string; animT: number; landT: number;
   /** menunduk; serangan setinggi dada lewat di atasnya */
   duck: boolean; /** menghindar di tanah: berguling, bukan melesat */ roll: boolean; /** waktu sejak tolakan dari tanah */ lompatT: number;
 }
@@ -43,6 +44,7 @@ export interface Enemy {
   anim: string; animT: number; flash: number; phase: number; rises: number; burn: number; tx: number; ty: number; count: number; last: string; delay: number; side: number;
 }
 export interface Shot { id: number; kind: 'geni' | 'maung' | 'tusuk' | 'ember' | 'crow' | 'wave' | 'keris' | 'horse'; x: number; y: number; vx: number; vy: number; t: number; life: number; foe: boolean; dmg: number; hit: Set<number>; hp: number; dist: number }
+export interface Ramuan { x: number; y: number; vx: number; vy: number; t: number }
 export interface Fire { x: number; t: number; life: number; foe: boolean; tick: number; size: number }
 export interface Mark { x: number; t: number; dur: number; kind: 'keris' | 'cakar' | 'tombak' | 'leap' | 'horse' | 'line'; dir: number; w: number }
 
@@ -54,7 +56,7 @@ export interface Save { enc: number; x: number; ajian: AjianId[]; read: string[]
 
 export class World {
   stage: Stage; r: Rng; time = 0; events: Ev[] = [];
-  p: Player; foes: Enemy[] = []; shots: Shot[] = []; fires: Fire[] = []; marks: Mark[] = [];
+  p: Player; foes: Enemy[] = []; shots: Shot[] = []; fires: Fire[] = []; marks: Mark[] = []; ramuan: Ramuan[] = [];
   arena: { x0: number; x1: number } | null = null; enc = 0; wave = -1; pending: Spawn[] = []; waveT = 0; bossOn = false; bossDone = false; endT = 0;
   hitstop = 0; slow = 0; cutin = 0; combo = 0; comboT = 0; maxCombo = 0; taken = 0; kills = 0;
   keris: PusakaId[]; ajian: Set<AjianId>; read = new Set<string>(); started = false; over: '' | 'clear' | 'dead' = ''; endlessN = 0;
@@ -70,7 +72,7 @@ export class World {
     const x = from?.x ?? (this.stage.endless ? 850 : 120);
     this.p = {
       x, y: this.stage.ground(x), vx: 0, vy: 0, face: 1, ground: true, st: 'free', t: 0, hp: 100, maxHp: 100, energy: 50, keris: from?.held ?? this.keris[this.keris.length - 1]!, hits7: 0, black: false,
-      move: null, hitSet: new Set(), chain: 0, chainT: 0, airJumps: 1, airSwings: 0, airDash: true, dashCd: 0, inv: 0.5, dodgeLock: false, shield: 0, ajian: 0, fired: false, pancasona: true, anim: 'idle', animT: 0, landT: 0, duck: false, roll: false, lompatT: 9,
+      move: null, hitSet: new Set(), chain: 0, chainT: 0, airJumps: 1, airSwings: 0, airDash: true, dashCd: 0, inv: 0.5, dodgeLock: false, shield: 0, ajian: 0, fired: false, pancasona: PANCASONA.kali, anim: 'idle', animT: 0, landT: 0, duck: false, roll: false, lompatT: 9,
     };
   }
 
@@ -92,7 +94,7 @@ export class World {
     this.comboT -= dt; if (this.comboT <= 0) this.combo = 0;
     this.stepPlayer(pdt, c);
     for (const e of this.foes) this.stepFoe(e, wdt);
-    this.stepShots(wdt); this.stepFires(wdt); this.stepLate(wdt); this.separate();
+    this.stepShots(wdt); this.stepFires(wdt); this.stepLate(wdt); this.stepRamuan(dt); this.separate();
     this.foes = this.foes.filter((e) => !(e.st === 'dead' && e.t > 0.9));
     this.flow(dt);
   }
@@ -232,7 +234,7 @@ export class World {
     else if (p.st === 'down') {
       p.vx = approach(p.vx, 0, 800 * dt);
       if (p.ground && p.t > 1.1) { // Pancasona: raga yang masih menyentuh bumi hidup kembali
-        p.pancasona = false; p.hp = 55; p.energy = Math.min(100, p.energy + 40); p.inv = 2; this.setP('free'); this.slow = 0.5;
+        p.pancasona--; p.hp = PANCASONA.hp; p.energy = Math.min(100, p.energy + 40); p.inv = 2; this.setP('free'); this.slow = 0.5;
         this.ev({ type: 'revive', x: p.x, y: p.y, dir: 1 });
         for (const e of this.foes) if (Math.abs(e.x - p.x) < 320 && e.st !== 'dead' && e.st !== 'rontek') { this.push(e, sign(e.x - p.x), 520, 300); }
       }
@@ -321,7 +323,22 @@ export class World {
   private kill(e: Enemy, dir: number, rontek = false) {
     this.setE(e, 'dead'); e.anim = e.def.boss ? 'kneel' : 'air'; e.strike = null; this.kills++; this.p.energy = Math.min(100, this.p.energy + 6);
     this.ev({ type: 'kill', x: e.x, y: e.y - (e.def.fly ? 0 : e.def.h * 0.5), dir, kind: e.kind, rontek });
+    if (this.kills % RAMUAN.tiap === 0 && (!e.def.boss || this.stage.endless)) this.jatuhkanRamuan(e.x, e.y - 40, dir);
     if (e.def.boss) { this.hitstop = 0.3; this.slow = 1.6; this.shots = this.shots.filter((s) => !s.foe); this.fires = this.fires.filter((f) => !f.foe); this.marks = []; if (this.stage.endless) this.anugerah(e.kind as Bos); }
+  }
+
+  /** Kendi ramuan terpental dari musuh yang rebah lalu menunggu di tanah. */
+  jatuhkanRamuan(x: number, y: number, dir = 1) {
+    this.ramuan.push({ x, y, vx: dir * 130, vy: -620, t: 0 }); if (this.ramuan.length > RAMUAN.paling) this.ramuan.shift(); this.ev({ type: 'ramuan', x, y, dir });
+  }
+  private stepRamuan(dt: number) {
+    const p = this.p, a = this.arena;
+    this.ramuan = this.ramuan.filter((r) => {
+      r.t += dt; r.vy += G * 0.8 * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.x = clamp(r.x, (a?.x0 ?? 0) + 70, (a?.x1 ?? this.stage.length) - 70);
+      const g = this.floor(r.x); if (r.y >= g) { r.y = g; r.vy = r.vy > 260 ? -r.vy * 0.36 : 0; r.vx = r.vy ? r.vx * 0.5 : 0; }
+      if (r.t < 0.3 || p.hp >= p.maxHp || p.hp <= 0 || this.over || Math.abs(p.x - r.x) > 56 || Math.abs(p.y - r.y) > 120) return true;
+      const hp = Math.min(RAMUAN.hp, p.maxHp - p.hp); p.hp += hp; this.ev({ type: 'heal', x: p.x, y: p.y, hp: Math.round(hp) }); return false;
+    });
   }
 
   private curse(src: Enemy, dir: number) {
@@ -347,7 +364,7 @@ export class World {
     p.vx = dir * kb; p.face = -dir;
     if (p.hp <= 0) {
       p.hp = 0; p.vy = -300; p.ground = false; this.slow = 0.9;
-      if (p.pancasona) { this.setP('down'); this.anim('down', true); } else { this.setP('dead'); this.anim('down', true); this.over = 'dead'; this.ev({ type: 'dead' }); }
+      if (p.pancasona > 0) { this.setP('down'); this.anim('down', true); } else { this.setP('dead'); this.anim('down', true); this.over = 'dead'; this.ev({ type: 'dead' }); }
     } else { this.setP('hurt'); this.anim('hurt', true); }
     return true;
   }

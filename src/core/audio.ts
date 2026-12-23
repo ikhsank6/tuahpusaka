@@ -111,7 +111,7 @@ export class Sound {
       case 'jump': case 'land': case 'guling': case 'swap': case 'warn': this.sfx(e.type, pan); break;
       case 'fell': this.sfx('slam', pan, 0.6); break;
       case 'rise': this.sfx('curse', pan, 0.55); break;
-      case 'heal': this.sfx('shield', pan, 0.4); break;
+      case 'heal': this.sfx('revive', pan, 0.55, 1.5); break; case 'ramuan': this.sfx('tap', pan, 0.8, 0.7); break;
       case 'clear': this.sfx('revive', 0, 0.68); break;
       case 'dead': this.sfx('gong', 0, 0.72); break;
       case 'fizzle': this.sfx('tap', pan); break;

@@ -175,9 +175,9 @@ export class Fx {
     if (heavy) { this.ring(x, y, color, 130, 0.3); this.shake(player ? 14 : 9); this.s.aber = Math.max(this.s.aber, 0.7); this.s.zoom = Math.max(this.s.zoom, 0.04); } else this.shake(player ? 9 : 3);
     if (player) { this.s.flash = 0.35; this.s.flashColor = '#ff2a3a'; this.s.aber = 1.2; }
   }
-  num(x: number, y: number, v: number, heavy: boolean, color: string) {
+  num(x: number, y: number, v: number, heavy: boolean, color: string, awal = '') {
     if (v <= 0) return;
-    const s = String(v), half = (heavy ? 22 : 14) * s.length;
+    const s = awal + v, half = (heavy ? 22 : 14) * s.length;
     // Coba kiri dan kanan dahulu, lalu baris di atas untuk sambaran beruntun.
     let px = x, py = y - 30;
     cari: for (let row = 0; row < 3; row++) {
@@ -215,6 +215,10 @@ export class Fx {
     this.s.flash = 0.9; this.s.flashColor = '#d9ffb0'; this.shake(20); this.lines(x, y - 90, '#fff8c9', 30, 200, 0.6);
     for (let i = 0; i < 8; i++) { const ox = (i - 3.5) * 52, h = rr(260, 520), d = Math.abs(i - 3.5) * 0.05; this.add(1.1, (c, u) => { const k = clamp(u * 2.4 - d, 0, 1); c.translate(x + ox, y); c.globalAlpha = (1 - u) * 0.8; const g = c.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, 'rgba(160,255,120,0)'); g.addColorStop(1, '#f2ffb8'); c.fillStyle = g; c.fillRect(-15 * (1 - u), -h * easeOut(k), 30 * (1 - u), h * easeOut(k)); }, true); }
     this.ring(x, y, '#d9ff9a', 380, 0.8, 0.32, 20); this.burst(44, () => ({ x: x + rr(-200, 200), y: y - rr(0, 30), vx: rr(-40, 40), vy: rr(-460, -90), kind: 'ember', color: R() < 0.5 ? '#eaff9a' : '#8fe06a', size: rr(4, 10), life: rr(0.6, 1.4) }));
+  }
+  /** Ramuan diminum: butir hijau naik mengelilingi badan. */
+  pulih(x: number, y: number) {
+    this.ring(x, y - 100, '#c9ff9a', 150, 0.45, 1, 10); this.burst(20, () => ({ x: x + rr(-46, 46), y: y - rr(0, 120), vx: rr(-24, 24), vy: rr(-300, -90), kind: 'ember', color: R() < 0.5 ? '#eaff9a' : '#8fe06a', size: rr(4, 9), life: rr(0.5, 1) }));
   }
   kill(x: number, y: number, dir: number, boss: boolean) {
     this.s.invert = boss ? 0.2 : 0.05; this.s.zoom = boss ? 0.14 : 0.05; this.shake(boss ? 26 : 10); this.lines(x, y, '#fff', boss ? 40 : 14, 170, boss ? 0.6 : 0.22);

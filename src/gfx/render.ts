@@ -7,6 +7,7 @@ import { FIRE, Fx, SOUL, banaspati, crow, flame, ghostKeris, glow, horse, tiger 
 import { INK, setOverride } from './ink.ts';
 import { drawPlered, drawPusaka, type PusakaId } from './keris.ts';
 import { Post } from './post.ts';
+import { kendi } from './ramuan.ts';
 import { maung } from './satwa.ts';
 import { Keraton } from './keraton.ts';
 import { GY, Scenery, VH, VW } from './scenery.ts';
@@ -70,6 +71,7 @@ export class Renderer {
       case 'plunge': case 'slam': fx.slam(e.x, e.y); break;
       case 'keris': fx.keris(e.x, e.y); break; case 'tombak': fx.tombak(e.x, e.y); break; case 'cakar': fx.cakar(e.x, e.y, Math.random() < 0.5 ? 1 : -1); break;
       case 'revive': fx.revive(e.x, e.y); break;
+      case 'heal': fx.pulih(e.x, e.y); fx.num(e.x, e.y - 190, e.hp, false, '#b6f58a', '+'); break; case 'ramuan': fx.ring(e.x, e.y, '#c9ff9a', 90, 0.35, 1, 7); break;
       case 'swap': { const k = PUSAKA[p.keris]; fx.ring(e.x, e.y, k.color, 150, 0.35, 1, 9); fx.burst(14, () => ({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 600, vy: (Math.random() - 0.5) * 600, color: k.color, size: 8, life: 0.35 })); this.power = 1; break; }
       case 'cutin': this.cut = 1.15; this.cutT = 0; break;
       case 'cast': this.power = 1; break;
@@ -130,6 +132,7 @@ export class Renderer {
     // batas gelanggang
     if (a) for (const x of [a.x0, a.x1]) { const k = clamp(1 - (Math.abs(p.x - x) - 60) / 620, 0.12, 1), rgb = B ? aura(B.kind).rgb : '255,120,50', g = c.createLinearGradient(x - 60, 0, x + 60, 0), top = w.floor(x) - 640; g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.5, `rgba(${rgb},${0.42 * k})`); g.addColorStop(1, `rgba(${rgb},0)`); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - 60, top, 120, 646); c.globalAlpha = k; c.fillStyle = `rgba(${rgb},.75)`; for (let q = 0; q < 9; q++) { const y = w.floor(x) - ((this.t * 46 + q * 71) % 640), z = 5 + Math.sin(q * 2.3) * 2; c.beginPath(); c.moveTo(x, y - z * 2); c.quadraticCurveTo(x + z, y, x, y + z * 2); c.quadraticCurveTo(x - z, y, x, y - z * 2); c.fill(); } c.restore(); }
     fx.draw(c, false); this.marks(c, w); this.fires(c, w, false);
+    for (const r of w.ramuan) { c.save(); c.translate(r.x, r.y + 3); if (r.vy) c.rotate(Math.sin(r.t * 13) * 0.2); kendi(c, this.t, r.t); c.restore(); }
     // bayangan kaki
     const shade = (x: number, y: number, r: number) => { const g = w.floor(x); c.fillStyle = `rgba(6,4,16,${0.42 * clamp(1 + (y - g) / 340, 0.15, 1)})`; c.beginPath(); c.ellipse(x, g + 3, r * clamp(1 + (y - g) / 500, 0.4, 1), 9, 0, 0, TAU); c.fill(); };
     for (const f of w.foes) shade(f.x, f.def.fly ? f.y : f.y, f.def.fly ? 34 : f.def.w * 0.9); shade(p.x, p.y, 46);

@@ -39,6 +39,10 @@ export const PUSAKA: Record<PusakaId, { name: string; dmg: number; speed: number
 };
 
 export const SHIELD_DURATION = 5.5;
+/** Berapa kali Pancasona membangkitkan dalam satu percobaan, dan nyawa yang kembali tiap kali. */
+export const PANCASONA = { kali: 2, hp: 55 };
+/** Kendi ramuan jatuh setiap sekian musuh kalah. */
+export const RAMUAN = { tiap: 4, hp: 30, paling: 3 };
 export const AJIAN: Record<AjianId, { name: string; cost: number; color: string; clip: string; at: number; hint: string }> = {
   1: { name: 'Segara Geni', cost: 25, color: '#ff771d', clip: 'castGround', at: 0.31, hint: 'Lautan api menjalar di tanah' },
   2: { name: 'Brajamusti', cost: 20, color: '#ffc02e', clip: 'castPalm', at: 0.29, hint: 'Hantaman telapak, meremukkan pertahanan' },
