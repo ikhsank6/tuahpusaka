@@ -2,7 +2,7 @@
 
 [Mainkan di GitHub Pages](https://ikhsank6.github.io/tuahpusaka/)
 
-Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Ratri, atau Jaka mendatangi bayangan Ken Arok, Gajah Mada, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, memulangkan pusaka mereka satu per satu, lalu naik ke Merapi untuk menghadapi Mak Lampir.
+Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Ratri, atau Jaka mendatangi bayangan Ken Arok, Gajah Mada, Prabu Siliwangi, Arya Penangsang, dan Sutawijaya, memulangkan pusaka mereka satu per satu, lalu naik ke Merapi untuk menghadapi Mak Lampir. Lawan terakhir menunggu di pesisir Medang Kamulan: Prabu Dewata Cengkar, raja pemakan manusia dari dongeng Aji Saka. Yang mengalahkannya bergelar Sakti Mandraguna dan mendirikan kerajaannya sendiri.
 
 Seluruh gambar dilukis lewat kode (Canvas 2D dan WebGL), tanpa berkas gambar.
 
@@ -52,7 +52,8 @@ Permainan dimulai dengan keris biasa dan satu ajian, Segara Geni. Sisanya direbu
 | Sungai Merah Jipang | Senapati Bengawan: Mliwis Putih | Arya Penangsang | Keris Setan Kober, Ngrogoh Sukma | Kuda menerjang di antara pertarungan |
 | Alas Mentaok | Bertahan sampai fajar | Sutawijaya | Tombak Kiai Plered, Ajian Dasendria | Tombak jatuh di jalan, lalu kepungan 42 detik |
 | Kerajaan Merapi | Tiga punggawa lama yang dibangkitkan lagi | Mak Lampir, sesudah bertemu Datuk Panglima Kumbang | Pecut Amarasuli, Lebur Saketi | Punggawa dan Mak Lampir bangkit sekali, bara jatuh di jalan |
-| Gelanggang Tanpa Akhir | | Semuanya, bergiliran | | Gelombang tidak berhenti |
+| Medang Kamulan | Jagal Medang, tanpa ajian | Prabu Dewata Cengkar, sesudah bertemu Aji Saka | Mahkota Medang | Ombak menerjang di jalan, buaya muncul dari tanah basah |
+| Gelanggang Tanpa Akhir | Semua punggawa, bergiliran tiap lima gelombang | | | Gelombang tidak berhenti |
 
 Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar jeda, pilih babak, atau layar kemenangan. Pancasona tidak memakan kelopak: ia membangkitkan penjaga sekali dalam satu percobaan.
 
@@ -84,12 +85,15 @@ Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar 
 - Tokoh yang ditebas beruntun akan menangkis lalu membalas. Tahan dirimu, serang dari belakang, atau remukkan dengan Brajamusti.
 - Perisai surya Bhayangkara menahan tebasan ringan dari depan. Lewati dari belakang, angkat, atau pakai ajian. Tombak Emas Gajah Mada memberimu perisai yang sama: menahan satu pukulan, lalu pulih sendiri.
 - Hanya musuh sakti yang bisa bangkit, dan masing-masing cukup sekali, sama seperti Pancasona milikmu: Buto Rontek, punggawa yang dibangkitkan di Merapi, dan Mak Lampir. Angkat ke udara (H) selagi ia tergeletak, atau habisi dengan Pecut Amarasuli supaya tidak sempat bangkit.
+- Prabu Dewata Cengkar menggelindingkan periuk dapurnya: pukul balik supaya ia yang kena. Kalau ia merentangkan tangan, menjauhlah, karena sergapannya memulihkan nyawanya. Di tengah laga kain Aji Saka menyeretnya ke laut, dan ia naik lagi sebagai buaya putih yang menyelam. Ikuti riak airnya.
 - Pecut Amarasuli paling panjang jangkauannya. Tebasan ringannya menarik musuh mendekat, tebasan beratnya menyambarkan kilat ke sekitar sasaran.
 - Musuh menguat tiap babak, seiring naiknya kesaktianmu.
 - Pendekar Pamor menyusul tusukan tinggi dengan tebasan. Wira Turangga menerjang mengikuti panah di tanah: bergulinglah melewatinya.
-- Kendi ramuan jarang: hanya satu, menunggu di jalan menuju tokoh, sekali pakai, dan memulihkan 50 nyawa. Di Gelanggang Tanpa Akhir kendinya turun bersama tokoh, tiap lima gelombang.
+- Kendi ramuan jarang: hanya satu, menunggu di jalan menuju tokoh, sekali pakai, dan memulihkan 50 nyawa. Di Gelanggang Tanpa Akhir kendinya turun bersama punggawa, tiap lima gelombang.
 
 Tiap tokoh yang baru dikalahkan menaikkan kesaktian satu tingkat: nyawa penuh bertambah 10, serangan 6% lebih tajam, tenaga terisi 15% lebih cepat, dan ajian pelindung bertahan 12% lebih lama. Kenaikannya terlihat saat penjaga membuka peti pusaka di akhir babak. Tandanya praba, helai cahaya di punggung penjaga dan di samping nama pusakanya.
+
+Mahkota Medang tidak digenggam, melainkan dikenakan. Sesudah tamat, penjaga memakai busana raja di halaman judul dan di Gelanggang Tanpa Akhir.
 
 Kalahkan Sutawijaya untuk membuka **Pacu Kuda** bersama Tombak Kiai Plered. Semua pendekar bisa memakainya dengan pusaka apa pun. Saat berpijak, tekan **5** atau **RT**, atau sentuh ikon kuda di samping tombol jeda. Kuda menerjang selama 4 detik dengan biaya 40 tenaga. Arahkan ke kiri atau kanan dan tekan serang untuk menebas. Tekan lagi tombol kuda untuk turun lebih awal.
 
@@ -104,6 +108,7 @@ Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, 
 - Sumpah Palapa hanya ada di Pararaton. Penyesalan Gajah Mada dan permintaan Hayam Wuruk di gim ini rekaan kami, begitu pula nama tombaknya.
 - Kisah Siliwangi, maung, dan Sancang adalah tutur, dan versinya lebih dari satu.
 - Mak Lampir berasal dari cerita rakyat Minangkabau tentang Siti Lampir Maimunah dan Datuk Panglima Kumbang, lalu makin dikenal lewat sandiwara radio dan sinetron. Versinya lebih dari satu. Kami tidak menemukan sumber tertulis untuk Pecut Amarasuli; bagian ketika Datuk meminjamkannya, dan akhir ceritanya, rekaan kami.
+- Prabu Dewata Cengkar, kain Aji Saka yang terus melebar, dan buaya putih berasal dari dongeng Aji Saka, yang belum ditemukan dalam naskah Jawa Kuno. Dalam dongengnya Aji Saka sendiri yang naik takhta. Mahkota Medang, periuk raksasa, dan kerajaan yang didirikan penjaga rekaan kami.
 - Belum ditemukan sumber tertulis untuk Segara Geni, Gelap Ngampar, dan pasangan kujang hitam putih.
 - Dasendria menyatukan lima indra pengenal (buddhindriya) dan lima indra pelaku (karmendriya) dari ajaran Hindu. Aji Gineng dan Mliwis Putih diambil dari kisah Angling Dharma. Selebihnya adalah nama ajian dalam tutur dan cerita silat, dan bentuk jurusnya di gim ini rekaan kami.
 - Nama para punggawa adalah rekaan.
@@ -116,7 +121,10 @@ Musik, suasana, dan efek dibuat dengan `tools/synth-audio.ts`. Suara tokoh direk
 ```bash
 cp .env.example .env.local   # isi ELEVENLABS_API_KEY
 npm run suara                # hanya merekam baris yang berkasnya belum ada
+npm run suara -- sakaTemu-0  # merekam baris tertentu saja
 ```
+
+Baris yang belum bersuara tercatat di `BISU` dalam `src/game/lore.ts` dan tampil sebagai teks. Sesudah direkam, hapus namanya dari sana.
 
 Kunci API hanya dipakai skrip itu dan tidak ikut ke dalam gim. Hapus satu berkas di `public/audio/suara/` untuk merekam ulang barisnya. Periksa ketentuan paket ElevenLabs sebelum memakai rekamannya secara komersial.
 

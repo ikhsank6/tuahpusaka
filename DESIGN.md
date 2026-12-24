@@ -33,6 +33,11 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Peti kayu berukir (grobog) beralas kain putih | Peti besar di rumah bangsawan Jawa, tempat menyimpan barang berharga | Hadiah sesudah tokoh dikalahkan. Penjaga membukanya, cahaya pusaka mengalir menjadi helai praba baru, dan angka kesaktian naik karenanya |
 | Gebyok, dinding kayu berpanel | Sekat ruang dalam rumah Jawa | Latar bilik tempat peti dibuka. Gelap sampai cahaya pusaka keluar |
 | Kendi jamu | Wadah minuman dan ramuan | Bekal menjelang tokoh: satu kendi di jalan menuju gelanggangnya, sekali pakai. Uapnya hijau, warna yang hanya dipakai untuk pulihnya nyawa |
+| Kain kepala putih bertulis Hanacaraka | Kain Aji Saka yang terus melebar dalam dongengnya | Penanda kekalahan sang raja: makin lemah ia, makin lebar kainnya di tanah. Kain yang sama lalu menjadi alas kerajaan baru |
+| Periuk raksasa di atas tungku | Dapur raja pemakan manusia | Latar gelanggang Medang. Periuk kecilnya menggelinding sebagai serangan dan bisa dipukul balik |
+| Buaya putih bermahkota | Wujud sang raja sesudah tercebur ke laut selatan | Babak kedua laga terakhir. Mahkotanya tetap dipakai supaya jelas ia orang yang sama |
+| Payung susun | Payung kebesaran menandai kedudukan pemiliknya | Dua di sisi periuk milik raja lama, satu di atas penjaga saat ia dinobatkan |
+| Mahkota, praba tujuh helai, kain dodot, sabuk timang, kalung susun | Busana kebesaran raja | Tanda permainan sudah tamat. Dikenakan di halaman judul, penobatan, dan Gelanggang Tanpa Akhir, tidak pernah di dalam babak cerita |
 | Bilah keris berluk | Pusaka | Batang nyawa, pemain dan bos |
 
 ## Warna
@@ -57,7 +62,7 @@ Teks HUD 18 satuan pada lebar 1280 (27 px pada 1080p). Percakapan 30 satuan (45 
 
 ## Gerak
 
-Satu peralihan besar (kipas) dan teks jurus. Selebihnya gerak hanya menjawab tindakan pemain: lembar tertarik, tenaga terisi, kombo menghentak. `prefers-reduced-motion` mengganti kipas dengan pudar biasa.
+Satu peralihan besar (kipas) dan teks jurus. Pengecualiannya satu: penobatan, adegan 17 detik di akhir cerita yang bisa dilewati kapan saja. Selebihnya gerak hanya menjawab tindakan pemain: lembar tertarik, tenaga terisi, kombo menghentak. `prefers-reduced-motion` mengganti kipas dengan pudar biasa.
 
 ## Tata letak
 
