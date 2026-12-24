@@ -6,18 +6,26 @@ export type HeroId = keyof typeof PENJAGA;
 export const HEROES = Object.keys(PENJAGA) as HeroId[];
 
 export type AjianId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
-export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | 'bhayangkara' | Bos;
-export type Bos = 'arok' | 'gajahmada' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'lampir';
+export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | 'bhayangkara' | 'buaya' | Bos;
+export type Bos = 'arok' | 'gajahmada' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'lampir' | 'cengkar';
 /** Pusaka yang direbut dari tiap tokoh. */
-export const HADIAH: Record<Bos, PusakaId> = { arok: 'gandring', gajahmada: 'palapa', siliwangi: 'kujang', penangsang: 'kober', sutawijaya: 'plered', lampir: 'pecut' };
-/** Ajian yang ikut berpindah tangan: ajian yang tadi dipakai tokoh itu melawanmu. */
-export const WARISAN: Record<Bos, AjianId> = { arok: 5, gajahmada: 4, siliwangi: 6, penangsang: 9, sutawijaya: 11, lampir: 8 };
+export const HADIAH: Record<Bos, PusakaId> = { arok: 'gandring', gajahmada: 'palapa', siliwangi: 'kujang', penangsang: 'kober', sutawijaya: 'plered', lampir: 'pecut', cengkar: 'mahkota' };
+/** Pusaka yang dikenakan, bukan digenggam: tidak ikut urutan ganti senjata. */
+export const DIKENAKAN: ReadonlySet<PusakaId> = new Set<PusakaId>(['mahkota']);
+/** Gelar bagi yang mengalahkan Prabu Dewata Cengkar. */
+export const GELAR = 'Sakti Mandraguna';
+/** Pusaka terakhir yang bisa digenggam. */
+export const genggaman = (punya: readonly PusakaId[]): PusakaId => punya.filter((q) => !DIKENAKAN.has(q)).at(-1) ?? 'lurus';
+/** Ajian yang ikut berpindah tangan: ajian yang tadi dipakai tokoh itu melawanmu. Prabu Dewata Cengkar tidak punya ilmu, hanya lapar. */
+export const WARISAN: Partial<Record<Bos, AjianId>> = { arok: 5, gajahmada: 4, siliwangi: 6, penangsang: 9, sutawijaya: 11, lampir: 8 };
 /** Semua tokoh, menurut urutan ceritanya. */
 export const TOKOH = Object.keys(HADIAH) as Bos[];
 /** Punggawa: lawan bernama di tengah babak. Lebih liat, tidak mudah goyah, lebih rapat menyerang, dan menjaga satu ajian. */
 export const PUNGGAWA = { hp: 3.2, poise: 48, jeda: 0.7 };
 /** Musuh sakti bangkit sekali bila rebah di tanah: berapa detik raganya diam (`lama` untuk punggawa), dan bagian nyawa yang kembali. `lampir`: bagian nyawa Mak Lampir sendiri saat ia menolak mati. */
 export const BANGKIT = { lama: 2.4, rontek: 3, nyawa: 0.5, lampir: 0.3 };
+/** Prabu Dewata Cengkar: nyawa yang ia pulihkan dari satu gigitan, dan pukulan periuk yang ditendang balik kepadanya. */
+export const LAHAP = { nyawa: 45, periuk: 46 };
 /** Kilat di ujung Pecut Amarasuli: menyambar sekitar sasaran tiap tebasan berat. */
 export const KILAT = { jari: 175, dmg: 13 };
 /** Musuh menguat tiap babak, seiring naiknya kesaktian pemain. */
@@ -69,6 +77,7 @@ export const PUSAKA: Record<PusakaId, { name: string; dmg: number; speed: number
   kober: { name: 'Keris Setan Kober', dmg: 0.85, speed: 1.25, reach: 1, color: '#9a4dff', core: '#f1d8ff', desc: 'Cepat dan haus. Bayangannya menebas dua kali, dan makin tajam saat pemegangnya terluka.' },
   plered: { name: 'Tombak Kiai Plered', dmg: 1.05, speed: 0.88, reach: 1.38, color: '#4fc3ff', core: '#ffffff', desc: 'Ujung tombak melukai lebih dalam. Jurus Pacu Kuda kini terbuka untuk semua pusaka.' },
   pecut: { name: 'Pecut Amarasuli', dmg: 0.88, speed: 0.96, reach: 1.5, color: '#fff07a', core: '#ffffff', desc: 'Cambuk terpanjang. Tebasan ringan menarik musuh mendekat, tebasan berat meledakkan kilat, dan yang rebah olehnya tidak bangkit lagi.' },
+  mahkota: { name: 'Mahkota Medang', dmg: 1, speed: 1, reach: 1, color: '#ffcf5a', core: '#fffbe0', desc: 'Dikenakan, bukan digenggam. Dengan mahkota ini kau bergelar Sakti Mandraguna dan boleh mendirikan kerajaanmu sendiri.' },
 };
 
 export const PACU = { name: 'Pacu Kuda', cost: 40, duration: 4, speed: 620 };
@@ -132,6 +141,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   bhayangkara: { name: 'Bhayangkara', hp: 60, w: 50, h: 198, speed: 165, range: 195, poise: 0, rest: 1.35, perisai: true, strikes: [{ wind: 0.54, windClip: 'windB', clip: 'hitB', dur: 0.46, a0: 0.06, a1: 0.17, box: [10, -164, 226, -114], dmg: 10, kb: 260, lunge: 360 }, { wind: 0.5, windClip: 'windA', clip: 'hitA', dur: 0.5, a0: 0.07, a1: 0.17, box: [-10, -180, 180, -10], dmg: 11, kb: 300, lunge: 300, arc: arcA(168, 30) }] },
   banaspati: { name: 'Banaspati', hp: 34, w: 60, h: 70, speed: 210, range: 330, poise: 0, rest: 1.7, fly: true, strikes: [] },
   maung: { name: 'Maung Sancang', hp: 50, w: 92, h: 104, speed: 250, range: 270, poise: 0, rest: 1.25, beast: true, strikes: [{ wind: 0.55, windClip: 'windB', clip: 'hitB', dur: 0.56, a0: 0.05, a1: 0.32, box: [-20, -118, 96, 0], dmg: 11, kb: 280, lunge: 860 }] },
+  buaya: { name: 'Buaya Muara', hp: 54, w: 118, h: 64, speed: 215, range: 250, poise: 0, rest: 1.3, beast: true, strikes: [{ wind: 0.56, windClip: 'windB', clip: 'hitB', dur: 0.56, a0: 0.05, a1: 0.28, box: [0, -72, 132, 0], dmg: 11, kb: 270, lunge: 800 }] },
   rontek: { name: 'Buto Rontek', hp: 130, w: 86, h: 240, speed: 96, range: 175, poise: 55, rest: 1.4, strikes: [
     { wind: 0.7, windClip: 'windA', clip: 'hitA', dur: 0.6, a0: 0.09, a1: 0.2, box: [-20, -220, 200, 0], dmg: 15, kb: 420, lunge: 260, arc: arcA(168, 40) },
     { wind: 0.85, windClip: 'windSlam', clip: 'hitSlam', dur: 0.8, a0: 0.1, a1: 0.22, box: [-90, -150, 230, 20], dmg: 18, kb: 380, lunge: 60, heavy: true }] },
@@ -159,4 +169,14 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     { wind: 0.4, windClip: 'windA', clip: 'hitA', dur: 0.26, a0: 0.05, a1: 0.14, box: [-20, -220, 195, 0], dmg: 13, kb: 170, lunge: 470, arc: arcA(176, 46) },
     { wind: 0.16, windClip: 'windB', clip: 'hitB', dur: 0.26, a0: 0.05, a1: 0.14, box: [0, -176, 232, -114], dmg: 13, kb: 170, lunge: 620 },
     { wind: 0.34, windClip: 'windSlam', clip: 'hitSlam', dur: 0.56, a0: 0.09, a1: 0.22, box: [-70, -230, 226, 20], dmg: 20, kb: 470, lunge: 280, heavy: true, arc: { r: 196, from: 262, to: 50, w: 62, cx: 10, cy: -114 } }] },
+  cengkar: { name: 'Prabu Dewata Cengkar', title: 'Raja Medang Kamulan', hp: 1660, w: 86, h: 262, speed: 200, range: 205, poise: 155, boss: true, rest: 0.66, strikes: [
+    { wind: 0.46, windClip: 'windA', clip: 'hitA', dur: 0.32, a0: 0.06, a1: 0.17, box: [-30, -260, 222, 0], dmg: 13, kb: 220, lunge: 440, arc: arcA(204, 54) },
+    { wind: 0.22, windClip: 'windB', clip: 'hitB', dur: 0.32, a0: 0.05, a1: 0.16, box: [0, -210, 246, -114], dmg: 13, kb: 220, lunge: 560 },
+    { wind: 0.4, windClip: 'windSlam', clip: 'hitSlam', dur: 0.66, a0: 0.1, a1: 0.24, box: [-80, -270, 250, 20], dmg: 20, kb: 500, lunge: 240, heavy: true, arc: { r: 226, from: 262, to: 50, w: 70, cx: 10, cy: -126 } }] },
 };
+
+/** Wujud kedua Prabu Dewata Cengkar, sesudah kain Aji Saka menyeretnya ke laut. Rendah dan panjang: tebasan ringan mudah kena, tetapi gigitannya menjangkau jauh. */
+export const BAJUL: EnemyDef = { name: 'Bajul Putih', title: 'Prabu Dewata Cengkar', hp: 1660, w: 176, h: 112, speed: 215, range: 215, poise: 165, boss: true, rest: 0.66, strikes: [
+  { wind: 0.46, windClip: 'angkat', clip: 'gigit', dur: 0.36, a0: 0.05, a1: 0.17, box: [20, -122, 214, -8], dmg: 14, kb: 250, lunge: 520 },
+  { wind: 0.24, windClip: 'angkat', clip: 'gigit', dur: 0.34, a0: 0.05, a1: 0.16, box: [20, -122, 214, -8], dmg: 13, kb: 220, lunge: 560 },
+  { wind: 0.46, windClip: 'nganga', clip: 'terkam', dur: 0.62, a0: 0.05, a1: 0.24, box: [0, -176, 240, 0], dmg: 20, kb: 480, lunge: 820, heavy: true }] };

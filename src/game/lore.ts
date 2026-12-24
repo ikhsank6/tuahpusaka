@@ -1,10 +1,10 @@
 import type { AjianId, Bos } from './data.ts';
 import type { PusakaId } from '../gfx/keris.ts';
 
-export type Who = 'narator' | 'hero' | 'hayamwuruk' | 'datuk' | 'siti' | Bos;
+export type Who = 'narator' | 'hero' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', arok: 'Bayangan Ken Arok', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', arok: 'Bayangan Ken Arok', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
@@ -107,9 +107,45 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'datuk', text: 'Aku terlambat, Siti. Kali ini kita pulang bersama.', mood: 'calm', dir: 'gentle' },
     { who: 'narator', text: 'Kisah ini cerita rakyat Minangkabau yang menyeberang ke Jawa. Versinya lebih dari satu.', dir: 'hushed' },
   ],
+  introMedang: [
+    { who: 'narator', text: 'Medang Kamulan. Dalam dongeng Jawa, inilah kerajaan yang pertama. Kampungnya kosong.', dir: 'hushed' },
+    { who: 'hero', text: 'Rumah sebanyak ini, dan tidak satu pun berasap.', mood: 'calm' },
+  ],
+  sakaTemu: [
+    { who: 'ajisaka', text: 'Jangan masuk lebih jauh. Prabu Dewata Cengkar memakan seorang rakyatnya tiap hari, dan kini kampung ini habis.', mood: 'calm', dir: 'grave' },
+    { who: 'hero', text: 'Tidak ada yang melawan?', mood: 'calm' },
+    { who: 'ajisaka', text: 'Aku hanya meminta tanah selebar kain kepalaku. Ia tertawa dan setuju. Kain itu terus melebar sampai ia tercebur ke laut selatan.', mood: 'calm', dir: 'calm' },
+    { who: 'ajisaka', text: 'Kini ia naik lagi. Kubentangkan kainku untukmu. Buat ia mundur, dan biarkan kainnya bekerja.', mood: 'calm', dir: 'firm' },
+    { who: 'ajisaka', text: 'Satu lagi. Kalau ia menggelindingkan periuk dapurnya, pukul balik.', mood: 'calm', dir: 'dry' },
+  ],
+  cengkarBefore: [
+    { who: 'cengkar', text: 'Enam pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
+    { who: 'hero', text: 'Kampungmu kosong, Dewata Cengkar. Kau raja atas siapa?', mood: 'angry' },
+    { who: 'cengkar', text: 'Atas perutku! Kemari!', mood: 'shout', dir: 'roaring' },
+  ],
+  cengkarMid: [{ who: 'narator', text: 'Kain itu menyeretnya ke laut. Yang naik kembali bukan lagi manusia, melainkan buaya putih.', dir: 'urgent' }],
+  cengkarAfter: [
+    { who: 'cengkar', text: 'Laut itu dingin. Baru sekarang... aku kenyang.', mood: 'hurt', dir: 'weak' },
+    { who: 'ajisaka', text: 'Kainku berhenti melebar di kakimu. Sejauh itulah tanahmu sekarang.', mood: 'calm', dir: 'warm' },
+    { who: 'hero', text: 'Aku penjaga pusaka, bukan raja.', mood: 'calm' },
+    { who: 'ajisaka', text: 'Enam pusaka ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
+    { who: 'narator', text: 'Dalam dongengnya, Aji Saka sendiri yang naik takhta. Di sini ia menyerahkannya kepadamu.', dir: 'hushed' },
+  ],
+  // Pendirian kerajaan, dibacakan di atas adegannya.
+  pendirian: [
+    { who: 'narator', text: 'Hutan di tepi laut dibuka. Kali ini tidak ada yang dikorbankan.', dir: 'warm' },
+    { who: 'narator', text: 'Enam pusaka disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
+    { who: 'narator', text: 'Kerajaan itu diberi nama Tuah.', dir: 'proud' },
+  ],
 };
+/** Baris yang belum punya rekaman. Permainan menampilkan teksnya tanpa suara. */
+const bertiga = (baris: string) => ['panji', 'ratri', 'jaka'].map((h) => `${h}-${baris}`);
+export const BISU: ReadonlySet<string> = new Set<string>([
+  ...bertiga('introMedang-1'), 'sakaTemu-0', ...bertiga('sakaTemu-1'), 'sakaTemu-2', 'sakaTemu-3', 'sakaTemu-4', 'cengkarBefore-0', ...bertiga('cengkarBefore-1'),
+  'cengkarAfter-0', ...bertiga('cengkarAfter-2'), 'cengkarAfter-3', 'cengkarAfter-4', 'pendirian-0', 'pendirian-1', 'kitab-cengkar', 'kitab-aksara', 'kitab-mahkota',
+]);
 
-export type Basis = 'Naskah' | 'Babad dan tutur' | 'Lakon wayang' | 'Tradisi lisan';
+export type Basis = 'Naskah' | 'Babad dan tutur' | 'Lakon wayang' | 'Tradisi lisan' | 'Karangan kami';
 export interface Entry { id: string; name: string; basis: Basis; text: string; play: string; source: string; /** Catatan sekali baca saat melewati prasastinya. */ singkat?: string; pusaka?: PusakaId; ajian?: AjianId }
 
 /** Isi prasasti di dalam babak sekaligus Kitab Pusaka di menu. */
@@ -158,6 +194,18 @@ export const KITAB: Entry[] = [
     text: 'Dalam cerita populer, cambuk ini senjata yang ditakuti Mak Lampir. Namanya kami dapat dari cerita itu; sumber tertulisnya belum kami temukan. Di sini ia dititipkan Datuk Panglima Kumbang, dan bagian itu karangan kami.',
     singkat: 'Yang rebah oleh cambuk ini tidak akan bangkit lagi.',
     play: 'Tebasan ringan menarik musuh mendekat. Tebasan berat meledakkan kilat di ujungnya. Mak Lampir pun tidak sempat bangkit olehnya.', source: 'Cerita populer; belum ada sumber tertulis yang kami temukan' },
+  { id: 'cengkar', name: 'Prabu Dewata Cengkar', basis: 'Tradisi lisan',
+    text: 'Dalam dongeng Aji Saka, raja Medang Kamulan ini tanpa sengaja memakan daging manusia, lalu ketagihan. Patihnya harus mencari korban tiap hari. Aji Saka datang dan meminta tanah selebar kain kepalanya. Kain itu terus melebar sampai sang raja tercebur ke laut selatan dan menjelma buaya putih. Dongeng ini belum ditemukan dalam naskah Jawa Kuno.',
+    singkat: 'Raja yang memakan rakyatnya, dikalahkan selembar kain kepala.',
+    play: 'Periuknya bisa kaupukul balik. Sesudah ia menjadi buaya, ikuti riak airnya dan menyingkir sebelum ia mencaplok.', source: 'Dongeng Aji Saka lewat Wikipedia dan Good News From Indonesia' },
+  { id: 'aksara', name: 'Hanacaraka', basis: 'Tradisi lisan',
+    text: 'Aji Saka berpesan kepada Sembada agar kerisnya tidak diserahkan kepada siapa pun selain dirinya, lalu mengutus Dora mengambilnya. Keduanya setia, keduanya bertarung, dan keduanya gugur. Menurut dongeng, dua puluh aksara Jawa disusun untuk mengenang mereka. Para ahli menelusurinya ke aksara Kawi, yang jauh lebih tua daripada dongengnya.',
+    singkat: 'Dua abdi sama setia dan gugur bersama. Dari mereka lahir dua puluh aksara.',
+    play: 'Kedua puluh aksara itu tertenun di tepi kain Aji Saka. Makin lemah sang raja, makin lebar kainnya.', source: 'Dongeng Aji Saka lewat Museum Sonobudoyo dan Good News From Indonesia' },
+  { id: 'mahkota', name: 'Mahkota Medang', basis: 'Karangan kami', pusaka: 'mahkota',
+    text: 'Dongeng Aji Saka tidak menyebut mahkota Medang; benda ini karangan kami. Bentuknya mengikuti mahkota tinggi berukir dan perhiasan raja dalam lukisan populer Prabu Siliwangi. Gelar Sakti Mandraguna berarti berkesaktian luar biasa.',
+    singkat: 'Bukan senjata. Yang memakainya boleh mendirikan kerajaannya sendiri.',
+    play: 'Kau tidak menggenggamnya. Kesaktianmu mencapai puncak, dan kau boleh mendirikan kerajaan.', source: 'Karangan kami; arti mandraguna dari KBBI' },
   { id: 'geni', name: 'Segara Geni', basis: 'Tradisi lisan', ajian: 1,
     text: 'Artinya lautan api. Nama ini beredar dalam cerita kesaktian Jawa. Kami belum menemukan naskah lama yang memuatnya.',
     play: 'Api menjalar di tanah ke arah hadapmu, lalu tinggal dan membakar.', source: 'Belum ada sumber tertulis yang kami temukan' },

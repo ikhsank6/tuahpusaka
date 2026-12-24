@@ -13,7 +13,7 @@ const JAUH: Bahan = { bata: ['#8a3f58', '#a84f58', '#c46a5c'], rim: '#ffd9a0', a
 const u = (t: number, a: number, b: number) => clamp((t - a) / (b - a), 0, 1);
 
 /** Mega mendung: awan batik Cirebon. Lingkaran-lingkaran yang menyatu, lalu pita warna yang sejajar dengan tepinya sampai ke dalam. */
-function mega(c: C2, x: number, y: number, s: number, arah: 1 | -1, pita: readonly string[]) {
+export function mega(c: C2, x: number, y: number, s: number, arah: 1 | -1, pita: readonly string[]) {
   const gumpal: [number, number, number][] = [[-0.16, 0.05, 0.2], [0.04, -0.1, 0.25], [0.3, -0.25, 0.28], [0.62, -0.4, 0.33], [0.98, -0.3, 0.29], [1.26, -0.13, 0.25], [1.5, 0.03, 0.2], [1.24, 0.08, 0.19], [0.98, 0.04, 0.24], [0.7, 0.08, 0.22], [0.42, 0.05, 0.23], [0.16, 0.08, 0.2], [0.62, -0.12, 0.34], [0.92, -0.08, 0.32], [0.34, -0.05, 0.3]]; for (let i = 0; i < 16; i++) gumpal.push([-0.28 - i * 0.066, 0.09 + Math.sin(i * 0.3) * 0.05, 0.165 * (1 - i / 16.5)]);
   c.save(); c.translate(x, y); c.scale(s * arah, s); pita.forEach((w, k) => { c.fillStyle = w; c.beginPath(); for (const [a, b, r] of gumpal) { const q = r - k * 0.025; if (q > 0.004) { c.moveTo(a + q, b); c.arc(a, b, q, 0, TAU); } } c.fill(); }); c.restore();
 }

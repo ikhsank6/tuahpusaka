@@ -42,7 +42,7 @@ function berkas(c: C2, t: number, k: number, warna: string) {
   c.restore();
 }
 
-/** Tanda kesaktian tiap pusaka, digambar di belakang bilahnya: api kutukan, surya Majapahit, maung bodas, api sukma, tusukan cahaya, kilat. */
+/** Tanda kesaktian tiap pusaka, digambar di belakang bilahnya: api kutukan, surya Majapahit, maung bodas, api sukma, tusukan cahaya, kilat, mandala mahkota. */
 function kesaktian(c: C2, id: PusakaId, t: number, k: number, miring: number, warna: string, inti: string) {
   c.save(); c.globalAlpha = k; const g = c.createRadialGradient(0, 0, 10, 0, 0, 210); g.addColorStop(0, warna); g.addColorStop(1, 'rgba(0,0,0,0)');
   c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = k * 0.42; c.fillStyle = g; c.beginPath(); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + t * 0.14, w = i % 2 ? 0.07 : 0.13, r = i % 2 ? 150 : 210; c.moveTo(0, 0); c.lineTo(Math.cos(a - w) * r, Math.sin(a - w) * r); c.lineTo(Math.cos(a + w) * r, Math.sin(a + w) * r); } c.fill(); c.restore();
@@ -54,6 +54,8 @@ function kesaktian(c: C2, id: PusakaId, t: number, k: number, miring: number, wa
   }
   if (id === 'kujang') { c.save(); c.translate(-8 + (1 - k) * -90, 66 + Math.sin(t * 1.6) * 3); c.scale(0.9, 0.9); tiger(c, t * 0.5, 0.62 * k); c.restore(); }
   if (id === 'plered') { c.save(); c.rotate(miring); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const u = (t * 0.7 + i * 0.37) % 1, y = (i - 4) * 13, x = lerp(-230, 190, u), p = 70 + (i * 41 % 60); const s = c.createLinearGradient(x - p, 0, x, 0); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, i % 2 ? inti : warna); c.globalAlpha = k * Math.sin(u * Math.PI) * 0.8; c.fillStyle = s; c.beginPath(); c.moveTo(x - p, y); c.lineTo(x - 8, y - 3); c.lineTo(x, y); c.lineTo(x - 8, y + 3); c.fill(); } c.restore(); }
+  if (id === 'mahkota') for (const [n, r, w, arah] of [[16, 142, 0.15, 0.12], [8, 112, 0.25, -0.16]] as const) { // teratai emas bersusun, berputar berlawanan arah; ujungnya berhenti sebelum kolom rincian
+    c.save(); c.rotate(t * arah); c.lineJoin = 'round'; for (let i = 0; i < n; i++) { c.rotate(TAU / n); const p = new Path2D(`M0 ${-r * 0.5}C${r * w} ${-r * 0.62} ${r * w} ${-r * 0.86} 0 ${-r}C${-r * w} ${-r * 0.86} ${-r * w} ${-r * 0.62} 0 ${-r * 0.5}Z`); c.fillStyle = n > 8 ? '#c98a2a' : '#8e2a22'; c.fill(p); c.lineWidth = 2.6; c.strokeStyle = n > 8 ? '#6a3412' : '#ffcf5a'; c.stroke(p); } c.restore(); }
   if (id === 'pecut') { const r = rng(Math.floor(t * 11) + 3); c.lineJoin = c.lineCap = 'round'; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + r() * 1.2, n = 5, far = 120 + r() * 70; const jalur = new Path2D(); jalur.moveTo(Math.cos(a) * 40, Math.sin(a) * 30); for (let j = 1; j <= n; j++) { const d = 40 + (far - 40) * j / n, b = a + (r() - 0.5) * 0.34; jalur.lineTo(Math.cos(b) * d, Math.sin(b) * d * 0.9); } c.globalAlpha = k * 0.9; c.strokeStyle = '#c98a12'; c.lineWidth = 9; c.stroke(jalur); c.strokeStyle = inti; c.lineWidth = 4; c.stroke(jalur); } }
   c.restore();
 }
@@ -74,14 +76,14 @@ function bilik(W: number, H: number, S: number, lantai: number): HTMLCanvasEleme
 export class BukaPeti {
   private latar: HTMLCanvasElement | null = null; private kunci = ''; private gambarPusaka = document.createElement('canvas');
   private id: PusakaId; private tingkat: number; private jumlah: number; private kilat: boolean;
-  constructor(id: PusakaId, tingkat: number, jumlah: number, kilat: boolean) { this.id = id; this.tingkat = tingkat; this.jumlah = jumlah; this.kilat = kilat; const k = this.gambarPusaka; k.width = 900; k.height = bertangkai(id) ? 220 : id === 'kujang' || id === 'pecut' ? 390 : 270; pusakaIcon(k, id); }
+  constructor(id: PusakaId, tingkat: number, jumlah: number, kilat: boolean) { this.id = id; this.tingkat = tingkat; this.jumlah = jumlah; this.kilat = kilat; const k = this.gambarPusaka; k.width = 900; k.height = bertangkai(id) ? 220 : id === 'mahkota' ? 840 : id === 'kujang' || id === 'pecut' ? 390 : 270; pusakaIcon(k, id); }
 
   /** `ruang`: lebar yang tersisa untuk adegan di sebelah kiri rincian. */
   gambar(cv: HTMLCanvasElement, W: number, H: number, ruang: number, t: number, dt: number, a: Actor) {
     const dpr = Math.min(2, devicePixelRatio), pw = Math.round(W * dpr), ph = Math.round(H * dpr); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     const S = Math.min(H / 436, ruang / 432), lantai = Math.round(H * 0.885), c = cv.getContext('2d')!, { color, core } = PUSAKA[this.id], kunci = `${pw}x${ph}x${ruang}`; if (this.kunci !== kunci) { this.kunci = kunci; this.latar = bilik(pw, ph, S * dpr, lantai * dpr); }
     const u = clamp((t - SAAT.buka) / 0.5, 0, 1), buka = u < 1 ? easeOutBack(u) * smooth(Math.min(1, u * 2.5)) : 1, sinar = smooth(clamp((t - SAAT.buka) / 0.55, 0, 1)), kejut = t > SAAT.buka ? Math.exp(-(t - SAAT.buka - 0.12) * 7) * Math.min(1, (t - SAAT.buka) * 9) : 0, celah = clamp((t - 0.25) / 0.4, 0, 1) * (1 - sinar);
-    const hx = -94, px = 66, naik = easeOut(clamp((t - SAAT.naik) / 0.8, 0, 1)), tampak = smooth(clamp((t - SAAT.nama + 0.25) / 0.5, 0, 1)), tumbuh = clamp((t - SAAT.helai) / 0.42, 0, 1), tiang = bertangkai(this.id), miring = tiang ? -0.5 : -0.42, py = lerp(-T + 26, tiang ? -262 : -254, naik) + Math.sin(t * 1.7) * 4 * naik;
+    const hx = -94, px = 66, naik = easeOut(clamp((t - SAAT.naik) / 0.8, 0, 1)), tampak = smooth(clamp((t - SAAT.nama + 0.25) / 0.5, 0, 1)), tumbuh = clamp((t - SAAT.helai) / 0.42, 0, 1), tiang = bertangkai(this.id), miring = this.id === 'mahkota' ? 0 : tiang ? -0.5 : -0.42, py = lerp(-T + 26, tiang ? -262 : -254, naik) + Math.sin(t * 1.7) * 4 * naik;
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.latar!, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.translate(ruang * 0.5 + 12 * S, lantai + 10 * S); c.scale(S, S);
     glow(c, px, -T, 330 + kejut * 120, color, 0.5 * sinar + kejut * 0.4); glow(c, px, py, 380, color, 0.34 * tampak);
     // cahaya yang jatuh di lantai
@@ -90,7 +92,7 @@ export class BukaPeti {
     c.save(); c.translate(px, 0); petiTutup(c, buka, core); c.restore();
     c.save(); c.translate(px, -T); berkas(c, t, sinar * (1 - 0.45 * tampak), core); if (celah > 0) { c.fillStyle = core; c.globalAlpha = celah * (0.75 + Math.sin(t * 38) * 0.25); c.fillRect(-L - 4, -5, 2 * L + 4, 3.4); glow(c, -L * 0.4, -4, 90 * celah, color, 0.7); } c.restore();
     // pusaka terbaring memanjang ke dalam peti, lalu berputar menghadap kita saat naik
-    if (naik > 0) { const k = this.gambarPusaka, w = tiang ? 330 : this.id === 'pecut' ? 236 : 262, h = w * k.height / k.width; c.save(); c.translate(px, py); c.rotate(miring * smooth(naik)); c.scale(lerp(0.14, 1, smooth(clamp((t - SAAT.naik - 0.1) / 0.62, 0, 1))), 1); if (this.id === 'kober') for (const s of [-1, 1]) { c.globalAlpha = 0.3 * tampak; c.drawImage(k, -w / 2 + s * (16 + Math.sin(t * 2.3) * 7), -h / 2 + s * 9, w, h); } c.globalAlpha = 1; c.drawImage(k, -w / 2, -h / 2, w, h); c.restore(); }
+    if (naik > 0) { const k = this.gambarPusaka, w = tiang ? 330 : this.id === 'mahkota' ? 178 : this.id === 'pecut' ? 236 : 262, h = w * k.height / k.width; c.save(); c.translate(px, py); c.rotate(miring * smooth(naik)); c.scale(lerp(0.14, 1, smooth(clamp((t - SAAT.naik - 0.1) / 0.62, 0, 1))), 1); if (this.id === 'kober') for (const s of [-1, 1]) { c.globalAlpha = 0.3 * tampak; c.drawImage(k, -w / 2 + s * (16 + Math.sin(t * 2.3) * 7), -h / 2 + s * 9, w, h); } c.globalAlpha = 1; c.drawImage(k, -w / 2, -h / 2, w, h); c.restore(); }
     c.save(); c.translate(px, 0); petiBadan(c, sinar); c.restore();
     // penjaga
     const gerak = t < SAAT.buka + 1.05 ? 'bukaPeti' : 'pandang'; a.update(gerak, gerak === 'pandang' ? t - SAAT.buka - 1.05 : clamp(t - 0.05, 0, 1.7), hx, 0, 1, dt, -40 - 240 * (kejut + sinar * 0.3) - Math.sin(t * 0.9) * 40);

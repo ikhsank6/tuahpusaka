@@ -39,7 +39,7 @@ export function bara(c: C2, t: number, u: number) {
 }
 const SABIT = new Path2D('M-34,0 C4,-14 22,-62 10,-122 C44,-84 54,-26 34,0Z');
 /** Gaung tawa yang menjalar di tanah: tiga sabit suara, yang terdepan paling pekat. */
-export function gaung(c: C2, d: number, t: number, sisa: number) {
-  c.scale(d, 1); const k = clamp(t * 9, 0, 1) * clamp(sisa * 5, 0, 1); glow(c, 0, -56, 130, 'rgba(255,90,130,.6)', k);
-  for (let i = 2; i >= 0; i--) { c.save(); c.translate(-i * 34, 0); const s = (1 - i * 0.17) * (0.94 + Math.sin(t * 26 + i) * 0.06); c.scale(s, s * k); c.globalAlpha = 1 - i * 0.3; c.strokeStyle = INK; c.lineWidth = 6; c.lineJoin = 'round'; c.stroke(SABIT); c.fillStyle = '#ff5f86'; c.fill(SABIT); c.save(); c.clip(SABIT); c.translate(12, 4); c.fillStyle = '#ffe3ea'; c.fill(SABIT); c.restore(); c.restore(); }
+export function gaung(c: C2, d: number, t: number, sisa: number, warna = '#ff5f86', rgb = '255,90,130') {
+  c.scale(d, 1); const k = clamp(t * 9, 0, 1) * clamp(sisa * 5, 0, 1); glow(c, 0, -56, 130, `rgba(${rgb},.6)`, k);
+  for (let i = 2; i >= 0; i--) { c.save(); c.translate(-i * 34, 0); const s = (1 - i * 0.17) * (0.94 + Math.sin(t * 26 + i) * 0.06); c.scale(s, s * k); c.globalAlpha = 1 - i * 0.3; c.strokeStyle = INK; c.lineWidth = 6; c.lineJoin = 'round'; c.stroke(SABIT); c.fillStyle = warna; c.fill(SABIT); c.save(); c.clip(SABIT); c.translate(12, 4); c.fillStyle = '#ffe3ea'; c.fill(SABIT); c.restore(); c.restore(); }
 }

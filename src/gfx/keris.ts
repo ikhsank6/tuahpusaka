@@ -1,8 +1,9 @@
 import { TAU } from '../core/math.ts';
 import { INK, cel, col, isOverride, limbPath, mat, poly } from './ink.ts';
+import { drawMahkota } from './mahkota.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut';
+export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'mahkota';
 
 /** Pusaka bertangkai panjang; ukuran gambar dan gerak menangnya berbeda dari bilah genggam. */
 export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa';
@@ -153,6 +154,7 @@ export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'plered') return drawPlered(ctx, t, power);
   if (id === 'palapa') return drawPalapa(ctx, t, power);
   if (id === 'pecut') return pendar ? drawGagang(ctx, t) : drawGulungan(ctx, t, power);
+  if (id === 'mahkota') return drawMahkota(ctx);
   const k = PUSAKA_LOOK[id], p = blade(id);
   if (id !== 'lurus') halo(ctx, p, k.glow, t, power);
   cel(ctx, p, mat(k.lit, k.shade), 2, 0, -3);

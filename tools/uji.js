@@ -16,3 +16,21 @@ export async function laga(stage, i, g = 0, pusaka = [], ajian = [1]) {
 export const diam = () => { t.R.frame = () => {}; }, lanjut = () => { delete t.R.frame; };
 export const beku = (s = 8) => { t.w.hitstop = s; };
 Object.assign(window, { tunggu, sampai, masuk, tokoh, laga, diam, lanjut, beku });
+/** Lembar kontak: potret arena tiap `jeda` md sebanyak `n`, disusun `kolom` ke samping dan ditempel di atas layar. `f` dipanggil sebelum tiap potret. */
+export async function deret(n = 9, jeda = 250, kolom = 3, f = () => {}) {
+  document.getElementById('deret')?.remove(); const g = document.createElement('canvas'), L = innerWidth, T = innerHeight, w = L / kolom, h = T / Math.ceil(n / kolom), c = g.getContext('2d'); g.id = 'deret'; g.width = L; g.height = T; g.style.cssText = 'position:fixed;left:0;top:0;z-index:99999';
+  for (let i = 0; i < n; i++) { f(i); await tunggu(jeda); t.R.frame(t.w, 1e-4, false, 1); const s = document.getElementById('scene'), k = Math.max(w / s.width, h / s.height); c.save(); c.beginPath(); c.rect((i % kolom) * w, Math.floor(i / kolom) * h, w - 2, h - 2); c.clip(); c.drawImage(s, (i % kolom) * w + (w - s.width * k) / 2, Math.floor(i / kolom) * h + (h - s.height * k) / 2, s.width * k, s.height * k); c.restore(); }
+  document.body.append(g);
+}
+Object.assign(window, { deret });
+/** Lewati gerbang pembuka sampai halaman judul. */
+export async function judul(hero = 'panji') { for (let i = 0; i < 80 && t.ui.top !== 'judul'; i++) { document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); await tunggu(150); } await tunggu(1300); t.store.hero = hero; t.store.settings.muted = t.snd.muted = true; t.snd.apply(); }
+/** Lewati percakapan yang sedang terbuka. */
+export async function lewat(ms = 4000) { const T = performance.now(); while (performance.now() - T < ms && t.mode === 'talk') { t.input.onPause(); await tunggu(100); } }
+/** Kalahkan tokoh babak ini lewat jalur sungguhan, berhenti di percakapan penutupnya. */
+export async function tamatkan(stage, pusaka = []) {
+  await tokoh(stage, pusaka); const w = t.w, o = { kb: 0, lift: 0, heavy: false, stop: 0, launcher: false, blade: false }, T = performance.now(); let b;
+  while (performance.now() - T < 40000 && !(b?.st === 'dead' && t.mode === 'talk')) { b ??= w.foes.find((e) => e.def.boss); if (t.mode === 'talk') await lewat(); w.p.inv = 1e9; w.p.hp = 100; if (b && t.mode === 'play' && b.st !== 'dead' && b.st !== 'cast' && !w.kebal(b)) w.strikeFoe(b, b.max * 0.2, 1, o); await tunggu(220); }
+  return [t.mode, t.ui.top, b.def.name, b.st];
+}
+Object.assign(window, { judul, lewat, tamatkan });

@@ -155,6 +155,10 @@ export const CLIPS: Record<string, Clip> = {
     { t: 1, p: { lean: -3, chest: -6, head: -14, aF: [16, 74], aB: [30, 92], lF: [-15, -20], lB: [19, 6] } },
   ] },
   pandang: breathe({ lean: -3, chest: -6, head: -14, aF: [16, 74], aB: [30, 92], lF: [-15, -20], lB: [19, 6] }, 1.5),
+  jagaCengkar: breathe({ lean: 6, chest: 6, head: 2, aF: [-34, 22], wpn: 58, aB: [40, 96], lF: [-26, -34], lB: [30, -4] }, 2.4),
+  // Raja yang lapar: lengannya direntang lebar-lebar, lalu ia menerkam sambil menutup kedua tangannya.
+  rentang: { dur: 0.7, keys: [{ t: 0, p: {} }, { t: 0.45, p: { lean: -12, chest: -18, head: -8, aF: [-98, -128], wpn: -150, aB: [100, 135], lF: [-26, -50], lB: [40, -8] }, e: easeOut }, { t: 1, p: { lean: -16, chest: -22, head: -10, aF: [-106, -138], wpn: -160, aB: [106, 143], lF: [-24, -54], lB: [42, -10] } }] },
+  sergap: { dur: 0.5, keys: [{ t: 0, p: { lean: -16, chest: -22, aF: [-106, -138], wpn: -160, aB: [106, 143], ...wide } }, { t: 0.24, p: { lean: 40, chest: 34, head: -22, aF: [48, 84], wpn: 128, aB: [86, 112], ...lunge }, e: snap }, { t: 1, p: { lean: 34, chest: 28, head: -18, aF: [40, 92], wpn: 136, aB: [72, 128], ...lunge } }] },
   jagaLampir: breathe({ lean: 7, chest: 12, head: -10, aF: [24, 46], wpn: 180, aB: [-20, 40], lF: [-12, -22], lB: [16, 2] }, 2), // bertumpu pada tongkat
   tegak: { dur: 3.4, loop: true, keys: [0, 0.5].map((t) => ({ t, p: { lean: -3, chest: -4 - t * 4, head: -4, aF: [62 + t * 2, 88 + t * 2], wpn: 180, aB: [-34, 40], lF: [-16, -20], lB: [20, 8] } })) },
   cheer: { dur: 0.7, keys: [{ t: 0, p: { lean: 6, chest: 4 } }, { t: 0.5, p: { lean: -2, chest: -4, aF: [40, 150], wpn: 196, aB: [-20, 40], lF: [-8, -14], lB: [12, 2] } }, { t: 1, p: { lean: -2, chest: -4, aF: [40, 150], wpn: 196, aB: [-20, 40], lF: [-8, -14], lB: [12, 2] } }] },

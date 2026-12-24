@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>buaya</title><style>body{margin:0;background:#5d7a68}canvas{display:block}</style><canvas id=c></canvas>
+<script type="module">
+// Lembar pose buaya: ?raja=1&anims=idle,angkat:.3,gigit:.12
+import { buaya, sirip } from '../src/gfx/buaya.ts';
+import { drawMahkota } from '../src/gfx/mahkota.ts';
+const q=new URLSearchParams(location.search), c=document.getElementById('c'), x=c.getContext('2d'); c.width=1600;c.height=900;
+const raja=q.get('raja')!=='0', L=(q.get('anims')||'idle,angkat:.3,gigit:.12,nganga:.35,terkam:.18,seru:.6,ekor:.42,ekor:.62,kneel,selam@.55,caplok:.12,sirip').split(','), n=4, m=Math.ceil(L.length/n);
+L.forEach((s,i)=>{const [p,sm]=s.split('@'),[anim,a]=p.split(':'),X=(i%n+.5)*1600/n,Y=(Math.floor(i/n)+.9)*900/m; x.save();x.translate(X,Y);x.scale(.86,.86);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(-200,0,400,3);x.fillStyle='#fff';x.font='16px sans-serif';x.fillText(s,-190,22);
+ if(anim==='sirip')sirip(x,1.2,1,raja);else if(anim==='mahkota')drawMahkota(x);else buaya(x,{anim,a:+(a||0),t:1.1,laju:anim==='run'?200:0,raja,samar:+(sm||0)});x.restore();});
+document.title='ready';
+</script>

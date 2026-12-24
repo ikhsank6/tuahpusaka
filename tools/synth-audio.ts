@@ -272,5 +272,24 @@ laugh.save('tawa', 0.84);
 const crater = new Clip(10);
 crater.noise(0, 10, 0.9, 18, 130, 0.3, 0.1); crater.noise(0, 10, 0.2, 260, 1500, 0.3, 0.1); for (let i = 0; i < 90; i++) crater.noise(random() * 10, 0.012 + random() * 0.03, random() * 0.5, 1300, 7600); for (const t of [1.7, 4.9, 7.8]) crater.noise(t, 1.9, 0.7, 24, 170, 0.7, 1.6);
 crater.save('kawah', 0.17, true);
+// Babak Medang. Laut berdebur tiap beberapa detik; ekor debur terakhir menyambung ke awal putaran.
+const splash = new Clip(1.5);
+splash.drum(0, 62, 1); splash.noise(0, 0.3, 1.3, 120, 3800, 0.004); splash.noise(0.06, 1.3, 1, 500, 7600, 0.05, 3.4); for (let i = 0; i < 24; i++) { const t = 0.18 + random() * 0.95, f = 500 + random() * 1100; splash.tone(t, 0.05, f, 0.22, f * 1.7, 0.004, 3); }
+splash.save('byur', 0.86);
+const jaw = new Clip(0.4); // dua rahang mengatup: kayu tebal, lalu gigi
+jaw.noise(0, 0.09, 0.6, 300, 2400, 0.05, 0.6); jaw.drum(0.085, 118, 1.3); jaw.noise(0.085, 0.05, 1.7, 900, 7800, 0.0006, 6); jaw.noise(0.1, 0.04, 0.9, 1800, 9800, 0.0006, 6); jaw.tone(0.085, 0.12, 300, 0.6, 130);
+jaw.save('gigit', 0.88);
+const growl = new Clip(1.2);
+growl.add(0, 1.1, 0.8, (t, u) => (0.55 + 0.45 * sin(TAU * (24 + 7 * u) * t)) * (sin(TAU * t * (74 - 16 * u)) + 0.6 * sin(TAU * t * (149 - 30 * u) + 1.6 * sin(TAU * 31 * t))), 0.12, 1.6); growl.noise(0, 1, 0.5, 90, 720, 0.12, 1.8);
+growl.save('geram', 0.8);
+const pot = new Clip(1.1); // periuk tembaga: nadanya sengaja sumbang
+for (const [ratio, level] of [[1, 1], [1.38, 0.6], [2.31, 0.5], [3.19, 0.3], [4.62, 0.18]]) pot.tone(0, 0.95 / Math.sqrt(ratio), 233 * ratio, level * 0.6); pot.noise(0, 0.06, 1, 600, 6400, 0.0006, 5); pot.drum(0, 96, 0.8);
+pot.save('periuk', 0.82);
+const swell = new Clip(1.5);
+swell.noise(0, 1.45, 1.1, 60, 900, 0.5, 1.2); swell.noise(0.3, 1.1, 0.8, 700, 6200, 0.3, 2);
+swell.save('ombak', 0.7);
+const shore = new Clip(12);
+shore.noise(0, 12, 0.34, 40, 420, 0.3, 0.1); for (const [t, v] of [[0.4, 1], [4.2, 0.8], [8.1, 0.94]]) { shore.noise(t, 3.6, 0.95 * v, 70, 1100, 1.5, 1.7); shore.noise(t + 1.2, 3.2, 0.5 * v, 1200, 7200, 0.7, 2.4); }
+shore.save('laut', 0.2, true);
 const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

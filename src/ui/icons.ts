@@ -1,3 +1,4 @@
+import { drawMahkota } from '../gfx/mahkota.ts';
 import type { AjianId } from '../game/data.ts';
 import { PUSAKA } from '../game/data.ts';
 import { Actor, type HeroId } from '../gfx/characters.ts';
@@ -21,6 +22,7 @@ export function pusakaIcon(cv: HTMLCanvasElement, id: PusakaId, t = 0, siluet: s
 }
 function lukisPusaka(cv: HTMLCanvasElement, id: PusakaId, t: number) {
   const c = cv.getContext('2d')!, w = cv.width, h = cv.height; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+  if (id === 'mahkota') { const k = Math.min(w / 170, h / 158); c.translate(w / 2, h / 2); c.scale(k, k); drawMahkota(c); return; }
   const span = bertangkai(id) ? 330 : id === 'kujang' ? 150 : 158, s = Math.min(w / (span + 30), h / (id === 'kujang' ? 116 : id === 'pecut' ? 92 : 52)); c.translate(w / 2, h / 2); c.scale(s, s); c.rotate(bertangkai(id) ? -0.06 : -0.12);
   if (bertangkai(id)) c.translate(-44, 0); else if (id === 'kujang') c.translate(-50, -18); else c.translate(-54, 0);
   if (id === 'palapa') { c.save(); c.translate(6, 0); c.scale(0.72, 0.72); drawPerisai(c); c.restore(); } // perisainya ikut, di tengah landean

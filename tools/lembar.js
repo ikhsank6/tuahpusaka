@@ -4,9 +4,9 @@ import { DIALOG } from '/src/game/lore.ts';
 const { ui, store } = window.__tuah, tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
 export function ukurLayar(nama) {
   const f = document.querySelector('.screen:not([hidden])'), akar = document.getElementById('arena').getBoundingClientRect(), masalah = []; const putar = document.documentElement.classList.contains('putar');
-  // Kipas lontar di judul memang menembus tepi layar, jadi yang diukur tulisannya.
+  // Kepala naga di layar akhir dan kipas lontar di judul memang menembus tepi layar, jadi di judul yang diukur tulisannya.
   const judul = f.id === 'judul', kotak = (e) => { if (!judul || !e.matches('button')) return e.getBoundingClientRect(); const s = document.createRange(); s.selectNodeContents(e); return s.getBoundingClientRect(); };
-  if (!judul && (f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1)) masalah.push(`isi ${f.scrollWidth}x${f.scrollHeight} di layar ${f.clientWidth}x${f.clientHeight}`);
+  if (!judul && (f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + (f.id === 'akhir' ? f.clientWidth * 0.012 : 1))) masalah.push(`isi ${f.scrollWidth}x${f.scrollHeight} di layar ${f.clientWidth}x${f.clientHeight}`);
   for (const e of f.querySelectorAll('button, label, h2, h3, p, li, dt, dd, input[type=range], .poros > i')) {
     if (!e.offsetParent) continue; const r = kotak(e); if (!r.width || getComputedStyle(e).clipPath === 'inset(50%)') continue;
     if (r.left < akar.left - 1 || r.top < akar.top - 1 || r.right > akar.right + 1 || r.bottom > akar.bottom + 1) masalah.push(`keluar: ${e.tagName} ${e.textContent.trim().slice(0, 24)}`);
@@ -24,7 +24,9 @@ export async function periksa() {
   ui.push('cara'); for (const b of document.querySelectorAll('#cara [data-id]')) { b.click(); await cek(`cara ${b.dataset.id}`); } ui.back(); ui.push('atur'); await cek('atur'); ui.set('jeda'); await cek('jeda');
   const syarat = [{ nama: 'Tanpa rebah', nilai: '10', ya: false }, { nama: 'Luka di bawah 60', nilai: '1240', ya: false }, { nama: 'Kombo 25', nilai: '182', ya: true }];
   for (const hadiah of ['plered', 'kujang', null]) { ui.end(false, { rank: 'Pendekar', note: 'Gelar Pendekar menunggu: rebah paling banyak sekali, luka di bawah 180.', aksara: 'ꦥꦼꦤ꧀ꦝꦼꦏꦂ', syarat, catat: '31 musuh dikalahkan dalam 14 menit 12 detik.', next: hadiah ? 'jipang' : null, hadiah, ajian: hadiah && 5, muat: hadiah !== 'plered' }); await cek(`akhir ${hadiah}`); }
-  for (const [i, id] of ['gandring', 'palapa', 'kujang', 'kober', 'plered', 'pecut'].entries()) { ui.bukaPeti(id, i + 1, () => {}); ui.terusPeti(); await cek(`peti ${id}`); }
+  ui.end(false, { rank: 'Sakti Mandraguna', note: 'Kau bertarung seperti seorang Pendekar.', aksara: 'ꦱꦏ꧀ꦠꦶꦩꦤ꧀ꦢꦿꦒꦸꦤ', syarat, catat: '31 musuh dikalahkan dalam 14 menit 12 detik.', next: 'gelanggang', tamat: true, hadiah: 'mahkota', ajian: null, muat: true }); await cek('akhir tamat');
+  ui.penobatan(DIALOG.pendirian); for (let i = 0; i < 3; i++) { await cek(`penobatan ${i}`); ui.terusNobat(); ui.terusNobat(); } await cek('penobatan usai');
+  for (const [i, id] of ['gandring', 'palapa', 'kujang', 'kober', 'plered', 'pecut', 'mahkota'].entries()) { ui.bukaPeti(id, i + 1, () => {}); ui.terusPeti(); await cek(`peti ${id}`); }
   ui.end(true, null); await cek('rebah'); ui.endless(7, 9); await cek('gelanggang'); let tinggi = 0, terpanjang = '';
   for (const [id, baris] of Object.entries(DIALOG)) for (const l of baris) { ui.say(l); const m = ukurLayar(`dialog ${id}`), g = document.querySelector('#dialog .helai'); if (g.offsetHeight > tinggi) { tinggi = g.offsetHeight; terpanjang = l.text; } if (m.masalah) h.push(m); }
   ui.set('judul'); diam.remove(); return { dialog: `${tinggi} dari ${document.documentElement.classList.contains('putar') ? innerWidth : innerHeight}: ${terpanjang.slice(0, 40)}`, layar: `${innerWidth}x${innerHeight}`, aman: h.filter((x) => !x.masalah && !x.zoom).length, sisanya: Object.entries(h.filter((x) => x.masalah || x.zoom).reduce((o, { nama, ...x }) => { const k = JSON.stringify(x); (o[k] ??= []).push(nama); return o; }, {})).map(([k, n]) => `${n.length > 3 ? `${n.length} layar, mis. ${n[0]}` : n.join(', ')}: ${k.slice(0, 260)}`), pusaka: store.pusaka.length };

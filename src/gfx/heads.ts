@@ -11,7 +11,7 @@ const FACE = P('M-30,-26 C-24,-52 34,-52 41,-18 C43,-8 40,-2 41,6 C42,18 33,34 2
 const FACE_M = P('M-30,-26 C-24,-52 36,-52 42,-18 C44,-9 41,-3 43,6 C44,20 38,35 27,46 C20,52 10,51 2,46 C-12,37 -22,26 -25,8 Z');
 const EAR = P('M-24,-6 C-36,-14 -39,6 -30,14 C-26,18 -22,14 -21,8 Z');
 
-function eye(ctx: C2, x: number, y: number, w: number, h: number, iris: string, o: HeadOpts, near: boolean, stern: number) {
+export function eye(ctx: C2, x: number, y: number, w: number, h: number, iris: string, o: HeadOpts, near: boolean, stern: number) {
   const ink = col(INK);
   if (o.blink || o.mood === 'hurt') {
     ctx.strokeStyle = ink; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath();
@@ -50,13 +50,13 @@ function eye(ctx: C2, x: number, y: number, w: number, h: number, iris: string, 
   if (near) { ctx.beginPath(); ctx.moveTo(x - w * 1.05, y + h * 0.1); ctx.lineTo(x - w * 1.5, y - h * 0.34); ctx.lineTo(x - w * 0.84, y - h * 0.3); ctx.fill(); }
 }
 
-function brow(ctx: C2, x0: number, y0: number, x1: number, y1: number, w: number, c: string) {
+export function brow(ctx: C2, x0: number, y0: number, x1: number, y1: number, w: number, c: string) {
   ctx.fillStyle = col(c); ctx.beginPath(); ctx.moveTo(x0, y0);
   ctx.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - w, x1, y1);
   ctx.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) + w * 0.5, x0, y0); ctx.fill();
 }
 
-function mouth(ctx: C2, x: number, y: number, o: HeadOpts, w = 9) {
+export function mouth(ctx: C2, x: number, y: number, o: HeadOpts, w = 9) {
   ctx.strokeStyle = col('#5b1f2b'); ctx.lineWidth = 2.4; ctx.lineCap = 'round';
   if (o.mood === 'shout' || o.mood === 'hurt') {
     const m = P(`M${x - w},${y - 3} Q${x},${y - 7} ${x + w},${y - 4} Q${x + w * 0.7},${y + 12} ${x},${y + 12} Q${x - w * 0.8},${y + 11} ${x - w},${y - 3}Z`);
@@ -67,7 +67,7 @@ function mouth(ctx: C2, x: number, y: number, o: HeadOpts, w = 9) {
   }
 }
 
-function faceBase(ctx: C2, skin: Mat, male: boolean, o: HeadOpts) {
+export function faceBase(ctx: C2, skin: Mat, male: boolean, o: HeadOpts) {
   const f = male ? FACE_M : FACE;
   cel(ctx, EAR, skin, 2.6, -2, -2);
   cel(ctx, f, skin, 3, 0, 0);

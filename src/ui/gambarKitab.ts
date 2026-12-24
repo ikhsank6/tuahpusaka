@@ -1,6 +1,8 @@
 import { TAU } from '../core/math.ts';
 import type { Entry } from '../game/lore.ts';
 import { Actor } from '../gfx/characters.ts';
+import { buaya } from '../gfx/buaya.ts';
+import { HANACARAKA } from '../gfx/laut.ts';
 import { INK, cel, mat } from '../gfx/ink.ts';
 import { bertangkai } from '../gfx/keris.ts';
 import { lukisan } from '../gfx/pelaminan.ts';
@@ -11,7 +13,7 @@ const TAMPANG = { keris: 'lurus', mood: 'angry', power: 0, seam: 0 } as const;
 
 /** Gambar pembuka tiap halaman Kitab Pusaka. Semuanya dilukis dari bentuk yang sama dengan yang ada di dalam babak. */
 export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
-  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' ? 560 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : e.id === 'lampir' ? 480 : 360; cv.height = 256;
+  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' ? 560 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : e.id === 'lampir' ? 480 : e.id === 'cengkar' ? 640 : e.id === 'aksara' ? 560 : 360; cv.height = 256;
   if (e.pusaka) { pusakaIcon(cv, e.pusaka); return; }
   if (e.ajian) { cv.width = 256; ajianIcon(cv, e.ajian, INK); return; }
   const c = cv.getContext('2d')!; c.lineJoin = c.lineCap = 'round';
@@ -22,6 +24,13 @@ export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
   else if (e.id === 'bubat') { c.save(); c.translate(150, 250); c.scale(1.24, 1.24); lukisan(c); c.restore(); const a = new Actor('hayamwuruk'); for (let i = 0; i < 40; i++) a.update('berdiri', 0.4, 0, 0, -1, 1 / 40, 0); c.translate(330, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, -1, { ...TAMPANG, mood: 'calm' }); }
   else if (e.id === 'lampir') for (const [id, x, dir] of [['siti', 356, -1], ['lampir', 150, 1]] as const) { // satu orang, sebelum dan sesudah
     const a = new Actor(id); for (let i = 0; i < 40; i++) a.update(id === 'siti' ? 'berdiri' : 'idle', 0.4, 0, 0, dir, 1 / 40, 0); c.save(); c.translate(x, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, dir, { ...TAMPANG, mood: 'calm' }); c.restore();
+  }
+  else if (e.id === 'cengkar') { // satu orang, dua wujud
+    c.save(); c.translate(430, 226); c.scale(0.92, 0.92); buaya(c, { anim: 'idle', a: 0, t: 0.6, laju: 0, raja: true, samar: 0 }); c.restore();
+    const a = new Actor('cengkar'); for (let i = 0; i < 40; i++) a.update('idle', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(136, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, 1, TAMPANG);
+  }
+  else if (e.id === 'aksara') { // lima aksara tiap baris, seperti urutan dongengnya
+    c.fillStyle = '#6b201b'; c.font = '46px "Noto Sans Javanese"'; c.textAlign = 'center'; HANACARAKA.forEach((h, i) => c.fillText(h, 62 + (i % 5) * 109, 58 + Math.floor(i / 5) * 60)); c.strokeStyle = '#b9914f'; c.lineWidth = 3; for (const y of [6, 250]) { c.beginPath(); c.moveTo(10, y); c.lineTo(550, y); c.stroke(); }
   }
   else if (e.id === 'saipi') angin(c);
   else kawung(c);

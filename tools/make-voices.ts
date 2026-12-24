@@ -1,4 +1,5 @@
 // Rekam suara tokoh lewat ElevenLabs. Jalankan: npm run suara
+// Rekam baris tertentu saja: npm run suara -- cengkarMid-0 pendirian-2. Tanpa nama, baris di `BISU` dilewati.
 // Kunci API dibaca dari .env.local dan hanya dipakai di sini; gim memutar berkas jadinya saja.
 // Berkas yang sudah ada dilewati. Untuk merekam ulang satu baris, hapus berkasnya dulu.
 import { execFileSync } from 'node:child_process';
@@ -6,13 +7,13 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { HEROES } from '../src/game/data.ts';
-import { DIALOG, KITAB, SHOUT, SORAK, type Line } from '../src/game/lore.ts';
+import { BISU, DIALOG, KITAB, SHOUT, SORAK, type Line } from '../src/game/lore.ts';
 
 const KUNCI = process.env.ELEVENLABS_API_KEY; if (!KUNCI) throw new Error('ELEVENLABS_API_KEY belum ada di .env.local');
 const API = 'https://api.elevenlabs.io/v1', DIR = join(import.meta.dirname, '../public/audio/suara'), PERIKSA = !process.argv.includes('--tanpa-periksa');
-const SUARA = { narator: 'JBFqnCBsd6RMkjVDRZzb', panji: 'SOYHLrjzK2X1ezoPC6cr', ratri: 'EXAVITQu4vr4xnSDxMaL', jaka: 'IKne3meq5aSn9XLyUdCD', arok: 'pNInz6obpgDQGcFmaJgB', gajahmada: 'nPczCjzI2devNBz1zQrb', hayamwuruk: 'cjVigY5qzO86Huf0OWal', siliwangi: 'pqHfZKP75CvOlQylNhV4', penangsang: 'N2lVS1w4EtoT3dr4eOWO', sutawijaya: 'TX3LPaxmHKxFdv7VOQHJ', lampir: 'pFZP5JQG7iQjIQuC4Bku', datuk: 'onwK4e9ZLuTAKqWW03F9', siti: 'cgSgspJ2msm6clMCkdW9' };
+const SUARA = { narator: 'JBFqnCBsd6RMkjVDRZzb', panji: 'SOYHLrjzK2X1ezoPC6cr', ratri: 'EXAVITQu4vr4xnSDxMaL', jaka: 'IKne3meq5aSn9XLyUdCD', arok: 'pNInz6obpgDQGcFmaJgB', gajahmada: 'nPczCjzI2devNBz1zQrb', hayamwuruk: 'cjVigY5qzO86Huf0OWal', siliwangi: 'pqHfZKP75CvOlQylNhV4', penangsang: 'N2lVS1w4EtoT3dr4eOWO', sutawijaya: 'TX3LPaxmHKxFdv7VOQHJ', lampir: 'pFZP5JQG7iQjIQuC4Bku', datuk: 'onwK4e9ZLuTAKqWW03F9', siti: 'cgSgspJ2msm6clMCkdW9', cengkar: 'nPczCjzI2devNBz1zQrb', ajisaka: 'cjVigY5qzO86Huf0OWal' };
 /** Warna suara yang menetap pada seorang tokoh, mendahului arahan tiap baris. */
-const WARNA: Partial<Record<Tokoh, string>> = { lampir: 'raspy old crone, ' };
+const WARNA: Partial<Record<Tokoh, string>> = { lampir: 'raspy old crone, ', cengkar: 'deep growling giant, ' };
 type Tokoh = keyof typeof SUARA;
 const NADA: Record<string, string> = { calm: 'calm, resolute', angry: 'angry', shout: 'shouting', hurt: 'weak' };
 
@@ -58,7 +59,7 @@ async function rekam(b: Baris) {
   rapikan(terbaik!.mp3, tujuan, b.nama in SORAK ? ',atrim=0:2.6,afade=t=out:st=2:d=0.6' : ''); if (terbaik!.nilai < 0.85) ragu.push(`${b.nama} ${terbaik!.nilai.toFixed(2)}\n   naskah : ${b.teks}\n   dengar : ${terbaik!.teks}`); console.log(`${b.nama} ${lama(tujuan).toFixed(1)} dtk, cocok ${terbaik!.nilai.toFixed(2)}`);
 }
 // Dua baris sekaligus: lebih cepat, dan masih di bawah batas permintaan serentak akun gratis.
-const antre = [...naskah]; await Promise.all([1, 2].map(async () => { for (let b = antre.shift(); b; b = antre.shift()) await rekam(b); }));
+const pilih = process.argv.slice(2).filter((a) => !a.startsWith('--')), antre = naskah.filter((b) => (pilih.length ? pilih.includes(b.nama) : !BISU.has(b.nama))); await Promise.all([1, 2].map(async () => { for (let b = antre.shift(); b; b = antre.shift()) await rekam(b); }));
 const isi = Object.fromEntries(naskah.filter((b) => existsSync(join(DIR, `${b.nama}.mp3`))).map((b) => [b.nama, Number(lama(join(DIR, `${b.nama}.mp3`)).toFixed(2))])), teks = JSON.stringify(isi) + '\n';
 if (!existsSync(daftar) || readFileSync(daftar, 'utf8') !== teks) writeFileSync(daftar, teks);
 console.log(`${Object.keys(isi).length} dari ${naskah.length} baris siap, ${huruf} huruf dipakai.${ragu.length ? `\nPerlu didengar ulang:\n${ragu.join('\n')}` : ''}`);

@@ -21,9 +21,9 @@ test('mengikuti cerita membuka tiap ajian tepat sekali, dan pemain mulai dengan 
 
 test('tokoh yang rebah menyerahkan ajiannya bersama pusakanya', () => {
   for (const id of BOS) {
-    const k = STAGES[id].boss!.k, w = new World(id, undefined, 1); w.started = true; w.enc = 99; w.p.x = STAGES[id].boss!.x; jalan(w, 0.1); assert.ok(!w.ajian.has(WARISAN[k]), `${id}: ajiannya sudah dimiliki sebelum menang`);
+    const k = STAGES[id].boss!.k, a = WARISAN[k], w = new World(id, undefined, 1); w.started = true; w.enc = 99; w.p.x = STAGES[id].boss!.x; jalan(w, 0.1); assert.ok(!a || !w.ajian.has(a), `${id}: ajiannya sudah dimiliki sebelum menang`);
     w.p.inv = 1e9; w.strikeFoe(w.boss!, 1e6, 1, pukul); const ev = jalan(w, 4);
-    assert.ok(ev.some((e) => e.type === 'warisan' && e.ajian === WARISAN[k])); assert.ok(ev.some((e) => e.type === 'hadiah' && e.pusaka === HADIAH[k])); assert.ok(w.ajian.has(WARISAN[k]));
+    assert.equal(ev.some((e) => e.type === 'warisan' && e.ajian === a), !!a, id); assert.ok(ev.some((e) => e.type === 'hadiah' && e.pusaka === HADIAH[k])); if (a) assert.ok(w.ajian.has(a));
   }
 });
 
