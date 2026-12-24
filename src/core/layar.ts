@@ -6,7 +6,7 @@ const TERJANGKUNG = 1.25;
 
 export function ukur() {
   const w = innerWidth, h = innerHeight, akar = document.documentElement, k = akar.classList, p = SENTUH && w < h && !layar.pembuka, sisa = !p && !layar.pembuka && w / h < TERJANGKUNG; layar.putar = p; layar.W = p ? h : w; layar.H = p ? w : sisa ? Math.round(w / TERJANGKUNG) : h;
-  k.toggle('putar', p); k.toggle('tegak', layar.pembuka && w < h); k.toggle('jangkung', sisa); k.toggle('sempit', layar.W <= 900); k.toggle('mungil', layar.W <= 740); k.toggle('pendek', layar.H <= 560); akar.style.setProperty('--lw', `${layar.W / 100}px`); akar.style.setProperty('--lh', `${layar.H / 100}px`);
+  k.toggle('putar', p); k.toggle('tegak', layar.pembuka && w < h); k.toggle('jangkung', sisa); k.toggle('sempit', layar.W <= 900); k.toggle('mungil', layar.W <= 740); k.toggle('pendek', layar.H <= 560); k.toggle('ceper', layar.H < 388); akar.style.setProperty('--lw', `${layar.W / 100}px`); akar.style.setProperty('--lh', `${layar.H / 100}px`);
 }
 /** Layar perangkat ke arah permainan: sesudah diputar, kanan permainan adalah bawah ponsel. */
 export const arah = (dx: number, dy: number): [number, number] => (layar.putar ? [dy, -dx] : [dx, dy]);

@@ -62,6 +62,8 @@ button.lempir:hover, .lempir:focus-visible, .lempir:has(input[type=radio]:checke
 #judul .lempir::before { left: calc(var(--tepi) + var(--lubang) + var(--g) * 60 - 8px); } #judul .utama { font-size: max(22px, calc(var(--g) * 34)); } #judul .lempir small { display: block; margin-top: 2px; font: 500 max(15px, calc(var(--g) * 18.5))/1.1 var(--teks); color: #45260d; }
 #judul .lempir:is(:hover, :focus) { color: #fff6dc; background-color: var(--soga); outline: 0; box-shadow: none; transform: translateX(calc(var(--g) * 30)); } #judul .lempir:is(:hover, :focus) small { color: #ffe3a8; } #judul .lempir:active { transform: translateX(calc(var(--g) * 42)); }
 @keyframes kipas { from { rotate: 0deg; opacity: 0; } }
+/* Di layar yang ceper menu memenuhi tinggi kolom kiri, jadi judulnya pindah ke langit di kanan atas. */
+.ceper #judul h1 { left: auto; right: max(14px, var(--aman-right)); } .ceper #judul .logo { width: min(250px, calc(var(--lh) * 72), calc(var(--lw) * 40)); }
 
 /* ── pilih: panggung kelir ── */
 #pilih { padding: 0; overflow: hidden; background: #5c2a1c; }
