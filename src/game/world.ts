@@ -457,12 +457,12 @@ export class World {
     else { this.setE(e, 'hurt'); e.anim = 'hurt'; }
   }
 
-  /** Sisa kebangkitan: Rawarontek dua kali, laskar Mak Lampir sekali. */
-  private masihBangkit(e: Enemy) { return e.kind === 'rontek' ? e.rises < 2 : !!this.stage.bangkit && !e.def.boss && !e.def.fly && !e.def.beast && e.kind !== 'turangga' && e.rises < 1; }
+  /** Hanya yang sakti yang bangkit, dan cukup sekali, sama seperti Pancasona pemain: Buto Rontek, dan punggawa yang dibangkitkan Mak Lampir. */
+  private masihBangkit(e: Enemy) { return !e.rises && (e.kind === 'rontek' || (!!this.stage.bangkit && !!e.pun && e.kind !== 'turangga')); }
   private finish(e: Enemy, dir: number, o: { launcher: boolean; lift: number; kb: number; pecut?: boolean }) {
-    if (e.kind === 'lampir' && !o.pecut && this.keris.includes('pecut')) { // ia tidak bisa mati, kecuali oleh pecut
+    if (e.kind === 'lampir' && !e.rises && !o.pecut && this.keris.includes('pecut')) { // menolak mati sekali, kecuali yang menghabisinya pecut
       e.hp = Math.round(e.max * BANGKIT.lampir); e.poise = e.def.poise; e.kesal = 0; e.strike = null; e.seq = []; e.vx = 0; e.act = 'bangkit'; this.setE(e, 'cast'); e.anim = 'kneel'; e.count = 0; this.hitstop = 0.22; this.slow = 0.7; this.push2(e);
-      this.ev({ type: 'bangkit', x: e.x, y: e.y - 100, dir }); if (!e.rises++) this.ev({ type: 'narasi', id: 'lampirTolak' }); return;
+      this.ev({ type: 'bangkit', x: e.x, y: e.y - 100, dir }); e.rises++; this.ev({ type: 'narasi', id: 'lampirTolak' }); return;
     }
     if (e.ground && !o.launcher && !o.pecut && this.masihBangkit(e)) { // masih menyentuh tanah: raganya akan menyatu lagi
       e.hp = 0; e.rises++; this.setE(e, 'rontek'); e.anim = 'down'; e.vx = 0; e.strike = null; this.ev({ type: 'fell', x: e.x, y: e.y, kind: e.kind, dir }); return;
@@ -689,7 +689,7 @@ export class World {
       if (e.count < n && e.t > 0.6 + e.count * 0.12) { const x = e.x + e.face * 34, y = e.y - 210, tx = p.x + (e.count - (n - 1) / 2) * 118 - x, ty = this.floor(p.x) - 20 - y, l = Math.hypot(tx, ty) || 1; e.count++; this.shoot('ember', x, y, tx / l * 480, ty / l * 480, 2.6, true, 9); this.ev({ type: 'spit', x, y, dir: e.face }); }
       if (e.t > 1.15 + n * 0.12) done();
     } else if (e.act === 'arwah') { // memanggil bangun yang sudah dikubur
-      e.vx = 0; e.face = dir; if (!e.count && e.t > 0.65) { e.count = 1; (p2 ? ['begal', 'prajurit', 'begal2'] as const : ['begal', 'begal2'] as const).forEach((k, i) => this.spawn({ k, dx: (i % 2 ? -1 : 1) * (400 + i * 40) }, p.x)); }
+      e.vx = 0; e.face = dir; if (!e.count && e.t > 0.65) { e.count = 1; (p2 ? ['prajurit', 'begal2'] as const : ['begal', 'begal2'] as const).forEach((k, i) => this.spawn({ k, dx: (i % 2 ? -1 : 1) * (400 + i * 40) }, p.x)); }
       if (e.t > 1.15) done(1.1);
     } else if (e.act === 'bangkit') { // menolak mati: bangun lagi sambil tertawa
       e.vx = 0; e.face = dir; if (!e.count && e.t > 0.55) { e.count = 1; this.play(e, 'seruTombak'); this.ev({ type: 'summon', x: e.x, y: e.y - 200, kind: e.kind, dir: e.face, act: 'bangkit' }); }

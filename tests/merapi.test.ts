@@ -14,16 +14,23 @@ const lereng = (pusaka: PusakaId, ...musuh: [EnemyKind, number][]) => {
 };
 const takhta = (punya: PusakaId[]) => { const w = new World('merapi', undefined, 5, punya); w.started = true; w.enc = 99; w.p.x = STAGES.merapi.boss!.x; for (const q of STAGES.merapi.temu!) w.read.add(q.dialog); jalan(w, 0.2); w.p.inv = 1e9; assert.equal(w.boss?.kind, 'lampir'); w.boss!.phase = 2; return w; };
 
-test('laskar Merapi bangkit sekali bila rebah di tanah, lalu benar-benar mati', () => {
-  const w = lereng('plered', ['begal', 200]), e = w.foes[0]!; w.strikeFoe(e, 1e6, 1, tebas); assert.equal(e.st, 'rontek'); assert.equal(w.kills, 0);
+/** Punggawa lama yang dibangkitkan, seperti yang berdiri di jalan menuju Mak Lampir. */
+const punggawa = (pusaka: PusakaId) => { const w = lereng(pusaka, ['bhayangkara', 200]); w.foes[0]!.pun = { nama: 'Bekel Bhayangkara' }; return w; };
+
+test('laskar biasa di Merapi tidak bangkit, sama seperti di babak lain', () => {
+  const w = lereng('plered', ['begal', 200]); w.strikeFoe(w.foes[0]!, 1e6, 1, tebas); assert.equal(w.foes[0]!.st, 'dead'); assert.equal(w.kills, 1);
+});
+
+test('punggawa yang dibangkitkan hanya bangkit sekali, lalu benar-benar mati', () => {
+  const w = punggawa('plered'), e = w.foes[0]!; w.strikeFoe(e, 1e6, 1, tebas); assert.equal(e.st, 'rontek'); assert.equal(w.kills, 0);
   jalan(w, BANGKIT.lama + 0.2); assert.notEqual(e.st, 'rontek'); assert.ok(e.hp > 0 && e.hp < e.max); e.st = 'rest';
   w.strikeFoe(e, 1e6, 1, tebas); assert.equal(e.st, 'dead'); assert.equal(w.kills, 1);
 });
 
 test('mengangkat ke udara, atau menghabisi dengan pecut, mencegah kebangkitan', () => {
-  const angkat = lereng('plered', ['begal', 200]); angkat.strikeFoe(angkat.foes[0]!, 1e6, 1, { ...tebas, launcher: true, lift: 700 }); assert.equal(angkat.foes[0]!.st, 'dead');
-  const pecut = lereng('pecut', ['begal', 200]); pecut.strikeFoe(pecut.foes[0]!, 1e6, 1, tebas); assert.equal(pecut.foes[0]!.st, 'dead');
-  const rebah = lereng('plered', ['begal', 200]), e = rebah.foes[0]!; rebah.strikeFoe(e, 1e6, 1, tebas); rebah.p.keris = 'pecut'; rebah.strikeFoe(e, 1, 1, tebas); assert.equal(e.st, 'dead');
+  const angkat = punggawa('plered'); angkat.strikeFoe(angkat.foes[0]!, 1e6, 1, { ...tebas, launcher: true, lift: 700 }); assert.equal(angkat.foes[0]!.st, 'dead');
+  const pecut = punggawa('pecut'); pecut.strikeFoe(pecut.foes[0]!, 1e6, 1, tebas); assert.equal(pecut.foes[0]!.st, 'dead');
+  const rebah = punggawa('plered'), e = rebah.foes[0]!; rebah.strikeFoe(e, 1e6, 1, tebas); rebah.p.keris = 'pecut'; rebah.strikeFoe(e, 1, 1, tebas); assert.equal(e.st, 'dead');
 });
 
 test('di babak lain musuh biasa tidak bangkit', () => {
@@ -35,10 +42,13 @@ test('Datuk meminjamkan pecut: langsung dipegang, tetapi belum menjadi milik seb
   assert.ok(ev.some((e) => e.type === 'dialog' && e.id === 'datukTemu')); assert.ok(ev.some((e) => e.type === 'pinjam' && e.pusaka === 'pecut')); assert.equal(w.p.keris, 'pecut'); assert.ok(w.keris.includes('pecut')); assert.equal(w.tingkat, naik, 'pinjaman tidak menaikkan kesaktian');
 });
 
-test('Mak Lampir menolak mati selama bukan pecut yang menghabisinya', () => {
+test('Mak Lampir menolak mati sekali saja, sesudah itu pusaka apa pun mengakhirinya', () => {
   const w = takhta(PUNYA), b = w.boss!; w.keris.push('pecut'); w.p.keris = 'kober'; w.strikeFoe(b, 1e6, 1, tebas); assert.notEqual(b.st, 'dead'); assert.equal(b.hp, Math.round(b.max * BANGKIT.lampir)); assert.ok(w.events.some((e) => e.type === 'narasi' && e.id === 'lampirTolak'));
-  jalan(w, 1.6); w.events = []; w.strikeFoe(b, 1e6, 1, tebas); assert.notEqual(b.st, 'dead'); assert.ok(!w.events.some((e) => e.type === 'narasi'), 'pesannya cukup sekali');
-  jalan(w, 1.6); w.p.keris = 'pecut'; w.strikeFoe(b, 1e6, 1, tebas); assert.equal(b.st, 'dead'); const ev = jalan(w, 5); assert.equal(w.over, 'clear'); assert.ok(ev.some((e) => e.type === 'hadiah' && e.pusaka === 'pecut')); assert.ok(ev.some((e) => e.type === 'warisan' && e.ajian === 8));
+  jalan(w, 1.6); w.strikeFoe(b, 1e6, 1, tebas); assert.equal(b.st, 'dead'); const ev = jalan(w, 5); assert.equal(w.over, 'clear'); assert.ok(ev.some((e) => e.type === 'hadiah' && e.pusaka === 'pecut')); assert.ok(ev.some((e) => e.type === 'warisan' && e.ajian === 8));
+});
+
+test('pecut mengakhiri Mak Lampir tanpa sempat bangkit', () => {
+  const w = takhta(PUNYA), b = w.boss!; w.keris.push('pecut'); w.p.keris = 'pecut'; w.strikeFoe(b, 1e6, 1, tebas); assert.equal(b.st, 'dead'); assert.ok(!w.events.some((e) => e.type === 'bangkit'));
 });
 
 test('tebasan ringan pecut menarik, tebasan berat menyambarkan kilat ke tetangga', () => {

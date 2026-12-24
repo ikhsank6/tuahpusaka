@@ -21,7 +21,7 @@ export interface Stage {
   platforms: Platform[]; encounters: Encounter[]; stones: Stone[]; rintang?: Rintang[]; temu?: Temu[]; intro?: string;
   boss?: { k: Bos; nama: string; x: number; w: number; before: string; mid: string; after: string };
   endless?: boolean;
-  /** Yang rebah di tanah bangkit sekali lagi, kecuali diangkat, dihabisi ajian, atau kena pecut. */
+  /** Punggawa yang rebah di tanah bangkit sekali, kecuali diangkat, dihabisi ajian, atau kena pecut. */
   bangkit?: true;
   /** Panggung layar judul: teras keraton, tanpa pertarungan. */
   keraton?: true;

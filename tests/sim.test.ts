@@ -39,9 +39,9 @@ test('Setan Kober makin tajam saat pemegangnya terluka', () => {
   assert.ok(dmg(20) > dmg(100) * 1.4);
 });
 
-test('Rawarontek: bangkit bila rebah di tanah, mati bila diangkat', () => {
+test('Rawarontek: bangkit sekali bila rebah di tanah, mati bila diangkat', () => {
   const o = { kb: 0, lift: 0, heavy: false, stop: 0, launcher: false, blade: false };
-  const a = arenaWith('rontek'); a.w.strikeFoe(a.e, 999, 1, o); assert.equal(a.e.st, 'rontek'); a.w.p.x = 200; run(a.w, 4.2); assert.ok(a.e.hp > 0, 'harus bangkit lagi');
+  const a = arenaWith('rontek'); a.w.strikeFoe(a.e, 999, 1, o); assert.equal(a.e.st, 'rontek'); a.w.p.x = 200; run(a.w, 4.2); assert.ok(a.e.hp > 0, 'harus bangkit lagi'); a.e.st = 'rest'; a.w.strikeFoe(a.e, 999, 1, o); assert.equal(a.e.st, 'dead', 'hanya sekali');
   const b = arenaWith('rontek'); b.w.strikeFoe(b.e, 999, 1, o); b.w.strikeFoe(b.e, 1, 1, { ...o, launcher: true }); assert.equal(b.e.st, 'dead');
 });
 

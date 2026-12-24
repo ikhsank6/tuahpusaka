@@ -51,7 +51,7 @@ Permainan dimulai dengan keris biasa dan satu ajian, Segara Geni. Sisanya direbu
 | Maung Sancang | Maung Tua Sancang: Aji Gineng | Prabu Siliwangi | Kujang Kembar Siliwangi, Ajian Halimun | Cakar gaib menyambar di jalan |
 | Sungai Merah Jipang | Senapati Bengawan: Mliwis Putih | Arya Penangsang | Keris Setan Kober, Ngrogoh Sukma | Kuda menerjang di antara pertarungan |
 | Alas Mentaok | Bertahan sampai fajar | Sutawijaya | Tombak Kiai Plered, Ajian Dasendria | Tombak jatuh di jalan, lalu kepungan 42 detik |
-| Kerajaan Merapi | Tiga punggawa lama yang dibangkitkan lagi | Mak Lampir, sesudah bertemu Datuk Panglima Kumbang | Pecut Amarasuli, Lebur Saketi | Yang rebah di tanah bangkit sekali lagi, bara jatuh di jalan |
+| Kerajaan Merapi | Tiga punggawa lama yang dibangkitkan lagi | Mak Lampir, sesudah bertemu Datuk Panglima Kumbang | Pecut Amarasuli, Lebur Saketi | Punggawa dan Mak Lampir bangkit sekali, bara jatuh di jalan |
 | Gelanggang Tanpa Akhir | | Semuanya, bergiliran | | Gelombang tidak berhenti |
 
 Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar jeda, pilih babak, atau layar kemenangan. Pancasona tidak memakan kelopak: ia membangkitkan penjaga sekali dalam satu percobaan.
@@ -83,7 +83,7 @@ Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar 
 
 - Tokoh yang ditebas beruntun akan menangkis lalu membalas. Tahan dirimu, serang dari belakang, atau remukkan dengan Brajamusti.
 - Perisai surya Bhayangkara menahan tebasan ringan dari depan. Lewati dari belakang, angkat, atau pakai ajian. Tombak Emas Gajah Mada memberimu perisai yang sama: menahan satu pukulan, lalu pulih sendiri.
-- Di Merapi, musuh yang rebah bangkit sekali lagi. Angkat ke udara (H) selagi ia tergeletak, habisi dengan ajian, atau pakai Pecut Amarasuli. Mak Lampir sendiri hanya bisa dikalahkan dengan pecut itu.
+- Hanya musuh sakti yang bisa bangkit, dan masing-masing cukup sekali, sama seperti Pancasona milikmu: Buto Rontek, punggawa yang dibangkitkan di Merapi, dan Mak Lampir. Angkat ke udara (H) selagi ia tergeletak, atau habisi dengan Pecut Amarasuli supaya tidak sempat bangkit.
 - Pecut Amarasuli paling panjang jangkauannya. Tebasan ringannya menarik musuh mendekat, tebasan beratnya menyambarkan kilat ke sekitar sasaran.
 - Musuh menguat tiap babak, seiring naiknya kesaktianmu.
 - Pendekar Pamor menyusul tusukan tinggi dengan tebasan. Wira Turangga menerjang mengikuti panah di tanah: bergulinglah melewatinya.

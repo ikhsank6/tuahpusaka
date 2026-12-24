@@ -16,7 +16,7 @@ export const WARISAN: Record<Bos, AjianId> = { arok: 5, gajahmada: 4, siliwangi:
 export const TOKOH = Object.keys(HADIAH) as Bos[];
 /** Punggawa: lawan bernama di tengah babak. Lebih liat, tidak mudah goyah, lebih rapat menyerang, dan menjaga satu ajian. */
 export const PUNGGAWA = { hp: 3.2, poise: 48, jeda: 0.7 };
-/** Laskar Mak Lampir bangkit sekali lagi bila rebah di tanah: berapa detik raganya diam, dan bagian nyawa yang kembali. `lampir`: bagian nyawa Mak Lampir sendiri saat ia menolak mati. */
+/** Musuh sakti bangkit sekali bila rebah di tanah: berapa detik raganya diam (`lama` untuk punggawa), dan bagian nyawa yang kembali. `lampir`: bagian nyawa Mak Lampir sendiri saat ia menolak mati. */
 export const BANGKIT = { lama: 2.4, rontek: 3, nyawa: 0.5, lampir: 0.3 };
 /** Kilat di ujung Pecut Amarasuli: menyambar sekitar sasaran tiap tebasan berat. */
 export const KILAT = { jari: 175, dmg: 13 };
@@ -149,7 +149,7 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     { wind: 0.4, windClip: 'windB', clip: 'hitB', dur: 0.26, a0: 0.05, a1: 0.15, box: [20, -174, 300, -114], dmg: 14, kb: 200, lunge: 480 },
     { wind: 0.2, windClip: 'windA', clip: 'hitA', dur: 0.28, a0: 0.05, a1: 0.15, box: [-30, -230, 235, 0], dmg: 14, kb: 200, lunge: 320, arc: arcA(214, 48) },
     { wind: 0.3, windClip: 'windB', clip: 'hitB', dur: 0.5, a0: 0.05, a1: 0.17, box: [10, -184, 320, -114], dmg: 20, kb: 460, lunge: 760, heavy: true }] },
-  lampir: { name: 'Mak Lampir', title: 'Penguasa Kerajaan Merapi', hp: 1550, w: 60, h: 216, speed: 215, range: 178, poise: 140, boss: true, rest: 0.62, strikes: [
+  lampir: { name: 'Mak Lampir', title: 'Penguasa Kerajaan Merapi', hp: 1400, w: 60, h: 216, speed: 215, range: 178, poise: 140, boss: true, rest: 0.62, strikes: [
     { wind: 0.4, windClip: 'windA', clip: 'hitA', dur: 0.26, a0: 0.05, a1: 0.14, box: [-20, -220, 195, 0], dmg: 13, kb: 170, lunge: 470, arc: arcA(176, 46) },
     { wind: 0.16, windClip: 'windB', clip: 'hitB', dur: 0.26, a0: 0.05, a1: 0.14, box: [0, -176, 232, -114], dmg: 13, kb: 170, lunge: 620 },
     { wind: 0.34, windClip: 'windSlam', clip: 'hitSlam', dur: 0.56, a0: 0.09, a1: 0.22, box: [-70, -230, 226, 20], dmg: 20, kb: 470, lunge: 280, heavy: true, arc: { r: 196, from: 262, to: 50, w: 62, cx: 10, cy: -114 } }] },
