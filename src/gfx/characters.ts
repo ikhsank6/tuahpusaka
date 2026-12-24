@@ -10,7 +10,7 @@ type C2 = CanvasRenderingContext2D;
 export type { HeroId };
 export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'gajahmada' | 'hayamwuruk' | 'lampir' | 'siti' | 'datuk';
 
-export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean; /** perisai Gajah Mada belum pulih */ redup?: boolean }
+export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean; /** perisai Gajah Mada belum pulih */ redup?: boolean; /** tangan kosong */ kosong?: boolean }
 
 interface CharDef {
   body: Body; scale: number; /** pembawaan badan yang menimpa semua gerak */ sikap?: (p: Pose) => Pose;
@@ -46,6 +46,7 @@ function perisaiDi(ctx: C2, j: Joints, fn: () => void) {
 }
 /** Kujang hitam di tangan jauh; digambar di belakang badan. */
 function offhand(ctx: C2, j: Joints, look: Look, t: number) {
+  if (look.kosong) return;
   if (look.keris === 'palapa') return perisaiDi(ctx, j, () => drawPerisai(ctx, look.power, look.redup ? 1 : 0));
   if (look.keris !== 'kujang') return;
   ctx.save(); ctx.translate(j.haB.x, j.haB.y); ctx.rotate(Math.PI / 2 - (j.pose.aB[1] + 22) * Math.PI / 180); ctx.scale(1, 1); drawKujang(ctx, false, t, look.power); ctx.restore();
@@ -138,7 +139,7 @@ const ratri: CharDef = {
     // selempang selendang
     cel(ctx, ribbon([C(-11, 3), C(-2, 18), mid(C(6, 30), m, 0.4), H(11, -14)], () => 4.2), sash, 1.8, -1, -3);
     head((c, o) => headRatri(c, o));
-    weapon(ctx, j, () => drawPusaka(ctx, look.keris, t, look.power));
+    if (!look.kosong) weapon(ctx, j, () => drawPusaka(ctx, look.keris, t, look.power));
     limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, RATRI_SKIN, RATRI_SKIN);
     band(ctx, j.shF, j.elF, 0.42, 6.8, 3.4, GOLD);
     band(ctx, j.elF, j.haF, 0.68, 5.6, 7.5, mat('#26304f', '#121530')); band(ctx, j.elF, j.haF, 0.46, 5.8, 2, GOLD); band(ctx, j.elF, j.haF, 0.9, 5.2, 1.6, GOLD);
@@ -208,7 +209,7 @@ const panji: CharDef = {
     // selendang menyampir di bahu
     cel(ctx, ribbon([C(-15, 3), C(-13, 16), mid(C(-12, 30), m, 0.6), H(-11, -12)], (u) => 6.4 - u), org, 1.8, -1.5, -2);
     head((c, o) => headPanji(c, o));
-    weapon(ctx, j, () => drawPusaka(ctx, look.keris, t, look.power));
+    if (!look.kosong) weapon(ctx, j, () => drawPusaka(ctx, look.keris, t, look.power));
     limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, S, S);
     band(ctx, j.shF, j.elF, 0.48, 8.8, 3.2, GOLD);
     const kb = mid(j.shF, j.elF, 0.44); cel(ctx, smoothPath([at(kb, -12, -3), at(kb, -4, -9), at(kb, 1, -4), at(kb, 9, -7), at(kb, 6, 3), at(kb, -4, 4)]), GOLD, 1.6, -1, -3);
@@ -290,7 +291,7 @@ const jaka: CharDef = {
     if (!isOverride()) { ctx.save(); ctx.clip(badan); ctx.strokeStyle = 'rgba(150,112,70,.4)'; ctx.lineWidth = 0.9; ctx.lineCap = 'butt'; ctx.setLineDash([3.2, 2.6]); for (let y = 6, n = 0; y < 74; y += 3.4, n++) { ctx.lineDashOffset = n % 2 ? 2.9 : 0; const a = y < 38 ? C(-24, y) : H(-20, y - 66), b = y < 38 ? C(0, y + 1.5) : H(4, y - 64); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } ctx.restore(); }
     plisir(ctx, kanan, 4.2); plisir(ctx, kiri, 5);
     head((c, o) => headJaka(c, o));
-    weapon(ctx, j, () => drawPusaka(ctx, look.keris, t, look.power));
+    if (!look.kosong) weapon(ctx, j, () => drawPusaka(ctx, look.keris, t, look.power));
     limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, S, S);
     for (const u of [0.46, 0.58, 0.7, 0.82, 0.92]) band(ctx, j.elF, j.haF, u, 7.6 - u * 1.4, 3.1, LULUP);
     // lubang lengan rompi menutup pangkal bahu
@@ -726,7 +727,7 @@ export class Actor {
       ctx.save(); ctx.translate(j.head.x, j.head.y); ctx.rotate((this.pose.head * 0.7 + this.pose.chest * 0.45 + this.pose.lean * 0.12) * Math.PI / 180);
       const k = this.def.body.head / 48; ctx.scale(k, k); fn(ctx, { mood: look.mood, t: this.clock, blink, big: false }); ctx.restore();
     });
-    if (look.keris === 'pecut' && this.id in PENJAGA) { this.tali ??= new Chain(15, 11.4 * s, 1900, 0.93); this.mau = look.power > 0.2 && this.anim !== 'idle' ? 1 : 0; if (this.jejak.length) drawTali(ctx, this.jejak.map((p) => ({ x: (p.x - x) * face / s, y: (p.y - y) / s })), look.power * 0.7); }
+    if (look.keris === 'pecut' && !look.kosong && this.id in PENJAGA) { this.tali ??= new Chain(15, 11.4 * s, 1900, 0.93); this.mau = look.power > 0.2 && this.anim !== 'idle' ? 1 : 0; if (this.jejak.length) drawTali(ctx, this.jejak.map((p) => ({ x: (p.x - x) * face / s, y: (p.y - y) / s })), look.power * 0.7); }
     else if (this.tali) { this.tali = null; this.jejak = []; }
     setOverride(null);
     ctx.restore();

@@ -195,6 +195,16 @@ export function praba(c: C2, tingkat: number, t: number, kuat: number) {
   }
 }
 
+/** Praba selengkapnya: helai yang sudah diraih menyala, sisanya tinggal garis. `tumbuh` 0 sampai 1 membentangkan helai terakhir. */
+export function prabaUtuh(c: C2, tingkat: number, jumlah: number, t: number, tumbuh: number) {
+  const s = 1.45; glow(c, -20, -12, 130 + tingkat * 12, prada, 0.1 + (tingkat - 1 + tumbuh) * 0.035);
+  // helainya tumbuh dari tengah ke luar, bergantian kiri dan kanan
+  c.lineJoin = c.lineCap = 'round'; for (let i = 0; i < jumlah; i++) {
+    const letak = (jumlah - 1) / 2 + (i % 2 ? -1 : 1) * (Math.ceil(i / 2) - (jumlah % 2 ? 0 : i % 2 ? 0.5 : -0.5)), baru = i === tingkat - 1, k = i >= tingkat ? 0 : baru ? tumbuh : 1; c.save(); c.rotate(-0.32 + (letak - (jumlah - 1) / 2) * 0.33); c.translate(0, -52); c.scale(s, s);
+    if (k < 1) { c.globalAlpha = 0.5; c.strokeStyle = prada; c.lineWidth = 1.3; c.stroke(helai); c.globalAlpha = 1; } if (k > 0) { c.scale(0.7 + k * 0.3, k * (1 + Math.sin(t * 3 + i * 1.7) * 0.025)); c.fillStyle = baru ? '#fff1b8' : prada; c.globalAlpha = baru ? 1 : 0.86; c.fill(helai); c.strokeStyle = '#8a3a12'; c.lineWidth = 2.6; c.stroke(helai); c.lineWidth = 1.8; c.stroke(tulang); } c.restore();
+  }
+}
+
 export function block(fx: Fx, x: number, y: number, dir: number) {
   const contact = x - dir * 75;
   fx.hit(contact, y, -dir, prada, false, false); fx.shake(7);

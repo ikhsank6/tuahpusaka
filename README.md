@@ -89,7 +89,7 @@ Kelopak ajian hanya empat. Pilih isinya lewat **Ajian yang dibawa**, dari layar 
 - Pendekar Pamor menyusul tusukan tinggi dengan tebasan. Wira Turangga menerjang mengikuti panah di tanah: bergulinglah melewatinya.
 - Kendi ramuan jarang: hanya satu, menunggu di jalan menuju tokoh, sekali pakai, dan memulihkan 50 nyawa. Di Gelanggang Tanpa Akhir kendinya turun bersama tokoh, tiap lima gelombang.
 
-Tiap tokoh yang baru dikalahkan menaikkan kesaktian satu tingkat: nyawa penuh bertambah 10, serangan 6% lebih tajam, tenaga terisi 15% lebih cepat, dan ajian pelindung bertahan 12% lebih lama. Tandanya praba, helai cahaya di punggung penjaga dan di samping nama pusakanya.
+Tiap tokoh yang baru dikalahkan menaikkan kesaktian satu tingkat: nyawa penuh bertambah 10, serangan 6% lebih tajam, tenaga terisi 15% lebih cepat, dan ajian pelindung bertahan 12% lebih lama. Kenaikannya terlihat saat penjaga membuka peti pusaka di akhir babak. Tandanya praba, helai cahaya di punggung penjaga dan di samping nama pusakanya.
 
 Kalahkan Sutawijaya untuk membuka **Pacu Kuda** bersama Tombak Kiai Plered. Semua pendekar bisa memakainya dengan pusaka apa pun. Saat berpijak, tekan **5** atau **RT**, atau sentuh ikon kuda di samping tombol jeda. Kuda menerjang selama 4 detik dengan biaya 40 tenaga. Arahkan ke kiri atau kanan dan tekan serang untuk menebas. Tekan lagi tombol kuda untuk turun lebih awal.
 

@@ -43,7 +43,7 @@ const host: Host = {
   canContinue: () => (store.cont ? STAGES[store.cont.stage].name : null),
   changed() { apply(); persist(); if (mode === 'title') R.begin(w, store.hero); }, start() { if (ui.beralih) return; if (SENTUH) void layarPenuh(); ui.adegan(() => { store.cont = null; run = fresh(); enter(store.stage); }); }, resume() { if (mode === 'pause') { if (SENTUH) void layarPenuh(); go('play'); } },
   retry() { if (ui.beralih) return; if (SENTUH) void layarPenuh(); const c = store.cont, go2 = (f: () => void) => (mode === 'title' ? ui.adegan(f) : f()); if (c) { if (mode !== 'end') bank(); run = { ...c.run, ...(mode === 'title' ? {} : run) }; go2(() => enter(c.stage, c.save)); } else { run = fresh(); enter(store.stage); } },
-  quit() { ui.adegan(title); }, advance, skip() { queue = []; snd.hush(); done(); }, next(id) { ui.adegan(() => { store.stage = id; store.cont = null; run = fresh(); enter(id); }); }, tap() { void snd.unlock(); snd.sfx('tap'); }, pukul: (x, gain, laju) => snd.sfx('gong', x, gain, laju), kipas: () => snd.sfx('dash', 0, 0.5, 0.7),
+  quit() { ui.adegan(title); }, advance, skip() { queue = []; snd.hush(); done(); }, next(id) { ui.adegan(() => { store.stage = id; store.cont = null; run = fresh(); enter(id); }); }, tap() { void snd.unlock(); snd.sfx('tap'); }, pukul: (x, gain, laju) => snd.sfx('gong', x, gain, laju), bunyi: (nama, x, gain, laju) => snd.sfx(nama, x, gain, laju), kipas: () => snd.sfx('dash', 0, 0.5, 0.7),
 };
 const ui = new UI(host, input);
 
@@ -75,7 +75,7 @@ function finish() {
   const rank = empu ? 'Empu' : dekar ? 'Pendekar' : 'Murid', note = empu ? 'Tanpa rebah, nyaris tanpa luka.' : dekar ? 'Gelar Empu menunggu: tanpa rebah, luka di bawah 60, kombo 25.' : 'Gelar Pendekar menunggu: rebah paling banyak sekali, luka di bawah 180.';
   const syarat = [{ nama: 'Tanpa rebah', nilai: String(run.deaths), ya: !run.deaths }, { nama: 'Luka di bawah 60', nilai: String(Math.round(run.taken)), ya: run.taken < 60 }, { nama: 'Kombo 25', nilai: String(run.combo), ya: run.combo >= 25 }];
   const r: Result = { rank, aksara: { Empu: 'ꦲꦼꦩ꧀ꦥꦸ', Pendekar: 'ꦥꦼꦤ꧀ꦝꦼꦏꦂ', Murid: 'ꦩꦸꦫꦶꦢ꧀' }[rank], note, next: URUT[URUT.indexOf(s.id) + 1] ?? null, hadiah: baru, ajian: rebut, muat: !rebut || store.susun.includes(rebut), syarat, catat: `${run.kills} musuh dikalahkan dalam ${m ? `${m} menit ` : ''}${sec} detik.` };
-  const old = ['Murid', 'Pendekar', 'Empu'], prev = store.records[s.id]; if (!prev || old.indexOf(rank) > old.indexOf(prev)) store.records[s.id] = rank; store.cont = null; persist(); go('end'); ui.end(false, r);
+  const old = ['Murid', 'Pendekar', 'Empu'], prev = store.records[s.id]; if (!prev || old.indexOf(rank) > old.indexOf(prev)) store.records[s.id] = rank; store.cont = null; persist(); go('end'); const tutup = () => ui.end(false, r); if (baru) ui.bukaPeti(baru, w.tingkat, tutup); else tutup();
 }
 function fallen() { bank(); run.deaths++; if (w.stage.endless) { store.best = Math.max(store.best, w.endlessN); store.records.gelanggang = `Gelombang ${store.best}`; store.cont = null; persist(); go('end'); ui.endless(w.endlessN, store.best); } else { store.cont = { stage: w.stage.id, save: w.save(), run }; persist(); go('end'); ui.end(true, null); } }
 
@@ -107,7 +107,7 @@ function hint(): string {
   return w.wave <= 0 ? `Tenaga terisi dari tebasan. ${t ? 'Sentuh kelopak api' : K('1')} untuk Segara Geni.` : `${t ? `Tuas ke atas, lalu ${g('serang')}` : input.device === 'pad' ? 'Atas + X' : K('H')} mengangkat musuh ke udara.`;
 }
 
-input.onPause = () => { if (mode === 'play' && !w.over) { go('pause'); ui.set('jeda'); } else if (mode === 'talk') host.skip(); else if (ui.back()) { /* kembali satu layar */ } else if (mode === 'pause') go('play'); };
+input.onPause = () => { if (mode === 'play' && !w.over) { go('pause'); ui.set('jeda'); } else if (mode === 'talk') host.skip(); else if (ui.top === 'peti') ui.terusPeti(); else if (ui.back()) { /* kembali satu layar */ } else if (mode === 'pause') go('play'); };
 input.onMute = () => { store.settings.muted = !store.settings.muted; apply(); persist(); const b = document.querySelector<HTMLInputElement>('#atur [name=muted]'); if (b) b.checked = store.settings.muted; };
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { input.device = 'touch'; if (mode === 'play') ui.play(true); } void snd.unlock(); }, { capture: true }); addEventListener('keydown', () => { void snd.unlock(); });
 addEventListener('pointerup', e => { if (e.pointerType === 'touch') void snd.unlock(); });

@@ -147,6 +147,14 @@ export const CLIPS: Record<string, Clip> = {
     { t: 1, p: { lean: 34, chest: 34, head: -10, aF: [40, 34], wpn: 16, aB: [30, 40], ...lunge } }] },
   // Layar akhir babak: pusaka diangkat ke arah gong; tombak yang panjang ditegakkan di tanah.
   menang: { dur: 3.4, loop: true, keys: [0, 0.5].map((t) => ({ t, p: { lean: -5 - t * 2, chest: -8 - t * 4, head: -6, aF: [92 + t * 4, 128 + t * 4], wpn: 164 + t * 4, aB: [-62, -28], lF: [-16, -20], lB: [20, 8] } })) },
+  // Membuka peti pusaka: jongkok dengan tangan di bibir tutup, mendorongnya sampai terbuka, lalu berdiri memandang pusakanya.
+  bukaPeti: { dur: 1.7, keys: [
+    { t: 0, p: { lean: 34, chest: 40, head: -14, aF: [52, 78], aB: [66, 84], lF: [-18, -92], lB: [84, -22], tF: 46 } },
+    { t: 0.38, p: { lean: 40, chest: 46, head: -16, aF: [44, 74], aB: [58, 80], lF: [-20, -94], lB: [86, -24], tF: 48 }, e: easeOut },
+    { t: 0.66, p: { lean: 12, chest: 14, head: -14, aF: [104, 128], aB: [116, 140], lF: [-24, -52], lB: [44, -6], tF: 14 }, e: snap },
+    { t: 1, p: { lean: -3, chest: -6, head: -14, aF: [16, 74], aB: [30, 92], lF: [-15, -20], lB: [19, 6] } },
+  ] },
+  pandang: breathe({ lean: -3, chest: -6, head: -14, aF: [16, 74], aB: [30, 92], lF: [-15, -20], lB: [19, 6] }, 1.5),
   jagaLampir: breathe({ lean: 7, chest: 12, head: -10, aF: [24, 46], wpn: 180, aB: [-20, 40], lF: [-12, -22], lB: [16, 2] }, 2), // bertumpu pada tongkat
   tegak: { dur: 3.4, loop: true, keys: [0, 0.5].map((t) => ({ t, p: { lean: -3, chest: -4 - t * 4, head: -4, aF: [62 + t * 2, 88 + t * 2], wpn: 180, aB: [-34, 40], lF: [-16, -20], lB: [20, 8] } })) },
   cheer: { dur: 0.7, keys: [{ t: 0, p: { lean: 6, chest: 4 } }, { t: 0.5, p: { lean: -2, chest: -4, aF: [40, 150], wpn: 196, aB: [-20, 40], lF: [-8, -14], lB: [12, 2] } }, { t: 1, p: { lean: -2, chest: -4, aF: [40, 150], wpn: 196, aB: [-20, 40], lF: [-8, -14], lB: [12, 2] } }] },

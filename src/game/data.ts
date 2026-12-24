@@ -81,6 +81,12 @@ export const PANCASONA = { kali: 1, hp: 55 };
 export const RAMUAN = { hp: 50, jarak: 330 };
 /** Kesaktian naik satu tingkat tiap tokoh yang baru dikalahkan. Angkanya berlaku per tingkat: nyawa penuh, tajam serangan, isi tenaga, dan lama ajian pelindung. */
 export const SAKTI = { nyawa: 10, tebasan: 0.06, tenaga: 0.15, lama: 0.12 };
+/** Nyawa penuh penjaga sebelum satu tokoh pun dikalahkan. */
+export const NYAWA = 100;
+export interface Kenaikan { nama: string; satuan: '' | '%'; tambah: number; dari: number; jadi: number; /** nilainya bila semua tokoh sudah dikalahkan */ puncak: number }
+/** Rincian yang bertambah saat kesaktian naik ke `tingkat`. */
+export const kenaikan = (tingkat: number): Kenaikan[] => ([['Nyawa', NYAWA, SAKTI.nyawa, ''], ['Serangan', 100, SAKTI.tebasan * 100, '%'], ['Isi tenaga', 100, SAKTI.tenaga * 100, '%'], ['Ajian pelindung', 100, SAKTI.lama * 100, '%']] as const)
+  .map(([nama, dasar, tambah, satuan]) => { const di = (n: number) => Math.round(dasar + tambah * n); return { nama, satuan, tambah: Math.round(tambah), dari: di(tingkat - 1), jadi: di(tingkat), puncak: di(TOKOH.length) }; });
 export interface Ajian {
   name: string; cost: number; color: string; clip: string; /** saat tenaga dilepas */ at: number; /** saat penjaga boleh bergerak lagi */ lama: number; hint: string;
   /** bisa dirapal di udara */ udara?: boolean; /** kecepatan pose terhadap rapalan */ tempo?: number; /** dunia berhenti untuk seruannya */ pamungkas?: boolean;

@@ -29,7 +29,9 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Pecut | Menggiring, memberi aba-aba dengan bunyinya | Satu-satunya pusaka yang lentur. Talinya mengikuti gerak tangan, dan letusannya menjadi kilat |
 | Akar beringin mati | Yang tetap mencengkeram sesudah pohonnya mati | Tongkat dan singgasana Mak Lampir |
 | Harimau kumbang | Pengiring Datuk Panglima Kumbang dalam cerita | Tanda bahwa yang berdiri di jalan itu kawan, bukan lawan |
-| Praba: sinar di punggung wayang tokoh berderajat tinggi | Menandai derajat dan wibawa | Tingkat kesaktian. Penjaga mendapat satu helai tiap mengalahkan tokoh |
+| Praba: sinar di punggung wayang tokoh berderajat tinggi | Menandai derajat dan wibawa | Tingkat kesaktian. Penjaga mendapat satu helai tiap mengalahkan tokoh. Di layar peti, helai yang belum diraih tinggal garis |
+| Peti kayu berukir (grobog) beralas kain putih | Peti besar di rumah bangsawan Jawa, tempat menyimpan barang berharga | Hadiah sesudah tokoh dikalahkan. Penjaga membukanya, cahaya pusaka mengalir menjadi helai praba baru, dan angka kesaktian naik karenanya |
+| Gebyok, dinding kayu berpanel | Sekat ruang dalam rumah Jawa | Latar bilik tempat peti dibuka. Gelap sampai cahaya pusaka keluar |
 | Kendi jamu | Wadah minuman dan ramuan | Bekal menjelang tokoh: satu kendi di jalan menuju gelanggangnya, sekali pakai. Uapnya hijau, warna yang hanya dipakai untuk pulihnya nyawa |
 | Bilah keris berluk | Pusaka | Batang nyawa, pemain dan bos |
 

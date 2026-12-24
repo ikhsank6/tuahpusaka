@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Input } from '../src/core/input.ts';
 import { bot } from '../tools/bot.ts';
 import { World, idleCmd, type Cmd } from '../src/game/world.ts';
-import { AJIAN, HADIAH, PUSAKA, RAMUAN, SAKTI, SHIELD_DURATION } from '../src/game/data.ts';
+import { AJIAN, HADIAH, PUSAKA, RAMUAN, SAKTI, SHIELD_DURATION, TOKOH, kenaikan } from '../src/game/data.ts';
 import { DIALOG, KITAB } from '../src/game/lore.ts';
 import { STAGES, URUT, endlessWave } from '../src/game/stages.ts';
 
@@ -266,7 +266,9 @@ test('tiap bos memberi pusaka miliknya, dan pusaka itu terbawa ke babak berikutn
 
 test('tiap tokoh yang baru dikalahkan menaikkan kesaktian, dan kenaikannya terbawa', () => {
   const w = new World('tumapel'); assert.equal(w.tingkat, 0); assert.equal(w.p.maxHp, 100); kalahkanBos(w);
-  assert.equal(w.tingkat, 1); assert.equal(w.p.maxHp, 100 + SAKTI.nyawa); assert.equal(w.events.filter((e) => e.type === 'sakti').length, 1);
+  assert.equal(w.tingkat, 1); assert.equal(w.p.maxHp, 100 + SAKTI.nyawa); assert.equal(w.p.keris, 'lurus', 'pusaka baru dipegang sesudah petinya dibuka'); assert.ok(!w.events.some((e) => e.type === 'sakti'));
+  assert.deepEqual(kenaikan(1).map((r) => [r.nama, r.dari, r.jadi, r.tambah]), [['Nyawa', 100, 110, 10], ['Serangan', 100, 106, 6], ['Isi tenaga', 100, 115, 15], ['Ajian pelindung', 100, 112, 12]]);
+  for (const r of kenaikan(TOKOH.length)) assert.equal(r.jadi, r.puncak);
   const lanjut = new World('sancang', undefined, 1, w.keris); assert.equal(lanjut.tingkat, 1); assert.equal(lanjut.p.hp, 100 + SAKTI.nyawa);
   const ulang = new World('tumapel', undefined, 1, w.keris); kalahkanBos(ulang); assert.equal(ulang.tingkat, 1, 'tokoh yang sama tidak menaikkannya dua kali');
   const luka = (punya: World['keris']) => { const q = new World('gelanggang', undefined, 1, punya); q.spawn({ k: 'arok', dx: 300 }, 850); const e = q.foes[0]!, h = e.hp; q.p.keris = 'lurus'; q.strikeFoe(e, 100, 1, pukul); return h - e.hp; };

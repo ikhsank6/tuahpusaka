@@ -3,7 +3,7 @@ import type { Input } from '../core/input.ts';
 import type { Volumes } from '../core/audio.ts';
 import { arah, bisaPenuh, layar, layarPenuh, penuh } from '../core/layar.ts';
 import { TAU, clamp, damp } from '../core/math.ts';
-import { AJIAN, HADIAH, HEROES, SEMUA_AJIAN, PACU, PENJAGA, PUSAKA, RAMUAN, SAKTI, TOKOH, type AjianId, type Bos } from '../game/data.ts';
+import { AJIAN, HADIAH, HEROES, SEMUA_AJIAN, PACU, PENJAGA, PUSAKA, RAMUAN, TOKOH, kenaikan, type AjianId, type Bos } from '../game/data.ts';
 import { KITAB, SPEAKER, entry, type Entry, type Line } from '../game/lore.ts';
 import { STAGES, URUT, ajianBabak, type StageId } from '../game/stages.ts';
 import type { World } from '../game/world.ts';
@@ -15,6 +15,7 @@ import { lembarGulung, poros } from './gulungan.ts';
 import { ajianIcon, gerakIcon, pusakaIcon, type Gerak } from './icons.ts';
 import { KEPENG, KIPAS } from './kayon.ts';
 import { LOGO_H, LOGO_W, lukisLogo } from './logo.ts';
+import { BukaPeti, SAAT } from './peti.ts';
 import { Gerbang } from './gerbang.ts';
 
 export interface Settings { vol: Volumes; shake: boolean; flash: boolean; muted: boolean }
@@ -24,10 +25,12 @@ export interface Catatan { teks: string; judul?: string; pusaka?: PusakaId; ajia
 export interface Host {
   /** ajian yang sudah terbuka */ ajian(): AjianId[]; /** taruh ajian di salah satu dari empat kelopak */ pasang(kelopak: number, id: AjianId): void;
   settings: Settings; hero: HeroId; stage: StageId; records: Partial<Record<StageId, string>>; readonly pusaka: PusakaId[]; canContinue: () => string | null; terbuka(id: StageId): boolean; suara(nama: string): number;
-  changed(): void; start(): void; resume(): void; retry(): void; quit(): void; advance(): void; skip(): void; next(id: StageId): void; tap(): void; pukul(x: number, gain: number, laju: number): void; kipas(): void;
+  changed(): void; start(): void; resume(): void; retry(): void; quit(): void; advance(): void; skip(): void; next(id: StageId): void; tap(): void; pukul(x: number, gain: number, laju: number): void; bunyi(nama: string, x?: number, gain?: number, laju?: number): void; kipas(): void;
 }
-type Name = 'muat' | 'judul' | 'pilih' | 'kitab' | 'cara' | 'atur' | 'jeda' | 'dialog' | 'akhir' | 'bekal';
-const NAMES: Name[] = ['muat', 'judul', 'pilih', 'kitab', 'cara', 'atur', 'jeda', 'dialog', 'akhir', 'bekal'];
+type Name = 'muat' | 'judul' | 'pilih' | 'kitab' | 'cara' | 'atur' | 'jeda' | 'dialog' | 'peti' | 'akhir' | 'bekal';
+const NAMES: Name[] = ['muat', 'judul', 'pilih', 'kitab', 'cara', 'atur', 'jeda', 'dialog', 'peti', 'akhir', 'bekal'];
+/** Suara khas tiap pusaka saat kesaktiannya terlihat. */
+const BUNYI: Record<PusakaId, string> = { lurus: 'swap', gandring: 'geni', palapa: 'shield', kujang: 'maung', kober: 'curse', plered: 'thrust', pecut: 'cambuk' };
 export const AKSARA: Record<StageId, string> = { tumapel: '꧑', majapahit: '꧒', sancang: '꧓', jipang: '꧔', mentaok: '꧕', merapi: '꧖', gelanggang: '꧗' };
 /** Bagian Kitab Pusaka, urut seperti tombolnya. */
 const BAGIAN = ['Pusaka', 'Ajian', 'Kisah'], bagianKitab = (k: Entry) => (k.pusaka ? 'Pusaka' : k.ajian || k.id === 'pancasona' || k.id === 'saipi' ? 'Ajian' : 'Kisah');
@@ -76,7 +79,7 @@ export class UI {
   }
   /** Menu tidak pernah digulir: isi yang masih kebesaran di layar kecil dikecilkan sampai utuh dalam satu layar. */
   private muat() {
-    const f = this.top && this.s[this.top], isi = f && f.querySelector<HTMLElement>('.dalam, .kiri, .kanan, .hasil, .cakep'); if (!f || !isi) return; const g = getComputedStyle(f), ruang = f.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom) - (this.top === 'pilih' ? 16 : 0);
+    const f = this.top && this.s[this.top], isi = f && f.querySelector<HTMLElement>('.dalam, .kiri, .kanan, .hasil, .rincianPeti, .cakep'); if (!f || !isi) return; const g = getComputedStyle(f), ruang = f.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom) - (this.top === 'pilih' ? 16 : 0);
     const cukup = (z: number) => { isi.style.zoom = z === 1 ? '' : z.toFixed(3); const r = isi.getBoundingClientRect(); return (layar.putar ? r.width : r.height) <= ruang + 1; };
     if (!cukup(1)) { let muat = 0.6, lebih = 1; for (let i = 0; i < 6; i++) { const z = (muat + lebih) / 2; if (cukup(z)) muat = z; else lebih = z; } cukup(muat); } if (this.top === 'akhir') this.gantung();
   }
@@ -95,7 +98,7 @@ export class UI {
   get beralih() { return this.kayonEl.className === 'buka'; }
 
   private nav(a: 'up' | 'down' | 'left' | 'right' | 'ok' | 'back') {
-    const s = this.top && this.s[this.top]; if (!s) return; if (a === 'back') { if (this.top === 'dialog') this.host.advance(); else if (this.top === 'jeda') this.host.resume(); else this.back(); return; }
+    const s = this.top && this.s[this.top]; if (!s) return; if (a === 'back') { if (this.top === 'dialog') this.host.advance(); else if (this.top === 'peti') this.terusPeti(); else if (this.top === 'jeda') this.host.resume(); else this.back(); return; }
     const cur = document.activeElement as HTMLElement | null; if (a === 'ok') { if (this.top === 'dialog') this.host.advance(); else if (this.top === 'pilih' && cur?.matches('input')) this.host.start(); else cur?.click(); return; }
     if (cur instanceof HTMLInputElement && cur.type === 'range' && (a === 'left' || a === 'right')) { cur.valueAsNumber += a === 'left' ? -10 : 10; cur.dispatchEvent(new Event('input', { bubbles: true })); return; }
     const list = [...s.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')].filter((e) => e.offsetParent || e.matches('input[type=radio]')), n = this.tetangga(list, cur, a); n?.focus({ preventScroll: true }); if (n instanceof HTMLInputElement && n.type === 'radio') n.click(); else if (n?.matches('[data-a=entri], [data-a=cara-isi], [data-a=pilah]')) this.act(n.dataset.a!, n);
@@ -108,7 +111,7 @@ export class UI {
   }
   private act(a: string, b: HTMLElement) {
     const h = this.host, id = b.dataset.id; if (a === 'pilih' || a === 'kitab' || a === 'cara' || a === 'atur' || a === 'bekal') this.push(a); else if (a === 'kelopak') { this.kelopak = Number(id); this.bekal(); } else if (a === 'pasang') { const n = Number(id) as AjianId; if (h.ajian().includes(n)) { h.pasang(this.kelopak, n); this.s.akhir.querySelector('.rebutAji .balik')?.remove(); } this.sorot = n; this.bekal(); } else if (a === 'pilah') this.pilah(id!); else if (a === 'kembali') this.back(); else if (a === 'mulai') h.start(); else if (a === 'lanjut') h.resume(); else if (a === 'ulang') h.retry(); else if (a === 'keluar') h.quit();
-    else if (a === 'maju') h.advance(); else if (a === 'lewati') h.skip(); else if (a === 'babak') h.next(id as StageId); else if (a === 'entri') this.kitab(id!); else if (a === 'cara-isi') this.cara(id!); else if (a === 'jeda') this.input.onPause();
+    else if (a === 'maju') h.advance(); else if (a === 'terus') this.terusPeti(); else if (a === 'lewati') h.skip(); else if (a === 'babak') h.next(id as StageId); else if (a === 'entri') this.kitab(id!); else if (a === 'cara-isi') this.cara(id!); else if (a === 'jeda') this.input.onPause();
   }
   private title() { const c = this.host.canContinue(), k = this.q('.kipas', this.s.judul); k.innerHTML = (c ? lem(`<span>Lanjutkan<small>${c}</small></span>`, 'ulang', { main: true }) + lem('Pilih penjaga dan babak', 'pilih') : lem('Pilih penjaga', 'pilih', { main: true })) + lem('Kitab Pusaka', 'kitab') + lem('Cara bertarung', 'cara') + lem('Suara dan tampilan', 'atur'); [...k.children].forEach((e, i, a) => (e as HTMLElement).style.setProperty('--r', `${i - (a.length - 1) / 2}`)); }
 
@@ -210,10 +213,27 @@ export class UI {
   /** Penutup babak: gelar ada di gong ageng, tiga syaratnya di kempul. Yang terpenuhi dipukul, yang belum tetap gelap dan bisu. */
   end(dead: boolean, r: Result | null) {
     if (dead || !r) { this.penutup('Ragamu rebah', { rebah: true, wira: 'kneel' }, `<p class="pesan">Pancasona hanya menolong sekali. Bumi menunggumu di titik terakhir.</p>${kaki(lem('Kembali ke judul', 'keluar'), lem('Bangkit dari titik terakhir', 'ulang', { main: true }))}`); return; }
-    const p = r.hadiah && PUSAKA[r.hadiah], pulang = lem('Kembali ke judul', 'keluar', { main: !r.next });
+    const pulang = lem('Kembali ke judul', 'keluar', { main: !r.next });
     this.penutup('Ingatan ini tenang', { gelar: gelar(r.rank, r.aksara, `Gelar ${r.rank}`), ket: r.note, catat: r.catat, pusaka: r.hadiah ?? this.pegang, pukul: r.syarat.map((s) => s.ya) }, `<dl class="kempul">${r.syarat.map((s) => `<div class="sunyi">${gong(false)}<dt>${s.nama}</dt><dd${s.nilai.length > 2 ? ' class="panjang"' : ''}>${s.nilai}</dd><dd class="cap">${s.ya ? 'terpenuhi' : 'belum'}</dd></div>`).join('')}</dl>`
-      + (p ? `<div class="rebut"><canvas width="900" height="${bertangkai(r.hadiah) ? 170 : r.hadiah === 'kujang' || r.hadiah === 'pecut' ? 330 : 232}" aria-hidden="true"></canvas><div><h3>${p.name}</h3><p class="luas">${p.desc}</p>${r.ajian ? `<div class="rebutAji"><canvas width="120" height="120" aria-hidden="true"></canvas><p><b>${AJIAN[r.ajian].name}</b> kini milikmu.<span class="luas"> ${AJIAN[r.ajian].hint}.</span></p>${r.muat ? '' : '<button class="balik" data-a="bekal">Pilih kelopaknya</button>'}</div>` : ''}<p class="naik">Kesaktian naik: nyawa +${SAKTI.nyawa}, serangan +${SAKTI.tebasan * 100}%, ajian pelindung +${SAKTI.lama * 100}%.</p></div></div>` : '') + (r.next ? kaki(pulang, lem(`Masuki ${STAGES[r.next].name}`, 'babak', { main: true, id: r.next })) : kaki(pulang)));
-    if (r.hadiah) pusakaIcon(this.q('.rebut canvas', this.s.akhir), r.hadiah); if (r.ajian && r.hadiah) ajianIcon(this.q('.rebutAji canvas', this.s.akhir), r.ajian, '#1a1016');
+      + (r.ajian ? `<div class="rebutAji"><canvas width="180" height="180" aria-hidden="true"></canvas><div><h3>${AJIAN[r.ajian].name}</h3><p>Ajian baru, kini milikmu. ${AJIAN[r.ajian].hint}.</p></div>${r.muat ? '' : '<button class="balik" data-a="bekal">Pilih kelopaknya</button>'}</div>` : '') + (r.next ? kaki(pulang, lem(`Masuki ${STAGES[r.next].name}`, 'babak', { main: true, id: r.next })) : kaki(pulang)));
+    if (r.ajian) ajianIcon(this.q('.rebutAji canvas', this.s.akhir), r.ajian, '#1a1016');
+  }
+  // ───────────── peti pusaka: hadiah tokoh yang baru dikalahkan, lalu kesaktian yang naik karenanya
+  private peti: { adegan: BukaPeti; t: number; lanjut: () => void; naik: ReturnType<typeof kenaikan>; bunyi: [number, () => void][] } | null = null;
+  /** Penjaga membuka peti. Pusakanya terangkat, cahayanya menjadi helai praba baru, dan tiap angka kesaktian naik. */
+  bukaPeti(id: PusakaId, tingkat: number, lanjut: () => void) {
+    const s = this.s.peti, h = this.host, p = PUSAKA[id], naik = kenaikan(tingkat), pct = (n: number, r: { puncak: number }) => `${(n / r.puncak * 100).toFixed(2)}%`; s.className = 'screen';
+    s.innerHTML = `<canvas class="adegan" aria-hidden="true"></canvas><div class="rincianPeti"><div class="namaPusaka"><h2>${p.name}</h2><p>${p.desc}</p></div><div class="naikan"><h3>Kesaktian naik ke tingkat ${tingkat}</h3><dl>${naik.map((r, i) => `<div style="--i:${i}"><dt>${r.nama}</dt><dd class="tambah">+${r.tambah}${r.satuan}</dd><dd class="jadi">${r.dari}${r.satuan} menjadi <b>${r.jadi}${r.satuan}</b></dd><dd class="batang" aria-hidden="true"><i style="width:${pct(r.dari, r)}"></i><i class="baru" style="left:${pct(r.dari, r)};width:${pct(r.jadi - r.dari, r)}"></i></dd></div>`).join('')}</dl></div>${kaki(lem('Lanjut', 'terus', { main: true }))}</div>`;
+    this.peti = { adegan: new BukaPeti(id, tingkat, TOKOH.length, h.settings.flash), t: 0, lanjut, naik, bunyi: [[0.3, () => h.bunyi('tap', 0, 1, 0.6)], [SAAT.buka, () => { h.bunyi('batu', 0, 0.45, 1.3); h.bunyi('revive', 0, 0.8); }], [SAAT.nama - 0.1, () => h.bunyi(BUNYI[id], 0, 0.8)], [SAAT.alir, () => h.bunyi('dash', 0, 0.8, 0.7)], [SAAT.helai, () => h.pukul(-0.3, 1, 1.05)], ...naik.map((_, i): [number, () => void] => [SAAT.angka + 0.15 + i * 0.22, () => h.pukul(0.3, 0.3, 1.6 + i * 0.22)])] };
+    this.set('peti'); if (tenang) this.usaiPeti();
+  }
+  /** Tekanan pertama menuntaskan geraknya, tekanan berikutnya melanjutkan. */
+  terusPeti() { const p = this.peti; if (!p) return; if (p.t < SAAT.usai) { this.usaiPeti(); return; } this.peti = null; p.lanjut(); }
+  private usaiPeti() { const p = this.peti!; if (p.bunyi.length && !tenang) this.host.pukul(-0.3, 1, 1.05); p.bunyi = []; p.t = SAAT.usai; this.s.peti.classList.add('nama', 'angka', 'usai'); }
+  private adeganPeti(dt: number) {
+    const p = this.peti, s = this.s.peti, cv = s.querySelector<HTMLCanvasElement>('.adegan'); if (!p || !cv?.clientWidth) return; if (!tenang) p.t += dt; while (p.bunyi.length && p.t >= p.bunyi[0]![0]) p.bunyi.shift()![1]();
+    s.classList.toggle('nama', p.t >= SAAT.nama); s.classList.toggle('angka', p.t >= SAAT.angka); const isi = this.q<HTMLElement>('.rincianPeti', s), ruang = isi.offsetLeft * (parseFloat(isi.style.zoom) || 1);
+    p.adegan.gambar(cv, cv.clientWidth, cv.clientHeight, ruang, p.t, tenang ? 1 / 60 : dt, this.heroes.find((h) => h.id === this.host.hero)!.a);
   }
   endless(n: number, best: number) {
     this.penutup('Kau rebah', { gelar: gelar(`${n}`, 'ꦒꦼꦭꦺꦴꦩ꧀ꦧꦁ', `Gelombang ${n}`), ket: `Rebah di gelombang ${n}.`, rebah: n < best, wira: 'kneel', pukul: [] }, `<p class="pesan">${n >= best ? 'Ini gelombang terjauhmu.' : `Terjauhmu masih gelombang ${best}.`}</p>${kaki(lem('Kembali ke judul', 'keluar'), lem('Masuk gelanggang lagi', 'mulai', { main: true }))}`);
@@ -285,7 +305,7 @@ export class UI {
   }
   /** Panggung kelir: yang dipilih maju berwarna, yang lain tinggal bayangan di kain. */
   tick(dt: number) {
-    if (this.top === 'akhir') this.lukisWira(dt); if (this.top !== 'pilih') return; this.t += dt; const cv = this.kelir, dpr = Math.min(2, devicePixelRatio), W = cv.clientWidth, H = cv.clientHeight; if (!W) return; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    if (this.top === 'akhir') this.lukisWira(dt); if (this.top === 'peti') this.adeganPeti(dt); if (this.top !== 'pilih') return; this.t += dt; const cv = this.kelir, dpr = Math.min(2, devicePixelRatio), W = cv.clientWidth, H = cv.clientHeight; if (!W) return; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const c = cv.getContext('2d')!, base = H * 0.86, S = Math.min(H * 0.62, W * 0.34) / 232, fl = 1 + Math.sin(this.t * 7.3) * 0.012 + Math.sin(this.t * 11.9) * 0.01, lx = W * 0.3; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const g = c.createRadialGradient(lx, H * 0.36, 0, lx, H * 0.4, Math.max(W * 0.72, H) * fl); g.addColorStop(0, '#fbe0a0'); g.addColorStop(0.34, '#eab05c'); g.addColorStop(0.68, '#b5672f'); g.addColorStop(1, '#5c2a1c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     // plisir: pinggir kelir

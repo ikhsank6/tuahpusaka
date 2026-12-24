@@ -1,6 +1,6 @@
 import { approach, clamp, damp, lerp, rng, sign, type Rng } from '../core/math.ts';
 import type { PusakaId } from '../gfx/keris.ts';
-import { AIR_CHAIN, AJIAN, BANGKIT, ENEMIES, GROUND_CHAIN, HADIAH, JURUS, KILAT, LAMA, PACU, PANCASONA, PUNGGAWA, PUSAKA, RAMUAN, MOVES, NEGERI, SAKTI, SHIELD_DURATION, TAHAN, TAMENG, TANGGUH, TANGKIS, WARISAN, type AjianId, type Arc, type Bos, type Box, type EnemyDef, type EnemyKind, type Move, type MoveId, type Strike } from './data.ts';
+import { AIR_CHAIN, AJIAN, BANGKIT, ENEMIES, GROUND_CHAIN, HADIAH, JURUS, KILAT, LAMA, NYAWA, PACU, PANCASONA, PUNGGAWA, PUSAKA, RAMUAN, MOVES, NEGERI, SAKTI, SHIELD_DURATION, TAHAN, TAMENG, TANGGUH, TANGKIS, WARISAN, type AjianId, type Arc, type Bos, type Box, type EnemyDef, type EnemyKind, type Move, type MoveId, type Strike } from './data.ts';
 import { STAGES, URUT, bekalAjian, endlessWave, warisan, type Encounter, type Punggawa, type Spawn, type Stage, type StageId } from './stages.ts';
 
 export interface Cmd { mx: number; up: boolean; down: boolean; attack: boolean; attackHeld: boolean; jump: boolean; jumpHeld: boolean; dash: boolean; swap: boolean; ride: boolean; ajian: 0 | AjianId }
@@ -88,7 +88,7 @@ export class World {
   constructor(id: StageId, from?: Save, seed = 7, punya: PusakaId[] = warisan(id), kuasa: AjianId[] = bekalAjian(id)) {
     this.stage = STAGES[id]; this.r = rng(seed);
     this.keris = [...(from?.keris ?? (punya.length ? punya : ['lurus' as const]))]; this.ajian = new Set<AjianId>([1, ...(from?.ajian ?? []), ...kuasa]);
-    this.milik = new Set(punya.filter((q) => q !== 'lurus')); this.tingkat = this.milik.size; const nyawa = 100 + SAKTI.nyawa * this.tingkat;
+    this.milik = new Set(punya.filter((q) => q !== 'lurus')); this.tingkat = this.milik.size; const nyawa = NYAWA + SAKTI.nyawa * this.tingkat;
     if (from) { this.enc = from.enc; this.checkpoint = { enc: from.enc, x: from.x }; this.read = new Set(from.read); this.started = true; }
     const x = from?.x ?? (this.stage.endless ? 850 : 120);
     this.p = {
@@ -188,10 +188,10 @@ export class World {
     else this.marks.push({ x: p.x + p.vx * 0.55, t: 0, dur: 0.72, kind: r.jenis, dir: 1, w: r.jenis === 'cakar' ? 56 : r.jenis === 'petir' ? 62 : r.jenis === 'bara' ? 54 : 44 });
   }
 
-  /** Pusaka milik tokoh yang rebah berpindah tangan; keris biasa pun disimpan. */
+  /** Pusaka milik tokoh yang rebah berpindah tangan; keris biasa pun disimpan. Di babak cerita ia masih di dalam peti: baru dipegang, dan kesaktiannya baru tampak, sesudah peti dibuka di penutup babak. */
   private anugerah(k: Bos) {
     const id = HADIAH[k], p = this.p, a = WARISAN[k]; if (!this.ajian.has(a)) { this.ajian.add(a); this.ev({ type: 'warisan', ajian: a }); } if (this.milik.has(id)) return; this.milik.add(id);
-    this.keris = [...this.keris.filter((q) => q !== 'lurus' && q !== id), id]; p.keris = id; p.hits7 = 0; this.ev({ type: 'hadiah', pusaka: id });
+    this.keris = [...this.keris.filter((q) => q !== 'lurus' && q !== id), id]; if (this.stage.endless) { p.keris = id; p.hits7 = 0; } else { this.tingkat++; p.maxHp += SAKTI.nyawa; } this.ev({ type: 'hadiah', pusaka: id });
   }
 
   spawn(q: Spawn, cx: number) {
@@ -473,7 +473,7 @@ export class World {
   private kill(e: Enemy, dir: number, rontek = false) {
     this.setE(e, 'dead'); e.anim = e.def.boss ? 'kneel' : 'air'; e.strike = null; this.kills++; this.p.energy = Math.min(100, this.p.energy + 6);
     this.ev({ type: 'kill', x: e.x, y: e.y - (e.def.fly ? 0 : e.def.h * 0.5), dir, kind: e.kind, rontek });
-    if (e.def.boss) { if (!this.milik.has(HADIAH[e.kind as Bos])) this.naik = 0.6; this.hitstop = 0.3; this.slow = 1.6; this.shots = this.shots.filter((s) => !s.foe); this.fires = this.fires.filter((f) => !f.foe); this.marks = []; if (this.stage.endless) this.anugerah(e.kind as Bos); else for (const o of this.foes) if (o !== e && o.st !== 'dead') { const d = sign(o.x - e.x); this.kill(o, d); o.vx = d * 420; o.vy = -360; o.ground = false; o.y -= 3; } }
+    if (e.def.boss) { if (this.stage.endless && !this.milik.has(HADIAH[e.kind as Bos])) this.naik = 0.6; this.hitstop = 0.3; this.slow = 1.6; this.shots = this.shots.filter((s) => !s.foe); this.fires = this.fires.filter((f) => !f.foe); this.marks = []; if (this.stage.endless) this.anugerah(e.kind as Bos); else for (const o of this.foes) if (o !== e && o.st !== 'dead') { const d = sign(o.x - e.x); this.kill(o, d); o.vx = d * 420; o.vy = -360; o.ground = false; o.y -= 3; } }
     if (e.pun) this.rebutAjian(e.pun, e);
   }
 
