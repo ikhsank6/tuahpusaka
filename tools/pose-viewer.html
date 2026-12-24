@@ -7,8 +7,8 @@ c.width=1600;c.height=700;
 const look={keris:q.get('k')||'gandring',mood:q.get('m')||'calm',power:0,seam:0};
 const mode=q.get('mode')||'cast', S=+(q.get('s')||1.5);
 x.scale(S,S); const W=1600/S,H=700/S;
-if(mode==='cast'){ const ids=(q.get('ids')||'ratri,begal,prajurit,arok,penangsang,rontek').split(','); ids.forEach((id,i)=>{const a=new Actor(id,q.get('b')||undefined);const X=W*(i+.5)/ids.length,Y=H*.93; const an=q.get('a')||'idle'; for(let k=0;k<90;k++)a.update(an,(+(q.get('u')||.0))*CLIPS[an].dur,X,Y,1,1/60,-300); a.draw(x,X,Y,1,look);}); }
-if(mode==='strip'){ const id=q.get('ids')||'ratri', names=(q.get('a')||'atk1').split(','), n=+(q.get('n')||6); names.forEach((an,r)=>{ const a=new Actor(id,q.get('b')||undefined); for(let i=0;i<n;i++){const X=W*(i+.5)/n,Y=H*(r+1)/names.length-20; for(let k=0;k<30;k++)a.update(an,CLIPS[an].dur*(CLIPS[an].loop?i/n:i/(n-1)),X,Y,1,1/60,-400); a.draw(x,X,Y,1,look);} }); }
-if(mode==='face'){ const ids=(q.get('ids')||'ratri,arok,penangsang').split(','); ids.forEach((id,i)=>{x.save();x.translate(W*(i+.5)/ids.length,H*.5);const z=+(q.get('z')||2.4);x.scale(z,z);drawPortrait(x,id,q.get('m')||'calm',1,look,false,q.get('b')||undefined);x.restore();}); }
+if(mode==='cast'){ const ids=(q.get('ids')||'anjani,begal,prajurit,arok,penangsang,rontek').split(','); ids.forEach((id,i)=>{const a=new Actor(id,q.get('b')||undefined);const X=W*(i+.5)/ids.length,Y=H*.93; const an=q.get('a')||'idle'; for(let k=0;k<90;k++)a.update(an,(+(q.get('u')||.0))*CLIPS[an].dur,X,Y,1,1/60,-300); a.draw(x,X,Y,1,look);}); }
+if(mode==='strip'){ const id=q.get('ids')||'anjani', names=(q.get('a')||'atk1').split(','), n=+(q.get('n')||6); names.forEach((an,r)=>{ const a=new Actor(id,q.get('b')||undefined); for(let i=0;i<n;i++){const X=W*(i+.5)/n,Y=H*(r+1)/names.length-20; for(let k=0;k<30;k++)a.update(an,CLIPS[an].dur*(CLIPS[an].loop?i/n:i/(n-1)),X,Y,1,1/60,-400); a.draw(x,X,Y,1,look);} }); }
+if(mode==='face'){ const ids=(q.get('ids')||'anjani,arok,penangsang').split(','); ids.forEach((id,i)=>{x.save();x.translate(W*(i+.5)/ids.length,H*.5);const z=+(q.get('z')||2.4);x.scale(z,z);drawPortrait(x,id,q.get('m')||'calm',1,look,false,q.get('b')||undefined);x.restore();}); }
 document.title='ready';
 </script>

@@ -88,7 +88,7 @@ export function turangga(c: C2, e: Enemy, t: number) {
   c.restore();
 }
 
-/** Ketinggian pelana dipakai kembali oleh kerangka Panji dan Ratri. */
+/** Ketinggian pelana dipakai kembali oleh kerangka Panji dan Anjani. */
 export function tunggangan(c: C2, p: Player, t: number) {
   const laju = clamp(Math.abs(p.vx) / PACU.speed, 0, 1);
   c.save(); c.translate(p.x,p.y); c.scale(p.face,1);

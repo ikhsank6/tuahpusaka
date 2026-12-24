@@ -6,7 +6,7 @@ import { drawKujang, drawPerisai, type PusakaId } from './keris.ts';
 import type { Body, Joints, Pose, Pt } from './rig.ts';
 
 export type C2 = CanvasRenderingContext2D;
-export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean; /** perisai Gajah Mada belum pulih */ redup?: boolean; /** tangan kosong */ kosong?: boolean }
+export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean; /** perisai Gajah Mada belum pulih */ redup?: boolean; /** tangan kosong */ kosong?: boolean; /** memanggul busur alih-alih senjatanya */ busur?: boolean }
 
 export interface CharDef {
   body: Body; scale: number; /** pembawaan badan yang menimpa semua gerak */ sikap?: (p: Pose) => Pose;
@@ -86,7 +86,7 @@ export function selendang(ctx: C2, pts: Pt[], m: Mat, w: number, edge?: string) 
   if (edge) line(ctx, pts.slice(-3, -1).map((p) => at(p, 1, -w * 0.3)), edge, 1.8);
 }
 
-export const RATRI_SKIN = mat('#f0bd93', '#c07a60');
+export const ANJANI_SKIN = mat('#f0bd93', '#c07a60');
 export const PANJI_SKIN = mat('#e0a676', '#a4664a');
 export const JAKA_SKIN = mat('#cf9262', '#8d553f');
 export const hero: Body = { ...male, spine: 28, chest: 39, shoulder: 19, head: 24.5, rArm: [9.4, 7, 5], rLeg: [12.6, 8.4, 5.4] };

@@ -6,7 +6,7 @@ import { brow, eye, faceBase, mouth, type HeadOpts } from './heads.ts';
 import { INK, cel, col, isOverride, limb2, line, mat, ribbon, smoothPath, type Mat } from './ink.ts';
 import { drawPusaka } from './keris.ts';
 import { bunga, mahkota, sumping } from './mahkota.ts';
-import { GOLD, JAKA_SKIN, PANJI_SKIN, RATRI_SKIN, at, band, brute, foot, hand, hero, human, mid, offhand, parang, skirt, weapon, type C2, type CharDef } from './raga.ts';
+import { GOLD, JAKA_SKIN, PANJI_SKIN, ANJANI_SKIN, at, band, brute, foot, hand, hero, human, mid, offhand, parang, skirt, weapon, type C2, type CharDef } from './raga.ts';
 import type { Joints, Pt } from './rig.ts';
 
 const P = (d: string) => new Path2D(d);
@@ -14,7 +14,7 @@ const NILA = mat('#34508f', '#17244f'), SAMPUR = mat('#f7f4ec', '#a3a4b4'), KUNI
 interface Rupa { kulit: Mat; rambut: Mat; kilau: string; mata: string; pria: boolean; alis: string }
 const RUPA: Record<HeroId, Rupa> = {
   panji: { kulit: PANJI_SKIN, rambut: mat('#2c2836', '#0f0c16'), kilau: '#6d6590', mata: '#a8642a', pria: true, alis: '#1a1420' },
-  ratri: { kulit: RATRI_SKIN, rambut: mat('#4b3175', '#22143c'), kilau: '#8f6cc9', mata: '#e08a2c', pria: false, alis: '#2d1a45' },
+  anjani: { kulit: ANJANI_SKIN, rambut: mat('#4b3175', '#22143c'), kilau: '#8f6cc9', mata: '#e08a2c', pria: false, alis: '#2d1a45' },
   jaka: { kulit: JAKA_SKIN, rambut: mat('#262338', '#0c0a14'), kilau: '#575478', mata: '#6b4a34', pria: true, alis: '#171018' },
 };
 
@@ -98,7 +98,7 @@ const raja = (who: HeroId): CharDef => {
     },
   };
 };
-export const RAJA: Record<HeroId, CharDef> = { panji: raja('panji'), ratri: raja('ratri'), jaka: raja('jaka') };
+export const RAJA: Record<HeroId, CharDef> = { panji: raja('panji'), anjani: raja('anjani'), jaka: raja('jaka') };
 
 // ───────────────────────────── Prabu Dewata Cengkar
 const KULIT = mat('#c47a58', '#6d342e'), GIMBAL = mat('#4a2a26', '#1a0c10'), TUA = mat('#dba545', '#75441a'), GADING = mat('#fff3d2', '#c0a071');

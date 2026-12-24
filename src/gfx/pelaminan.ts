@@ -36,11 +36,11 @@ export function pelaminan(c: C2) {
   untai(c, -214, -72, -246, 58); untai(c, -72, 72, -246, 50); untai(c, 72, 214, -246, 58);
 }
 
-/** Peneduh di pinggir lapangan tempat Hayam Wuruk menunggu, dengan lukisan sang putri di dalamnya. */
-export function peneduh(c: C2) {
+/** Peneduh di pinggir jalan tempat seorang tokoh menunggu. `bergambar`: lukisan sang putri, hanya untuk Hayam Wuruk. */
+export function peneduh(c: C2, bergambar = false) {
   cel(c, new Path2D('M-150,8 L-144,-14 L144,-14 L150,8Z'), BATA, 2.4, -5, -6); for (const x of [-126, 126]) cel(c, new Path2D(`M${x - 7},-12 L${x - 5},-250 L${x + 5},-250 L${x + 7},-12Z`), KAYU, 2.2, -3, 0);
   cel(c, new Path2D('M-168,-240 Q0,-330 168,-240 L158,-228 Q0,-300 -158,-228Z'), KAIN, 2.4, -6, -7); for (let i = 0; i < 7; i++) { const u0 = i / 7, u1 = (i + 1) / 7, x0 = -158 + u0 * 316, x1 = -158 + u1 * 316, y = (x: number) => -228 - (1 - (x / 158) ** 2) * 36; cel(c, new Path2D(`M${x0},${y(x0)} L${x1},${y(x1)} Q${x1 - 4},${y(x1) + 24} ${(x0 + x1) / 2},${y((x0 + x1) / 2) + 32} Q${x0 + 4},${y(x0) + 24} ${x0},${y(x0)}Z`), i % 2 ? KAIN : MERAH, 1.8, -2, -3); }
-  c.save(); c.translate(46, -12); lukisan(c); c.restore(); untai(c, -118, -8, -196, 34);
+  if (bergambar) { c.save(); c.translate(46, -12); lukisan(c); c.restore(); } untai(c, -118, -8, -196, 34);
 }
 /** Umbul-umbul berjalur merah dan putih pada galah yang melengkung. */
 export function umbulJalur(c: C2, t: number, tinggi = 330) {

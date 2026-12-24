@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BAJUL, LAHAP } from '../src/game/data.ts';
+import { TOKOH, BAJUL, LAHAP } from '../src/game/data.ts';
 import { STAGES } from '../src/game/stages.ts';
 import { World, idleCmd, type Cmd, type Ev } from '../src/game/world.ts';
 
@@ -21,7 +21,7 @@ test('di separuh nyawa kain menyeretnya ke laut: ia tak tersentuh, laut naik, la
 
 test('sang raja tidak meninggalkan ajian, dan mahkotanya menaikkan kesaktian ke puncak', () => {
   const { w, b } = bajul(), senjata = [...w.keris]; b.act = ''; b.st = 'rest'; b.samar = 0; w.strikeFoe(b, 1e6, 1, tebas); const ev = jalan(w, 4); assert.equal(w.over, 'clear');
-  assert.ok(ev.some((e) => e.type === 'hadiah' && e.pusaka === 'mahkota')); assert.ok(!ev.some((e) => e.type === 'warisan')); assert.deepEqual(w.keris, senjata); assert.equal(w.tingkat, 7);
+  assert.ok(ev.some((e) => e.type === 'hadiah' && e.pusaka === 'mahkota')); assert.ok(!ev.some((e) => e.type === 'warisan')); assert.deepEqual(w.keris, senjata); assert.equal(w.tingkat, TOKOH.length);
 });
 
 test('periuk yang dipukul balik melukai dan menggoyahkan sang raja', () => {

@@ -249,7 +249,7 @@ const kalahkanBos = (w: World) => {
 };
 
 test('tanpa pusaka, pemain mulai dengan keris biasa yang tidak membawa kutukan', () => {
-  const w = new World('tumapel'); assert.deepEqual(w.keris, ['lurus']); assert.equal(w.p.keris, 'lurus');
+  const w = new World('mataram'); assert.deepEqual(w.keris, ['lurus']); assert.equal(w.p.keris, 'lurus');
   const a = arenaWith('arok'); a.w.p.keris = 'lurus'; for (let i = 0; i < 9; i++) a.w.strikeFoe(a.e, 1, 1, pukul);
   assert.equal(a.w.p.hp, 100); assert.equal(a.w.events.filter((v) => v.type === 'curse').length, 0);
 });
@@ -261,16 +261,16 @@ test('tiap bos memberi pusaka miliknya, dan pusaka itu terbawa ke babak berikutn
     kalahkanBos(w); assert.equal(w.over, 'clear'); const h = w.events.find((e) => e.type === 'hadiah'); assert.ok(h && h.type === 'hadiah'); assert.equal(h.pusaka, HADIAH[s.boss.k]); assert.ok(!punya.includes(h.pusaka), `${h.pusaka} sudah dimiliki`);
     assert.ok(!w.keris.includes('lurus'), 'keris biasa disimpan sesudah punya pusaka'); punya = [...w.keris]; dapat.push(h.pusaka); assert.equal(w.keris.includes(h.pusaka), !DIKENAKAN.has(h.pusaka), 'mahkota dikenakan, bukan digenggam');
   }
-  assert.deepEqual(dapat, ['gandring', 'palapa', 'kujang', 'kober', 'plered', 'pecut', 'mahkota']); const tamat = new World('gelanggang', undefined, 1, dapat); assert.deepEqual(tamat.keris, punya); assert.equal(tamat.tingkat, TOKOH.length); assert.equal(tamat.p.keris, 'pecut');
+  assert.deepEqual(dapat, ['gada', 'gandring', 'trisula', 'palapa', 'kujang', 'nagasasra', 'kober', 'plered', 'pecut', 'mahkota']); const tamat = new World('gelanggang', undefined, 1, dapat); assert.deepEqual(tamat.keris, punya); assert.equal(tamat.tingkat, TOKOH.length); assert.equal(tamat.p.keris, 'pecut');
 });
 
 test('tiap tokoh yang baru dikalahkan menaikkan kesaktian, dan kenaikannya terbawa', () => {
-  const w = new World('tumapel'); assert.equal(w.tingkat, 0); assert.equal(w.p.maxHp, 100); kalahkanBos(w);
+  const w = new World('mataram'); assert.equal(w.tingkat, 0); assert.equal(w.p.maxHp, 100); kalahkanBos(w);
   assert.equal(w.tingkat, 1); assert.equal(w.p.maxHp, 100 + SAKTI.nyawa); assert.equal(w.p.keris, 'lurus', 'pusaka baru dipegang sesudah petinya dibuka');
   assert.deepEqual(kenaikan(1).map((r) => [r.nama, r.dari, r.jadi, r.tambah]), [['Nyawa', 100, 110, 10], ['Serangan', 100, 106, 6], ['Isi tenaga', 100, 115, 15], ['Ajian pelindung', 100, 112, 12]]);
   for (const r of kenaikan(TOKOH.length)) assert.equal(r.jadi, r.puncak);
   const lanjut = new World('sancang', undefined, 1, w.keris); assert.equal(lanjut.tingkat, 1); assert.equal(lanjut.p.hp, 100 + SAKTI.nyawa);
-  const ulang = new World('tumapel', undefined, 1, w.keris); kalahkanBos(ulang); assert.equal(ulang.tingkat, 1, 'tokoh yang sama tidak menaikkannya dua kali');
+  const ulang = new World('mataram', undefined, 1, w.keris); kalahkanBos(ulang); assert.equal(ulang.tingkat, 1, 'tokoh yang sama tidak menaikkannya dua kali');
   const luka = (punya: World['keris']) => { const q = new World('gelanggang', undefined, 1, punya); q.spawn({ k: 'arok', dx: 300 }, 850); const e = q.foes[0]!, h = e.hp; q.p.keris = 'lurus'; q.strikeFoe(e, 100, 1, pukul); return h - e.hp; };
   assert.ok(luka(['gandring', 'kujang', 'kober', 'plered']) > luka([]) * (1 + SAKTI.tebasan * 3.9));
   const perisai = (punya: World['keris']) => { const q = new World('gelanggang', undefined, 1, punya); q.started = true; q.p.energy = 100; run(q, AJIAN[3].at + 0.02, (_, i) => ({ ...idleCmd(), ajian: i ? 0 : 3 })); return q.p.shield; };
@@ -330,8 +330,8 @@ test('RT juga memanggil kuda dari gamepad', () => {
 test('tokoh hanya dilawan sekali: di gelanggang yang kembali cuma punggawanya', () => {
   let u = 7; const r = () => (u = (u * 16807) % 2147483647) / 2147483647;
   for (let n = 1; n <= 90; n++) for (const q of endlessWave(n, r)) assert.ok(!(q.k in HADIAH), `gelombang ${n} membawa ${q.k}`);
-  assert.deepEqual([5, 10, 15, 20, 25].map((n) => endlessWave(n, r).map((q) => q.pun?.nama)), PULANG.map((q) => [q.pun!.nama]));
-  const dua = endlessWave(30, r).map((q) => q.pun?.nama); assert.equal(dua.length, 2); assert.notEqual(dua[0], dua[1]);
+  assert.deepEqual(PULANG.map((_, i) => endlessWave((i + 1) * 5, r).map((q) => q.pun?.nama)), PULANG.map((q) => [q.pun!.nama]));
+  const dua = endlessWave((PULANG.length + 1) * 5, r).map((q) => q.pun?.nama); assert.equal(dua.length, 2); assert.notEqual(dua[0], dua[1]);
 });
 
 test('perisai Bhayangkara menahan tebasan ringan dari depan saja', () => {

@@ -3,10 +3,10 @@ import { INK, cel, col, isOverride, limbPath, mat, poly } from './ink.ts';
 import { drawMahkota } from './mahkota.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'mahkota';
+export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'mahkota';
 
 /** Pusaka bertangkai panjang; ukuran gambar dan gerak menangnya berbeda dari bilah genggam. */
-export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa';
+export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa' || id === 'trisula';
 
 export const PUSAKA_LOOK = {
   // Senjata awal: keris lurus biasa, tanpa kinatah dan tanpa daya.
@@ -15,6 +15,8 @@ export const PUSAKA_LOOK = {
   gandring: { luk: 0, len: 106, w: 8.4, lit: '#7d7486', shade: '#352b3e', edge: '#ffb45e', core: '#ff6a1f', glow: '#ff5a1c', hilt: mat('#a87444', '#5a3620') },
   // Tigabelas luk menurut tuturan umum; sumber berbeda-beda soal jumlahnya.
   kober: { luk: 13, len: 114, w: 7.2, lit: '#a9a2c8', shade: '#40325f', edge: '#d9a8ff', core: '#a24dff', glow: '#8a3dff', hilt: mat('#b5602c', '#5e2a18') },
+  // Berluk dengan naga berlapis emas menjalar dari pangkal ke ujung.
+  nagasasra: { luk: 13, len: 112, w: 9, lit: '#5c5670', shade: '#241e34', edge: '#ffe9a0', core: '#ffd35a', glow: '#ffc23a', hilt: mat('#9a3a24', '#48130c') },
 } as const;
 
 const wave = (luk: number, u: number) => (luk ? Math.sin(u * luk * Math.PI) * 4.2 * Math.min(1, u * 4) * (1 - u * 0.45) : -Math.sin(u * Math.PI) * 2);
@@ -32,7 +34,7 @@ export function bladePath(luk: number, len: number, w: number): Path2D {
 }
 
 const cache = new Map<string, Path2D>();
-function blade(id: 'lurus' | 'gandring' | 'kober') {
+function blade(id: 'lurus' | 'gandring' | 'kober' | 'nagasasra') {
   let p = cache.get(id);
   if (!p) { const k = PUSAKA_LOOK[id]; cache.set(id, (p = bladePath(k.luk, k.len, k.w))); }
   return p;
@@ -97,6 +99,23 @@ export function drawPalapa(ctx: C2, t: number, power = 0) {
   ctx.stroke(new Path2D('M110,-1 C118,-10 126,-10 134,-4 M110,1 C118,10 126,10 134,4 M134,-4 C142,-8 150,-6 156,-1 M134,4 C142,8 150,6 156,1')); ctx.restore();
   ctx.strokeStyle = '#fff8dc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(106, 0); ctx.lineTo(186, 0); ctx.stroke(); ctx.lineWidth = 1; ctx.stroke(PALAPA);
 }
+const TRISULA = [
+  'M108,-5 C124,-7 146,-6 162,-4 L196,0 L162,4 C146,6 124,7 108,5Z',
+  'M104,-7 C106,-22 118,-32 134,-33 C148,-34 160,-29 172,-20 C156,-23 146,-24 134,-22 C122,-20 118,-14 117,-6Z',
+  'M104,7 C106,22 118,32 134,33 C148,34 160,29 172,20 C156,23 146,24 134,22 C122,20 118,14 117,6Z',
+].map((d) => new Path2D(d));
+/** Trisula: tiga mata dari satu pangkal. Mata tengah lurus, dua yang lain melengkung keluar lalu membuka. */
+export function drawTrisula(ctx: C2, t: number, power = 0) {
+  for (const p of TRISULA) halo(ctx, p, '#a8c4ff', t, power * 0.8);
+  cel(ctx, limbPath({ x: -90, y: 0 }, { x: 98, y: 0 }, 2.9, 3.1), mat('#4a2c30', '#200f16'), 1.9, 0, -2);
+  for (const x of [-88, -52, 36, 74]) cel(ctx, poly([[x - 2.6, -3.9], [x + 2.6, -3.9], [x + 2.6, 3.9], [x - 2.6, 3.9]]), mat('#ffd873', '#a86a1f'), 1.2, 0, -2);
+  // kain putih di leher, tanda Siwa
+  for (let i = 0; i < 2; i++) { const w = Math.sin(t * 4.2 + i * 1.5) * 4; cel(ctx, new Path2D(`M${90 - i * 6},1 C${82 - i * 7 + w},13 ${74 - i * 9 - w},22 ${64 - i * 11 + w},${33 - i * 5} C${74 - i * 9 - w},${28 - i * 5} ${88 - i * 6 + w},17 ${98 - i * 6},3Z`), mat('#fff6e4', '#b9ab90'), 1.2, -1, -2); }
+  cel(ctx, new Path2D('M88,-5 C94,-10 100,-9 110,-9 L110,9 C100,9 94,10 88,5Z'), mat('#ffe08a', '#b06f22'), 1.8, 0, -3);
+  for (const p of TRISULA) cel(ctx, p, mat('#eef2fb', '#77809e'), 1.9, 0, -3);
+  if (isOverride()) return;
+  ctx.strokeStyle = '#ffd873'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(112, 0); ctx.lineTo(182, 0); ctx.stroke(); ctx.strokeStyle = '#d6e2ff'; ctx.lineWidth = 1; for (const p of TRISULA) ctx.stroke(p);
+}
 const GAGANG = new Path2D('M-22,-3.6 C-12,-5.4 6,-3 18,-4.4 L36,-3 L36,3 L18,4.4 C6,3 -12,5.4 -22,3.6Z');
 /** Gagang Pecut Amarasuli: kayu pernis merah berselut emas, jumbai di pangkal. Talinya digambar terpisah, karena ia lentur. */
 function drawGagang(ctx: C2, t: number) {
@@ -148,11 +167,25 @@ export function drawTameng(ctx: C2) {
   const p = new Path2D(); p.ellipse(0, 1, 8.6, 10, 0, 0, TAU); cel(ctx, p, mat('#cfd3dc', '#565c6e'), 1.8, -2.4, -3);
 }
 
+/** Gada Prabu Baka: batang kayu berlilit, kepala batu andesit bersegi dengan sabuk perunggu. */
+export function drawGada(ctx: C2, t: number, power = 0) {
+  const kepala = poly([[44, -13], [64, -21], [92, -19], [106, -8], [106, 8], [92, 19], [64, 21], [44, 13]]);
+  halo(ctx, kepala, '#ffab6b', t, power * 0.8);
+  cel(ctx, limbPath({ x: -26, y: 0 }, { x: 46, y: 0 }, 4.2, 5.4), mat('#6a3a24', '#2e170c'), 2, 0, -2);
+  for (const x of [-20, -8, 4]) cel(ctx, limbPath({ x, y: -5 }, { x: x + 4, y: 5 }, 1.8, 1.8), mat('#c9a24f', '#77512a'), 1.2, 0, -1);
+  cel(ctx, poly([[-26, -7], [-34, 0], [-26, 7]]), mat('#ffd873', '#a8691f'), 1.6, 0, -2);
+  cel(ctx, kepala, mat('#9a949c', '#4a4450'), 2.6, -4, -6);
+  for (const x of [52, 92]) cel(ctx, limbPath({ x, y: -18 }, { x, y: 18 }, 3.4, 3.4), mat('#ffd873', '#a8691f'), 1.6, -1, -2);
+  cel(ctx, poly([[64, -12], [72, 0], [64, 12], [58, 0]]), mat('#ffb45a', '#b3541f'), 1.6, -1, -2); cel(ctx, poly([[80, -12], [86, 0], [80, 12], [74, 0]]), mat('#ffb45a', '#b3541f'), 1.6, -1, -2);
+}
+
 /** Digambar pada ruang senjata: genggaman di (0,0), bilah ke arah +x. */
 export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'kujang') return drawKujang(ctx, true, t, power);
   if (id === 'plered') return drawPlered(ctx, t, power);
   if (id === 'palapa') return drawPalapa(ctx, t, power);
+  if (id === 'trisula') return drawTrisula(ctx, t, power);
+  if (id === 'gada') return drawGada(ctx, t, power);
   if (id === 'pecut') return pendar ? drawGagang(ctx, t) : drawGulungan(ctx, t, power);
   if (id === 'mahkota') return drawMahkota(ctx);
   const k = PUSAKA_LOOK[id], p = blade(id);
@@ -164,6 +197,11 @@ export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
       ctx.strokeStyle = k.core; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(12, 1);
       for (let i = 1; i <= 11; i++) ctx.lineTo(12 + i * 8.6, (i % 2 ? 2.6 : -2.6) * (1 - i / 13) - 1);
       ctx.stroke(); ctx.strokeStyle = k.edge; ctx.lineWidth = 0.9; ctx.stroke();
+    } else if (id === 'nagasasra') { // tubuh naga mengikuti luk, kepalanya di pangkal
+      ctx.strokeStyle = '#ffd35a'; ctx.lineWidth = 3.4; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const u = i / 60; ctx.lineTo(20 + u * (k.len - 16), wave(11, u) * 1.25); } ctx.stroke();
+      ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#ffd35a'; ctx.fill(new Path2D('M8,-7 C16,-11 26,-8 30,-3 L24,-1 L31,3 C25,8 16,9 9,6Z'));
+      ctx.fillStyle = '#c8352f'; ctx.beginPath(); ctx.arc(19, -3, 2, 0, TAU); ctx.fill();
     } else if (id === 'lurus') { ctx.strokeStyle = '#8e99ac'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(56, -3, 98, -1); ctx.stroke(); }
     else {
       ctx.strokeStyle = '#d8d0f5'; ctx.lineWidth = 0.9;
@@ -187,6 +225,32 @@ export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   }
 }
 
+/** Busur majemuk dipegang di gagang; +x arah bidik. `tarik` 0..1 menarik tali dan memasang anak panahnya. */
+export function drawBusur(ctx: C2, tarik: number) {
+  const nok = -4 - tarik * 46;
+  ctx.strokeStyle = col('#efe4c8'); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-6, -62); ctx.lineTo(nok, 0); ctx.lineTo(-6, 62); ctx.stroke();
+  for (const s of [-1, 1]) cel(ctx, new Path2D(`M2,${s * 2} C14,${s * 22} 12,${s * 44} -2,${s * 56} C-8,${s * 62} -6,${s * 68} 4,${s * 70} C-12,${s * 70} -14,${s * 60} -8,${s * 52} C4,${s * 40} 6,${s * 22} -4,${s * 6}Z`), mat('#a0522c', '#55261a'), 2, 0, -3);
+  cel(ctx, limbPath({ x: 0, y: -8 }, { x: 0, y: 8 }, 4.4, 4.4), mat('#3a2a24', '#171010'), 1.8, -1, 0);
+  if (tarik > 0.05) {
+    ctx.strokeStyle = col('#8a5a34'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(nok, 0); ctx.lineTo(nok + 66, 0); ctx.stroke();
+    cel(ctx, poly([[nok + 62, -5], [nok + 78, 0], [nok + 62, 5]]), mat('#e4e6ee', '#6b7390'), 1.6, 0, -2);
+    cel(ctx, poly([[nok + 2, -1], [nok + 12, -7], [nok + 20, -1], [nok + 20, 1], [nok + 12, 7], [nok + 2, 1]]), mat('#f4f0e6', '#a8a39c'), 1.2, 0, -2);
+  }
+}
+
+/** Anak panah terbang, +x arah luncur; titik asalnya di tengah batang. */
+export function drawPanah(ctx: C2) {
+  cel(ctx, limbPath({ x: -34, y: 0 }, { x: 24, y: 0 }, 2, 2), mat('#a87a4a', '#5a3a22'), 1.8, 0, -1);
+  cel(ctx, poly([[20, -7], [42, 0], [20, 7], [25, 0]]), mat('#e4e6ee', '#6b7390'), 1.8, 0, -2);
+  for (const s of [-1, 1]) cel(ctx, poly([[-36, s], [-24, s * 10], [-12, s * 2]]), mat('#f4f0e6', '#a8a39c'), 1.4, 0, -2);
+}
+
+export function drawSabel(ctx: C2, len = 78) {
+  cel(ctx, new Path2D(`M6,-4 C${len * 0.4},-8 ${len * 0.75},-14 ${len + 10},-30 C${len},-12 ${len * 0.7},2 6,5Z`), mat('#e4e6ee', '#6b7390'), 2.2, 0, -4);
+  cel(ctx, limbPath({ x: 4, y: 0 }, { x: -18, y: 2 }, 4, 4.6), mat('#4a2e22', '#211210'), 1.8, 0, -3);
+  cel(ctx, limbPath({ x: 6, y: -11 }, { x: 6, y: 11 }, 2.8, 2.8), mat('#ffd873', '#a8691f'), 1.6, 0, -2);
+}
+
 export function drawGolok(ctx: C2) {
   cel(ctx, poly([[4, -4], [62, -10], [78, -2], [64, 8], [4, 5]]), mat('#c9ced6', '#5f6878'), 2, 0, -5);
   cel(ctx, limbPath({ x: 4, y: 0 }, { x: -14, y: 2 }, 4.5, 5.5), mat('#7c4a2a', '#43241a'), 1.8, 0, -3);
@@ -197,4 +261,19 @@ export function drawTombak(ctx: C2, len = 150) {
   cel(ctx, poly([[len - 38, -4], [len - 26, -8], [len + 8, 0], [len - 26, 8], [len - 38, 4]]), mat('#e4e6ee', '#6b7390'), 2, 0, -4);
   ctx.strokeStyle = col('#c8352f'); ctx.lineWidth = 4; ctx.lineCap = 'round';
   for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(len - 40, 0); ctx.quadraticCurveTo(len - 50 - i * 5, 8, len - 48 - i * 7, 16 + i * 2); ctx.stroke(); }
+}
+
+/** Pedang lurus serdadu Portugis, berpalang dengan lindung genggam melengkung. */
+export function drawPedang(ctx: C2, len = 96) {
+  cel(ctx, poly([[6, -4], [len - 14, -3.4], [len, 0], [len - 14, 3.4], [6, 4]]), mat('#e4e6ee', '#6b7390'), 2, 0, -3);
+  cel(ctx, limbPath({ x: 4, y: 0 }, { x: -16, y: 0 }, 3.6, 3.6), mat('#3a2a24', '#171010'), 1.8, 0, -2);
+  cel(ctx, limbPath({ x: 6, y: -15 }, { x: 6, y: 15 }, 2.4, 2.4), mat('#c9ced6', '#5f6878'), 1.6, 0, -2);
+  ctx.strokeStyle = col('#c9ced6'); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(6, 12); ctx.quadraticCurveTo(-10, 18, -17, 3); ctx.stroke();
+}
+/** Bedil sundut: popor kayu, laras besi panjang, sumbu menyala di atasnya. */
+export function drawBedil(ctx: C2) {
+  cel(ctx, new Path2D('M-42,4 C-44,-6 -34,-9 -22,-6 L36,-5 L36,5 L-12,6 C-20,12 -32,16 -40,18Z'), mat('#8a5a34', '#4a2b1c'), 2.2, 0, -3);
+  cel(ctx, limbPath({ x: -6, y: -7 }, { x: 98, y: -7 }, 4, 3.6), mat('#8b93a8', '#353c52'), 2, 0, -2);
+  for (const x of [26, 62, 92]) cel(ctx, limbPath({ x, y: -11 }, { x, y: -3 }, 1.8, 1.8), mat('#ffd873', '#a8691f'), 1.2, 0, -1);
+  if (!isOverride()) { ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.arc(2, -13, 2.6, 0, TAU); ctx.fill(); }
 }

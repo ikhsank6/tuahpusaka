@@ -291,5 +291,46 @@ swell.save('ombak', 0.7);
 const shore = new Clip(12);
 shore.noise(0, 12, 0.34, 40, 420, 0.3, 0.1); for (const [t, v] of [[0.4, 1], [4.2, 0.8], [8.1, 0.94]]) { shore.noise(t, 3.6, 0.95 * v, 70, 1100, 1.5, 1.7); shore.noise(t + 1.2, 3.2, 0.5 * v, 1200, 7200, 0.7, 2.4); }
 shore.save('laut', 0.2, true);
+// Bayu Bajra: desir yang menanjak, lalu pusaran yang berputar menjauh dengan dentum petir di awalnya.
+const gather = new Clip(0.5);
+gather.noise(0, 0.31, 0.6, 900, 7000, 0.27, 0.12); for (const ratio of [1, 1.5, 2.01]) gather.tone(0, 0.31, 520 * ratio, 0.16, 1180 * ratio, 0.24, 0.35);
+gather.save('tarik12', 0.49);
+const gale = new Clip(1.45);
+gale.drum(0, 60, 0.9); for (let i = 0; i < 8; i++) { gale.noise(i * 0.13, 0.3, 1.1 - i * 0.09, 260, 3400 - i * 180, 0.09, 1.6); gale.tone(i * 0.13, 0.22, 310 - i * 12, 0.16, 470 - i * 12, 0.08, 2); }
+gale.save('bayu', 0.8);
+// Babak Prambanan. Balasewu: genderang yang merapat, lalu tiga barisan berderap susul-menyusul.
+const muster = new Clip(0.5);
+muster.noise(0, 0.31, 0.5, 200, 2600, 0.27, 0.12); for (const ratio of [1, 1.5]) muster.tone(0, 0.31, 130 * ratio, 0.26, 300 * ratio, 0.24, 0.35); for (const t of [0, 0.11, 0.19, 0.25, 0.3]) muster.drum(t, 88, 0.5 + t);
+muster.save('tarik13', 0.52);
+const army = new Clip(1.5);
+for (let r = 0; r < 3; r++) { const t = r * 0.3; army.drum(t, 62, 1.2 - r * 0.15); army.noise(t, 0.42, 0.8, 220, 2400, 0.06, 2); army.bronze(t + 0.02, 0.5, 392 + r * 49, 0.16); for (let i = 0; i < 9; i++) army.drum(t + 0.04 + i * 0.045 + random() * 0.02, 130 + random() * 60, 0.2); }
+army.save('bala', 0.9);
+const mortar = new Clip(0.45); // alu menghantam kayu berongga
+mortar.drum(0, 164, 1.1); mortar.tone(0, 0.22, 418, 0.55, 386); mortar.tone(0, 0.16, 655, 0.28, 610); mortar.noise(0, 0.025, 0.9, 900, 6500, 0.0006, 5);
+mortar.save('lesung', 0.86);
+const rooster = new Clip(2.1); // ku-ku-ru-yuk, disusul satu ayam lagi dari kejauhan
+for (const [mulai, keras] of [[0, 1], [0.78, 0.36]]) for (const [at, dur, a, b] of [[0, 0.11, 560, 700], [0.15, 0.11, 640, 760], [0.3, 0.17, 800, 930], [0.5, 0.72, 1040, 640]]) {
+  rooster.add(mulai + at, dur, 0.34 * keras, (t, u) => { const q = TAU * t * (a + (b - a) * u / 2); return (sin(q) + 0.75 * sin(2 * q) + 0.55 * sin(3 * q) + 0.3 * sin(4 * q)) * (0.72 + 0.28 * sin(TAU * 52 * t)); }, 0.018, 1.4);
+}
+rooster.save('kokok', 0.66);
+// Babak Demak. Tameng Waja: tempaan yang meninggi, lalu satu dentang landasan yang panjang.
+const forge = new Clip(0.5);
+forge.noise(0, 0.31, 0.4, 1800, 9000, 0.27, 0.12); for (const ratio of [1, 1.5]) forge.tone(0, 0.31, 660 * ratio, 0.18, 1320 * ratio, 0.24, 0.35); for (const t of [0.02, 0.13, 0.22]) forge.bronze(t, 0.18, 880 + t * 900, 0.2);
+forge.save('tarik14', 0.49);
+const anvil = new Clip(1.4);
+anvil.drum(0, 92, 0.9); anvil.bronze(0, 1.3, 523, 0.7); anvil.bronze(0.004, 0.9, 1180, 0.36); anvil.noise(0, 0.05, 1.3, 2400, 11000, 0.0005, 6);
+anvil.save('waja', 0.86);
+const fuse = new Clip(0.65); // desis sumbu yang makin keras
+fuse.noise(0, 0.62, 0.8, 2600, 9500, 0.4, 0.4); for (let i = 0; i < 40; i++) fuse.noise(random() * 0.58, 0.008 + random() * 0.012, 0.4 + random() * 0.8, 3000, 11000, 0.0004, 3);
+fuse.save('sumbu', 0.55);
+const cannon = new Clip(1.7);
+cannon.drum(0, 46, 1.7); cannon.drum(0.015, 71, 1); cannon.noise(0, 0.12, 1.8, 90, 4200, 0.0005, 3); cannon.noise(0.04, 1.6, 1, 30, 520, 0.01, 3.2);
+cannon.save('dentum', 0.95);
+const musket = new Clip(0.6);
+musket.noise(0, 0.05, 2, 700, 10000, 0.0004, 4); musket.drum(0, 132, 0.9); musket.noise(0.03, 0.5, 0.5, 120, 1800, 0.008, 4);
+musket.save('letus', 0.82);
+const serpent = new Clip(1.1); // raung naga: geraman yang naik lalu menjauh
+serpent.add(0, 1, 0.7, (t, u) => (0.6 + 0.4 * sin(TAU * 31 * t)) * (sin(TAU * t * (110 + 90 * u)) + 0.5 * sin(TAU * t * (223 + 170 * u) + 1.4 * sin(TAU * 43 * t))), 0.08, 2); serpent.noise(0, 1, 0.8, 600, 5200, 0.28, 2.2); serpent.bronze(0.02, 0.8, 294, 0.24);
+serpent.save('naga', 0.74);
 const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

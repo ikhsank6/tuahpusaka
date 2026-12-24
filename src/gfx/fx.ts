@@ -136,7 +136,7 @@ export class Fx {
       c.restore();
     }
     c.textAlign = 'center'; c.lineJoin = 'round';
-    for (const n of this.nums) { const z = n.big ? 44 : 27, k = n.t < 0.08 ? 1.7 - n.t * 8 : 1; c.save(); c.translate(n.x, n.y); c.scale(k, k); c.globalAlpha = clamp((0.75 - n.t) * 4, 0, 1); c.font = `${z}px "Reggae One"`; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(n.s, 0, 0); c.fillStyle = n.color; c.fillText(n.s, 0, 0); c.restore(); }
+    for (const n of this.nums) { const z = n.big ? 44 : 27, k = n.t < 0.08 ? 1.7 - n.t * 8 : 1; c.save(); c.translate(n.x, n.y); c.scale(k, k); c.transform(1, 0, -0.18, 1, 0, 0); c.globalAlpha = clamp((0.75 - n.t) * 4, 0, 1); c.font = `${z}px "Reggae One"`; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = n.big ? 11 : 8; if (n.big) c.strokeText(n.s, 4, 5); c.strokeText(n.s, 0, 0); const g = c.createLinearGradient(0, -z * 0.8, 0, 0); g.addColorStop(0.45, '#fff'); g.addColorStop(0.55, n.color); c.fillStyle = g; c.fillText(n.s, 0, 0); c.restore(); }
   }
 
   // ───────────── resep efek

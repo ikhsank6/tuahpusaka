@@ -14,7 +14,7 @@ const duel = (k: Bos, act: string, jarak = 400) => {
 };
 
 test('mengikuti cerita membuka tiap ajian tepat sekali, dan pemain mulai dengan satu', () => {
-  assert.deepEqual(bekalAjian('tumapel'), [1]);
+  assert.deepEqual(bekalAjian('mataram'), [1]); assert.deepEqual(bekalAjian('tumapel'), [1, 13]);
   const semua = [1, ...URUT.flatMap(ajianBabak)]; assert.equal(new Set(semua).size, semua.length, 'ada ajian yang terbuka dua kali'); assert.deepEqual([...semua].sort((a, b) => a - b), SEMUA_AJIAN);
   assert.deepEqual(new Set(bekalAjian('gelanggang')), new Set(SEMUA_AJIAN));
 });
@@ -38,7 +38,7 @@ test('punggawa lebih liat, menyerahkan ajiannya sekali, dan memberi tenaga untuk
 
 test('musuh yang sama lebih kuat di babak akhir', () => {
   const nyawa = (id: (typeof URUT)[number]) => { const w = new World(id, undefined, 1); w.spawn({ k: 'begal', dx: 300 }, 900); return [w.foes[0]!.max, w.galak]; };
-  const [a, b] = [nyawa('tumapel'), nyawa('mentaok')]; assert.ok(b[0]! > a[0]! * 1.2); assert.ok(b[1]! > a[1]!); assert.equal(a[1], 1);
+  const [a, b] = [nyawa('mataram'), nyawa('mentaok')]; assert.ok(b[0]! > a[0]! * 1.2); assert.ok(b[1]! > a[1]!); assert.equal(a[1], 1);
 });
 
 test('kepungan menuntut bertahan: musuh terus datang, lalu tercerai saat waktunya habis', () => {

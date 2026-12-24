@@ -4,8 +4,11 @@ import type { Stage, StageId } from '../game/stages.ts';
 import { INK, cel, mat, smoothPath } from './ink.ts';
 import { flame, glow, FIRE } from './fx.ts';
 import { pelaminan, peneduh, umbulJalur } from './pelaminan.ts';
+import { jung, panahTancap, pancang, tenda } from './armada.ts';
 import { batuKarang, buih, dapurRaja, jemuranJala, jukung, karang, laut } from './pesisir.ts';
 
+import { candiKeseribu, candiRatna, perancah, tumpukan } from './candi.ts';
+import { dermaga, kapalNau, muatan, panjiDemak } from './pelabuhan.ts';
 type C2 = CanvasRenderingContext2D;
 type Ramp = readonly [string, string, string, string];
 export interface Layer { img: HTMLCanvasElement; par: number; w: number; y: number }
@@ -18,11 +21,23 @@ const PAL: Record<StageId, {
   sky: [number, string][]; far: string; haze: string; leafFar: Ramp; leafMid: Ramp; leafNear: Ramp; trunk: string; trunkLit: string;
   grass: Ramp; earth: [string, string, string]; fore: string; sun: { x: number; y: number; r: number; c: string }; grade: Grade; ambient: string; dust: string; kabut?: string;
 }> = {
+  mataram: { // malam purnama di dataran Prambanan, candi-candinya belum rampung
+    sky: [[0, '#0a0e2a'], [0.42, '#1f2a5e'], [0.74, '#4f4a80'], [1, '#b07c7e']], far: '#3c3a68', haze: 'rgba(196,170,210,.22)',
+    leafFar: ['#222a52', '#2e3a62', '#41506e', '#6c7c8a'], leafMid: ['#0f1a2e', '#1a2e3e', '#2a4a4a', '#5c7e62'], leafNear: ['#132234', '#22403e', '#406250', '#a4b47c'],
+    trunk: '#161428', trunkLit: '#544c72', grass: ['#1c2a2c', '#35503e', '#5c7a4a', '#b8c48a'], earth: ['#4a3a40', '#241c2a', '#100c16'], fore: '#0a0814',
+    sun: { x: 0.34, y: 0.26, r: 440, c: 'rgba(255,238,206,.5)' }, grade: { tint: [1.02, 0.99, 1.07], lift: [0.012, 0.006, 0.028], sat: 1.1, vig: 0.52, bloom: 0.9 }, ambient: 'firefly', dust: '#a89c94',
+  },
   tumapel: {
     sky: [[0, '#0d3136'], [0.4, '#1f6a5a'], [0.72, '#7fb573'], [1, '#e6e08f']], far: '#3f8a76', haze: 'rgba(190,226,150,.30)',
     leafFar: ['#1f5a4c', '#2f7a5c', '#4a9a68', '#7cbd74'], leafMid: ['#10332c', '#1f5a34', '#3c8436', '#7fb23c'], leafNear: ['#1d4a24', '#3f8a2e', '#7fc23f', '#d8ee74'],
     trunk: '#1c2c33', trunkLit: '#4a6a6c', grass: ['#22401f', '#4a7a2a', '#8fb63c', '#dce878'], earth: ['#3b3224', '#1c1a22', '#0c0b14'], fore: '#071a1a',
     sun: { x: 0.56, y: 0.42, r: 520, c: 'rgba(240,255,170,.62)' }, grade: { tint: [1.04, 1.06, 0.94], lift: [0.0, 0.012, 0.016], sat: 1.12, vig: 0.5, bloom: 0.75 }, ambient: 'rain', dust: '#a9b98a',
+  },
+  singhasari: { // muara Kali Mas saat fajar, armada Yuan menutup lautnya
+    sky: [[0, '#1c2350'], [0.4, '#56528a'], [0.72, '#e08a72'], [1, '#ffd894']], far: '#66608c', haze: 'rgba(255,196,166,.26)',
+    leafFar: ['#3e4466', '#53607a', '#77817e', '#b0a882'], leafMid: ['#14232e', '#234040', '#3e6648', '#98a452'], leafNear: ['#192c2a', '#335438', '#6e8a3c', '#dcd06a'],
+    trunk: '#22202e', trunkLit: '#76606c', grass: ['#33371f', '#62662c', '#a69c46', '#f0dc8c'], earth: ['#5c4034', '#2e2028', '#140e16'], fore: '#120c1e',
+    sun: { x: 0.68, y: 0.5, r: 540, c: 'rgba(255,214,140,.68)' }, grade: { tint: [1.05, 1.0, 0.97], lift: [0.016, 0.006, 0.022], sat: 1.12, vig: 0.5, bloom: 0.8 }, ambient: 'ember', dust: '#c8a884',
   },
   majapahit: {
     sky: [[0, '#4a3a66'], [0.36, '#a8648a'], [0.7, '#f0a48a'], [1, '#ffe6b4']], far: '#a8768e', haze: 'rgba(255,214,184,.36)',
@@ -53,6 +68,12 @@ const PAL: Record<StageId, {
     leafFar: ['#4a4854', '#5e5b66', '#7a7577', '#a59d94'], leafMid: ['#211f29', '#34303a', '#4f494d', '#867b71'], leafNear: ['#29282f', '#46434a', '#6f6960', '#b8ab8f'],
     trunk: '#1d1a24', trunkLit: '#5b5562', grass: ['#29282e', '#4b474a', '#7c746b', '#cbbfa4'], earth: ['#3b343a', '#1d1922', '#0c0a12'], fore: '#0d0b13',
     sun: { x: 0.5, y: 0.5, r: 520, c: 'rgba(255,150,96,.34)' }, grade: { tint: [1.03, 0.99, 0.98], lift: [0.014, 0.006, 0.012], sat: 1.06, vig: 0.56, bloom: 0.95 }, ambient: 'abu', dust: '#a89f9b', kabut: 'rgba(196,182,180,.24)',
+  },
+  demak: { // senja di pelabuhan Sunda Kelapa, armada asing berlabuh di lepas pantai
+    sky: [[0, '#1b2250'], [0.4, '#5f4478'], [0.72, '#e07458'], [1, '#ffd08a']], far: '#86566e', haze: 'rgba(255,190,140,.28)',
+    leafFar: ['#4a3850', '#6a4a54', '#8c6a4c', '#c09a54'], leafMid: ['#161e2c', '#21402f', '#3c6a36', '#a09a4a'], leafNear: ['#1a3228', '#356030', '#709834', '#e8c860'],
+    trunk: '#2a1a28', trunkLit: '#8c5a52', grass: ['#5c4232', '#8c6c48', '#c09e66', '#f0d894'], earth: ['#66462f', '#38242a', '#170d14'], fore: '#150912',
+    sun: { x: 0.62, y: 0.55, r: 560, c: 'rgba(255,164,88,.6)' }, grade: { tint: [1.06, 0.99, 0.96], lift: [0.016, 0.004, 0.02], sat: 1.14, vig: 0.5, bloom: 0.8 }, ambient: 'buih', dust: '#c8ac84',
   },
   medang: {
     sky: [[0, '#14203c'], [0.42, '#3a5b7e'], [0.74, '#9dbcb8'], [1, '#ffe3a0']], far: '#5b7f92', haze: 'rgba(255,236,190,.24)',
@@ -165,39 +186,56 @@ function tiled(w: number, s: number, f: (c: C2) => void): HTMLCanvasElement { co
 export interface Prop { x: number; draw: (c: C2, t: number) => void; light?: { y: number; r: number; c: string }; back?: boolean }
 
 /** Bahan bangunan kota raja menurut suasana babaknya; `jauh` melarutkannya ke warna cakrawala. */
-function kota(id: 'tumapel' | 'majapahit' | 'jipang' | 'merapi' | 'medang', jauh: number): Bahan {
-  const h = PAL[id].far, m = (w: string, k = 1) => mix(w, h, jauh * k), B: Bahan = id === 'medang' ? { bata: ['#2c3346', '#565a68', '#83827c'], rim: '#ffe2a0', atap: ['#1b2234', '#4a5566'], emas: '#d8b060', lampu: '#2c3346', bayang: '#141a2a' } : id === 'merapi' ? { bata: ['#231f2a', '#3f3742', '#625660'], rim: '#ff9a6a', atap: ['#15121b', '#3c3441'], emas: '#a48a62', lampu: '#ff6f5a', bayang: '#0a0810' } : id === 'tumapel' ? { bata: ['#33272c', '#5e4238', '#84604a'], rim: '#dff0a0', atap: ['#142c2a', '#3a6450'], emas: '#ffd36a', lampu: '#ffbe5a', bayang: '#0a1e22' } : id === 'majapahit' ? { bata: ['#6a2a34', '#a04a40', '#cf7a50'], rim: '#ffe2a6', atap: ['#40243c', '#8a5450'], emas: '#ffdf8a', lampu: '#ffc46a', bayang: '#2c1428' } : { bata: ['#251a48', '#4a2c60', '#74456c'], rim: '#ffc49a', atap: ['#150f33', '#4a3576'], emas: '#ffcf7a', lampu: '#ffb45a', bayang: '#0c0822' };
+function kota(id: 'tumapel' | 'singhasari' | 'majapahit' | 'demak' | 'jipang' | 'merapi' | 'medang', jauh: number): Bahan {
+  const h = PAL[id].far, m = (w: string, k = 1) => mix(w, h, jauh * k), B: Bahan = id === 'medang' ? { bata: ['#2c3346', '#565a68', '#83827c'], rim: '#ffe2a0', atap: ['#1b2234', '#4a5566'], emas: '#d8b060', lampu: '#2c3346', bayang: '#141a2a' } : id === 'demak' ? { bata: ['#43283a', '#74463c', '#a46a4a'], rim: '#ffc888', atap: ['#261a2c', '#6c3c40'], emas: '#ffd36a', lampu: '#ffb24a', bayang: '#190c18' } : id === 'merapi' ? { bata: ['#231f2a', '#3f3742', '#625660'], rim: '#ff9a6a', atap: ['#15121b', '#3c3441'], emas: '#a48a62', lampu: '#ff6f5a', bayang: '#0a0810' } : id === 'tumapel' ? { bata: ['#33272c', '#5e4238', '#84604a'], rim: '#dff0a0', atap: ['#142c2a', '#3a6450'], emas: '#ffd36a', lampu: '#ffbe5a', bayang: '#0a1e22' } : id === 'majapahit' ? { bata: ['#6a2a34', '#a04a40', '#cf7a50'], rim: '#ffe2a6', atap: ['#40243c', '#8a5450'], emas: '#ffdf8a', lampu: '#ffc46a', bayang: '#2c1428' } : { bata: ['#251a48', '#4a2c60', '#74456c'], rim: '#ffc49a', atap: ['#150f33', '#4a3576'], emas: '#ffcf7a', lampu: '#ffb45a', bayang: '#0c0822' };
   return { bata: [m(B.bata[0]), m(B.bata[1]), m(B.bata[2])], rim: m(B.rim, 0.5), atap: [m(B.atap[0]), m(B.atap[1])], emas: m(B.emas, 0.3), lampu: B.lampu, bayang: m(B.bayang) };
 }
 
 export class Scenery {
   sky: HTMLCanvasElement; layers: Layer[] = []; fore: Layer; props: Prop[] = []; private chunks = new Map<number, HTMLCanvasElement>(); private s: number; readonly stage: Stage; readonly p: (typeof PAL)[StageId];
   constructor(stage: Stage, scale: number) {
-    this.stage = stage; this.s = scale; const p = (this.p = PAL[stage.id]), id = stage.id, r = rng({ tumapel: 11, majapahit: 97, sancang: 53, jipang: 23, mentaok: 71, merapi: 61, medang: 83, gelanggang: 37 }[id]), malam = id === 'jipang' || id === 'mentaok';
+    this.stage = stage; this.s = scale; const p = (this.p = PAL[stage.id]), id = stage.id, r = rng({ mataram: 131, tumapel: 11, singhasari: 41, majapahit: 97, sancang: 53, demak: 67, jipang: 23, mentaok: 71, merapi: 61, medang: 83, gelanggang: 37 }[id]), malam = id === 'jipang' || id === 'mentaok' || id === 'mataram';
     { const [img, c] = canvas(VW, VH, 1); this.sky = img; const g = c.createLinearGradient(0, 0, 0, VH * 0.86); for (const [o, col] of p.sky) g.addColorStop(o, col); c.fillStyle = g; c.fillRect(0, 0, VW, VH);
       if (malam) { for (let i = 0; i < 130; i++) { c.globalAlpha = range(r, 0.2, 0.9); c.fillStyle = '#fff'; c.beginPath(); c.arc(r() * VW, r() ** 1.5 * 380, range(r, 0.5, 1.7), 0, TAU); c.fill(); } c.globalAlpha = 1; }
       glow(c, VW * p.sun.x, VH * p.sun.y, p.sun.r, p.sun.c);
       if (id === 'merapi') { for (let i = 0; i < 9; i++) cloud(c, r, r() * VW, range(r, 60, 330), range(r, 280, 520), i % 3 ? '#34343f' : '#3d3a46', i % 3 ? '#555460' : '#6a6067'); }
       else if (id !== 'tumapel' && id !== 'sancang') {
-        const [mx, my, mr] = [VW * p.sun.x, VH * p.sun.y, id === 'jipang' ? 118 : id === 'mentaok' ? 84 : id === 'majapahit' ? 78 : id === 'medang' ? 70 : 96]; c.fillStyle = id === 'jipang' ? '#fff0dc' : id === 'mentaok' ? '#eafff2' : '#fff6cf'; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill();
+        const [mx, my, mr] = [VW * p.sun.x, VH * p.sun.y, id === 'mataram' ? 66 : id === 'jipang' ? 118 : id === 'mentaok' ? 84 : id === 'majapahit' ? 78 : id === 'singhasari' ? 74 : id === 'medang' ? 70 : id === 'demak' ? 86 : 96]; c.fillStyle = id === 'jipang' || id === 'mataram' ? '#fff0dc' : id === 'mentaok' ? '#eafff2' : id === 'demak' ? '#ffdc9a' : '#fff6cf'; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill();
         if (malam) { c.fillStyle = id === 'jipang' ? 'rgba(226,190,196,.55)' : 'rgba(160,214,200,.5)'; for (const [x, y, q] of [[-40, -30, 26], [22, 18, 34], [44, -46, 16], [-26, 46, 18], [-68, 12, 12]] as const) { c.beginPath(); c.arc(mx + x * mr / 118, my + y * mr / 118, q * mr / 118, 0, TAU); c.fill(); } }
-        const awan = id === 'jipang' ? ['#4a2f78', '#a3528c'] : id === 'mentaok' ? ['#0d3d48', '#2c7a78'] : id === 'majapahit' ? ['#c47c92', '#ffd0ae'] : id === 'medang' ? ['#2c456a', '#7f9fae'] : ['#c8503f', '#ffb060']; for (let i = 0; i < 6; i++) cloud(c, r, r() * VW, range(r, 150, 400), range(r, 240, 460), awan[0]!, awan[1]!);
+        const awan = id === 'mataram' ? ['#262a58', '#6e6294'] : id === 'demak' ? ['#6a3a68', '#ffa072'] : id === 'jipang' ? ['#4a2f78', '#a3528c'] : id === 'mentaok' ? ['#0d3d48', '#2c7a78'] : id === 'majapahit' ? ['#c47c92', '#ffd0ae'] : id === 'medang' ? ['#2c456a', '#7f9fae'] : id === 'singhasari' ? ['#564c82', '#f0a47e'] : ['#c8503f', '#ffb060']; for (let i = 0; i < 6; i++) cloud(c, r, r() * VW, range(r, 150, 400), range(r, 240, 460), awan[0]!, awan[1]!);
       }
       else for (let i = 0; i < 7; i++) { c.save(); c.globalCompositeOperation = 'lighter'; c.translate(VW * 0.62, -80); c.rotate(-0.5 + i * 0.17); const lg = c.createLinearGradient(0, 0, 0, 800); lg.addColorStop(0, 'rgba(230,255,170,.17)'); lg.addColorStop(1, 'rgba(230,255,170,0)'); c.fillStyle = lg; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-60 - i * 5, 820); c.lineTo(50, 820); c.lineTo(16, 0); c.fill(); c.restore(); } }
 
     const haze = (c: C2, w: number, y0: number) => { const g = c.createLinearGradient(0, y0, 0, GY + 20); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, p.haze); c.fillStyle = g; c.fillRect(0, y0, w, VH - y0); };
     const seeded = (n: number) => rng(n * 131 + id.length);
     // lapis 1: gunung dan siluet jauh
-    this.layers.push({ par: 0.07, w: 1600, y: 0, img: tiled(1600, 0.8, (c) => { const q = seeded(1); if (id === 'merapi') { mountains(c, q, 1600, 560, 150, '#6f6a76', 4); gunungApi(c, q, 760, 600, 396, '#4a4754', '#8a8088', ['#34323d', '#6b626a']); return; } if (id === 'medang') { laut(c, q, 1600, 500, 120, '#c9d8c0', '#4d8096', ['#fff6d8', '#ffffff', '#8fb8bc'], 150); for (const [x, w, h] of [[180, 150, 120], [330, 76, 62], [920, 220, 170], [1090, 90, 84], [1400, 120, 100]] as const) karang(c, q, x, 512, w, h, '#4a6a80', '#7596a0', '#4c7478'); return; } mountains(c, q, 1600, 520, 270, mix(p.far, p.sky[2]![1], 0.45), 3); mountains(c, q, 1600, 560, 150, mix(p.far, p.sky[1]![1], 0.3), 5); }) });
+    this.layers.push({ par: 0.07, w: 1600, y: 0, img: tiled(1600, 0.8, (c) => { const q = seeded(1); if (id === 'demak') { mountains(c, q, 1600, 530, 96, '#7c5274', 4); laut(c, q, 1600, 508, 150, '#e48a66', '#43345e', ['#ffe4b0', '#ffb070', '#c87a90'], 170); for (const [x, y, k, d, j] of [[330, 526, 0.34, 1, 0.48], [860, 516, 0.24, -1, 0.58], [1240, 532, 0.42, -1, 0.38]] as const) kapalNau(c, x, y, k, d, p.far, j); return; } if (id === 'mataram') { mountains(c, q, 1600, 540, 130, '#34345e', 4); gunungApi(c, q, 1060, 590, 300, '#2c2c54', '#565684', ['#262a4e', '#3c3a66']); return; } if (id === 'merapi') { mountains(c, q, 1600, 560, 150, '#6f6a76', 4); gunungApi(c, q, 760, 600, 396, '#4a4754', '#8a8088', ['#34323d', '#6b626a']); return; } if (id === 'medang') { laut(c, q, 1600, 500, 120, '#c9d8c0', '#4d8096', ['#fff6d8', '#ffffff', '#8fb8bc'], 150); for (const [x, w, h] of [[180, 150, 120], [330, 76, 62], [920, 220, 170], [1090, 90, 84], [1400, 120, 100]] as const) karang(c, q, x, 512, w, h, '#4a6a80', '#7596a0', '#4c7478'); return; } mountains(c, q, 1600, 520, 270, mix(p.far, p.sky[2]![1], 0.45), 3); mountains(c, q, 1600, 560, 150, mix(p.far, p.sky[1]![1], 0.3), 5); }) });
     this.layers.push({ par: 0.18, w: 1800, y: 0, img: tiled(1800, 0.9, (c) => {
       const q = seeded(2), b = mix(p.far, p.trunk, 0.34), l = mix(p.far, p.sky[2]![1], 0.3);
-      if (id === 'tumapel') { // kota raja Tumapel di balik hutan
+      if (id === 'mataram') { // deretan candi perwara: seribu yang hampir penuh
+        const batu = mix(p.far, p.trunk, 0.42), sinar = mix(p.far, '#c8b8e0', 0.34);
+        for (let i = 0; i < 24; i++) candiRatna(c, i * 75 + 30, 576 + (i % 2) * 6, 92 + (i % 3) * 8, mix(batu, p.far, 0.5), mix(sinar, p.far, 0.5), i % 7 === 3 ? 0.4 : 1);
+        for (const [x, h, jadi] of [[250, 400, 1], [480, 300, 1], [1010, 340, 0.55], [1420, 440, 1], [1650, 290, 0.75]] as const) { candiRatna(c, x, 606, h, batu, sinar, jadi); if (jadi < 1) perancah(c, x, 606, h * 0.46, h * (0.3 + jadi * 0.42), sinar); }
+        for (let i = 0; i < 18; i++) candiRatna(c, i * 100 + 80, 612, 76 + (i % 3) * 10, batu, sinar, i % 5 === 2 ? 0.3 : 1);
+      }
+      else if (id === 'tumapel') { // kota raja Tumapel di balik hutan
         const k = kota(id, 0.42); for (const x of [20, 1290, 1640]) banyan(c, q, x + range(q, -30, 30), 610, range(q, 400, 520), p.leafFar, b, l, 90, 20); candi(c, 1470, 604, 300, b, l);
         tumpang(c, 210, 590, 250, 5, k, -1); tumpang(c, 1120, 592, 230, 4, k, -1); tumpang(c, 420, 596, 170, 3, k, -1); pendapa(c, 960, 600, 250, k, -1); tembok(c, 70, 1240, 606, 84, k, -1, 130); paduraksa(c, 690, 606, 372, k, -1, '#ffdf9a'); }
       else if (id === 'majapahit') { // Trowulan di balik lapangan; di kiri, tiang kapal rombongan Sunda di tepi sungai
         const k = kota(id, 0.36); c.fillStyle = '#e8b0a0'; c.fillRect(0, 548, 560, 60); for (let i = 0; i < 26; i++) { c.fillStyle = pick(q, ['#fff0d0', '#d08a90', '#ffd0b0']); c.globalAlpha = range(q, 0.3, 0.8); c.fillRect(q() * 500, 552 + q() * 34, range(q, 20, 90), 2.2); } c.globalAlpha = 1;
         for (const [x, H] of [[90, 210], [210, 260], [340, 200], [450, 150]] as const) { c.strokeStyle = b; c.lineWidth = 5; c.beginPath(); c.moveTo(x, 566); c.lineTo(x + 3, 566 - H); c.stroke(); c.lineWidth = 2; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + 3, 566 - H * 0.96); c.lineTo(x + s * 56, 560); c.stroke(); } c.fillStyle = b; c.beginPath(); c.moveTo(x - 72, 552); c.quadraticCurveTo(x, 584, x + 78, 546); c.lineTo(x + 60, 580); c.lineTo(x - 54, 580); c.fill(); c.fillStyle = l; c.beginPath(); c.moveTo(x + 5, 566 - H * 0.88); c.quadraticCurveTo(x + 44, 566 - H * 0.56, x + 8, 566 - H * 0.26); c.fill(); }
         tumpang(c, 760, 588, 260, 5, k, -1); tumpang(c, 1560, 590, 240, 4, k, -1); tumpang(c, 960, 594, 170, 3, k, -1); pendapa(c, 1390, 598, 250, k, -1); candi(c, 1730, 602, 250, k.bata[1], k.bata[2]); tembok(c, 600, 1720, 606, 86, k, -1, 130); paduraksa(c, 1160, 606, 380, k, -1, '#fff0c0'); for (const x of [590, 1310, 1660]) palm(c, q, x, 606, range(q, 240, 320), p.leafFar, b, l); }
+      else if (id === 'singhasari') { // armada di muara; tiang dan layar menutup cakrawala
+        laut(c, q, 1800, 506, 130, '#8a6c92', '#35385e', ['#ffe4b8', '#e89a86', '#a87ca0'], 150);
+        for (const [x, y, k, d, j] of [[90, 524, 0.42, 1, 0.5], [330, 534, 0.55, 1, 0.38], [560, 516, 0.34, -1, 0.58], [830, 546, 0.78, -1, 0.2], [1080, 520, 0.38, 1, 0.54], [1300, 540, 0.66, -1, 0.28], [1560, 526, 0.46, 1, 0.46]] as const) jung(c, x, y, k, d, p.far, j);
+      }
+      else if (id === 'demak') { // armada Portugis di muka, kota bandar di tepian
+        laut(c, q, 1800, 540, 110, '#b4666a', '#33284c', ['#ffd8a0', '#f09070', '#a86a8a'], 130);
+        kapalNau(c, 330, 566, 0.74, 1, p.far, 0.22); kapalNau(c, 1100, 558, 0.62, -1, p.far, 0.3);
+        const k = kota(id, 0.34); tumpang(c, 1640, 596, 210, 3, k, -1); pendapa(c, 1420, 604, 190, k, -1); tembok(c, 1320, 1800, 610, 46, k, -1, 120);
+        for (const x of [40, 720, 1500, 1760]) palm(c, q, x + range(q, -20, 20), 600, range(q, 190, 270), p.leafFar, b, l);
+        for (const [x, w] of [[760, 130], [900, 90]] as const) jukung(c, x, 588, w, mat(b, l));
+      }
       else if (id === 'jipang') { c.fillStyle = '#5a3a86'; c.fillRect(0, 512, 1800, 220); for (let i = 0; i < 90; i++) { c.fillStyle = pick(q, ['#ffc9a0', '#c97aa8', '#8a5ab8']); c.globalAlpha = range(q, 0.25, 0.8); c.fillRect(q() * 1800, 520 + q() ** 1.4 * 80, range(q, 20, 110), 2.2); } c.globalAlpha = 1; const k = kota(id, 0.3), tepi = () => { tumpang(c, 330, 508, 220, 3, k, 1); tumpang(c, 1290, 508, 250, 4, k, -1); tumpang(c, 1470, 510, 140, 3, k, -1); pendapa(c, 560, 512, 230, k, 1); pendapa(c, 1060, 512, 200, k, -1); pendapa(c, 1690, 512, 180, k, -1); tembok(c, 150, 1590, 516, 58, k, 1, 120); paduraksa(c, 810, 516, 290, k, 1, '#ffd890'); };
         for (let i = 0; i < 7; i++) palm(c, q, 20 + i * 262, 522, range(q, 150, 240), p.leafFar, b, l); tepi(); c.save(); c.globalAlpha = 0.34; c.translate(0, 516 * 1.5); c.scale(1, -0.5); tepi(); c.restore(); }
       else if (id === 'sancang') { // laut selatan di sela hutan
@@ -215,8 +253,29 @@ export class Scenery {
     }) });
     this.layers.push({ par: 0.4, w: 2200, y: 0, img: tiled(2200, scale, (c) => {
       const q = seeded(3), b = p.trunk, l = mix(p.trunk, p.trunkLit, 0.6);
-      if (id === 'tumapel') { const k = kota(id, 0.12); tembok(c, 640, 1006, 614, 96, k, -1, 122); tembok(c, 1234, 1600, 614, 96, k, -1, 122); candiBentar(c, 1062, 614, 440, -1, k, -1); candiBentar(c, 1178, 614, 440, 1, k, -1); for (const x of [300, 1860]) banyan(c, q, x + range(q, -30, 30), 620, range(q, 580, 680), p.leafMid, b, l, 190, 21); }
+      if (id === 'mataram') { // halaman candi yang masih dikerjakan malam ini
+        const batu = mix(p.trunk, p.trunkLit, 0.45), sinar = mix(p.trunkLit, '#d8c8ee', 0.3);
+        for (const [x, h, jadi] of [[360, 420, 0.5], [1420, 500, 0.7], [1900, 340, 0.35]] as const) { candiRatna(c, x, 616, h, batu, sinar, jadi); perancah(c, x, 616, h * 0.5, h * (0.34 + jadi * 0.36), mix(p.trunkLit, '#c8a870', 0.45)); }
+        for (const [x, k] of [[700, 0.9], [1120, 0.75], [1660, 0.85], [2100, 0.7]] as const) tumpukan(c, q, x, 616, k);
+        for (const x of [130, 900, 2050]) palm(c, q, x, 620, range(q, 400, 500), p.leafMid, b, l);
+      }
+      else if (id === 'tumapel') { const k = kota(id, 0.12); tembok(c, 640, 1006, 614, 96, k, -1, 122); tembok(c, 1234, 1600, 614, 96, k, -1, 122); candiBentar(c, 1062, 614, 440, -1, k, -1); candiBentar(c, 1178, 614, 440, 1, k, -1); for (const x of [300, 1860]) banyan(c, q, x + range(q, -30, 30), 620, range(q, 580, 680), p.leafMid, b, l, 190, 21); }
+      else if (id === 'singhasari') { const k = kota(id, 0.14), felt = mat(mix('#e2d4b4', p.far, 0.26), mix('#8c7a68', p.far, 0.26));
+        jung(c, 1830, 606, 1.45, -1, p.far, 0.12); jung(c, 420, 600, 1.05, 1, p.far, 0.2);
+        for (const [x, w, h] of [[780, 190, 190], [1000, 150, 150], [1230, 210, 214]] as const) tenda(c, x, 612, w, h, felt);
+        candiBentar(c, 120, 614, 330, -1, k, -1); candiBentar(c, 222, 614, 330, 1, k, -1);
+        for (const x of [640, 1420, 2110]) pancang(c, q, x, 612, 8, 96);
+        for (const x of [560, 1550]) palm(c, q, x, 618, range(q, 380, 460), p.leafMid, b, l);
+      }
       else if (id === 'majapahit') { const k = kota(id, 0.14); tembok(c, 520, 944, 614, 92, k, -1, 124); tembok(c, 1176, 1600, 614, 92, k, -1, 124); candiBentar(c, 1002, 614, 430, -1, k, -1); candiBentar(c, 1118, 614, 430, 1, k, -1); banyan(c, q, 230, 620, 540, p.leafMid, b, l, 170, 20); banyan(c, q, 1900, 620, 500, p.leafMid, b, l, 170, 20); pendapa(c, 1400, 612, 250, k, -1); }
+      else if (id === 'demak') { // dermaga bandar: gudang, perahu lading, dan muatan yang tertahan
+        laut(c, q, 2200, 582, 40, '#6a4a6a', '#2a1e3c', ['#ffd8a0', '#e88a70'], 90);
+        const gelap = '#3a2230', terang = '#8a5648';
+        for (const [x, w] of [[300, 300], [1500, 340]] as const) joglo(c, x, 612, w, gelap, terang, '#ffb45a');
+        dermaga(c, q, 700, 600, 480, '#2a1822', '#7c5240'); dermaga(c, q, 1840, 602, 300, '#2a1822', '#7c5240');
+        for (const [x, w, a] of [[880, 200, -0.03], [1990, 170, 0.05]] as const) jukung(c, x, 606, w, mat('#8a5c40', '#40261e'), a, mat('#e4cfa0', '#9a7c56'));
+        for (const x of [80, 560, 1240, 1760, 2130]) palm(c, q, x, 622, range(q, 390, 500), p.leafMid, b, l);
+      }
       else if (id === 'jipang') { for (let i = 0; i < 6; i++) palm(c, q, 80 + i * 370 + range(q, -40, 40), 620, range(q, 400, 560), p.leafMid, b, l); const k = kota(id, 0.06); joglo(c, 560, 608, 380, '#191238', '#6a4a9a', '#ffb45a'); joglo(c, 1880, 608, 320, '#191238', '#6a4a9a', '#ffb45a'); tembok(c, 860, 1160, 612, 84, k, 1, 116); tembok(c, 1380, 1680, 612, 84, k, 1, 116); candiBentar(c, 1216, 612, 390, -1, k, 1); candiBentar(c, 1324, 612, 390, 1, k, 1); }
       else if (id === 'sancang') { for (const x of [190, 760, 1330, 1900]) bamboo(c, q, x, 620, range(q, 480, 600), p.leafMid, 17); banyan(c, q, 480, 622, 560, p.leafMid, b, l, 190, 21); banyan(c, q, 1620, 622, 600, p.leafMid, b, l, 190, 21); palm(c, q, 1060, 620, 470, p.leafMid, b, l); }
       else if (id === 'merapi') { const k = kota(id, 0.14), m = mat('#5c5662', '#24202a'); candiBentar(c, 1002, 614, 420, -1, k, -1); c.save(); c.translate(1150, 614); c.rotate(0.09); candiBentar(c, 0, 0, 330, 1, k, -1); c.restore(); tembok(c, 640, 944, 614, 74, k, -1, 124); for (const x of [180, 470, 1420, 1960]) pohonMati(c, q, x + range(q, -30, 30), 620, range(q, 440, 580), b, l); for (const [x, w, h] of [[330, 170, 96], [1300, 210, 124], [1640, 150, 82], [2110, 180, 110]] as const) bongkah(c, q, x, 610, w, h, m); }
@@ -228,15 +287,18 @@ export class Scenery {
     }) });
     this.layers.push({ par: 0.72, w: 2800, y: 0, img: tiled(2800, scale, (c) => {
       const q = seeded(4);
-      if (id === 'tumapel') { palm(c, q, 640, 626, 560, p.leafNear, p.trunk, p.trunkLit); palm(c, q, 730, 626, 470, p.leafMid, p.trunk, p.trunkLit); banyan(c, q, 2120, 626, 700, p.leafMid, p.trunk, p.trunkLit, 200, 22); bamboo(c, q, 1350, 626, 520, p.leafMid, 12); }
+      if (id === 'mataram') { palm(c, q, 240, 626, 600, p.leafNear, p.trunk, p.trunkLit); banyan(c, q, 1560, 626, 640, p.leafMid, p.trunk, p.trunkLit, 180, 21); bamboo(c, q, 2420, 626, 540, p.leafNear, 14); for (const x of [760, 2000]) tumpukan(c, q, x, 622, 1.15); }
+      else if (id === 'tumapel') { palm(c, q, 640, 626, 560, p.leafNear, p.trunk, p.trunkLit); palm(c, q, 730, 626, 470, p.leafMid, p.trunk, p.trunkLit); banyan(c, q, 2120, 626, 700, p.leafMid, p.trunk, p.trunkLit, 200, 22); bamboo(c, q, 1350, 626, 520, p.leafMid, 12); }
+      else if (id === 'singhasari') { palm(c, q, 260, 626, 600, p.leafNear, p.trunk, p.trunkLit); palm(c, q, 390, 626, 470, p.leafMid, p.trunk, p.trunkLit); bamboo(c, q, 1420, 626, 600, p.leafNear, 16); banyan(c, q, 2320, 626, 660, p.leafMid, p.trunk, p.trunkLit, 190, 21); for (const x of [820, 1900]) pancang(c, q, x, 626, 5, 110); }
       else if (id === 'majapahit') { palm(c, q, 300, 626, 560, p.leafNear, p.trunk, p.trunkLit); banyan(c, q, 1980, 626, 620, p.leafNear, p.trunk, p.trunkLit, 190, 21); for (const x of [700, 860, 1240, 1400, 2440]) { c.save(); c.translate(x, 622); umbulJalur(c, x, 330 + (x % 3) * 20); c.restore(); } }
+      else if (id === 'demak') { palm(c, q, 280, 628, 620, p.leafNear, p.trunk, p.trunkLit); palm(c, q, 400, 628, 500, p.leafMid, p.trunk, p.trunkLit); palm(c, q, 1780, 628, 580, p.leafNear, p.trunk, p.trunkLit); bamboo(c, q, 2440, 626, 480, p.leafMid, 12); for (const x of [900, 2080]) { c.save(); c.translate(x, 620); muatan(c, q); c.restore(); } }
       else if (id === 'jipang') { palm(c, q, 420, 626, 640, p.leafNear, p.trunk, p.trunkLit); palm(c, q, 540, 626, 520, p.leafNear, p.trunk, p.trunkLit); bamboo(c, q, 1360, 626, 640, p.leafNear, 18); banyan(c, q, 2200, 626, 700, p.leafMid, p.trunk, p.trunkLit, 190, 22); }
       else if (id === 'sancang') { bamboo(c, q, 380, 626, 660, p.leafNear, 20); bamboo(c, q, 1500, 626, 620, p.leafMid, 18); banyan(c, q, 2240, 626, 740, p.leafNear, p.trunk, p.trunkLit, 220, 23); palm(c, q, 960, 626, 600, p.leafNear, p.trunk, p.trunkLit); }
       else if (id === 'merapi') { const m = mat('#6a636c', '#292430'); for (const [x, h] of [[360, 540], [1680, 600]] as const) pohonMati(c, q, x, 626, h, p.trunk, p.trunkLit); for (const [x, w, h] of [[90, 230, 128], [760, 190, 96], [1010, 260, 150], [1720, 220, 116], [2060, 170, 90], [2580, 250, 138]] as const) bongkah(c, q, x, 618, w, h, m); }
       else if (id === 'medang') { const m = mat('#6f7688', '#2a2e40'); for (const [x, h] of [[240, 540], [360, 450], [1240, 580], [2010, 500], [2130, 600]] as const) palm(c, q, x, 628, h, p.leafNear, p.trunk, p.trunkLit); for (const [x, w, h] of [[640, 220, 104], [840, 130, 66], [1620, 250, 124], [2440, 210, 96]] as const) { c.save(); c.translate(x, 616); batuKarang(c, q, w, h, m); c.restore(); } }
       else if (id === 'mentaok') { banyan(c, q, 520, 628, 800, p.leafMid, p.trunk, p.trunkLit, 220, 23); banyan(c, q, 1500, 628, 720, p.leafNear, p.trunk, p.trunkLit, 200, 22); banyan(c, q, 2360, 628, 780, p.leafMid, p.trunk, p.trunkLit, 220, 23); }
       else { bamboo(c, q, 160, 626, 460, p.leafNear, 12); bamboo(c, q, 2560, 626, 460, p.leafNear, 12); }
-      for (let i = 0; i < (id === 'majapahit' ? 13 : id === 'merapi' ? 9 : id === 'medang' ? 11 : 26); i++) foliage(c, q, q() * 2800, 612 + range(q, -8, 14), range(q, 90, 190), range(q, 46, 96), i % 3 ? p.leafMid : p.leafNear, 60, 17, 0.9);
+      for (let i = 0; i < (id === 'mataram' ? 14 : id === 'majapahit' ? 13 : id === 'singhasari' ? 15 : id === 'merapi' ? 9 : id === 'medang' ? 11 : id === 'demak' ? 12 : 26); i++) foliage(c, q, q() * 2800, 612 + range(q, -8, 14), range(q, 90, 190), range(q, 46, 96), i % 3 ? p.leafMid : p.leafNear, 60, 17, 0.9);
     }) });
     // siluet depan
     this.fore = { par: 1.32, w: 2400, y: 0, img: tiled(2400, 0.6, (c) => { const q = seeded(5); c.filter = 'blur(1.5px)'; const R: Ramp = [p.fore, p.fore, p.fore, mix(p.fore, p.trunkLit, 0.22)]; for (let i = 0; i < 9; i++) { const x = q() * 2400; for (let k = 0; k < 24; k++) leaf(c, x + range(q, -60, 60), VH + 14, -Math.PI / 2 + range(q, -0.75, 0.75), range(q, 60, 150), pick(q, R), 0.09); } for (const x of [120, 1500]) foliage(c, q, x, 6, 460, 130, R, 190, 40, 0.7); for (const x of [760, 2050]) { c.strokeStyle = p.fore; c.lineWidth = 5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(x + i * 26, 0); c.quadraticCurveTo(x + i * 26 + 10, 60, x + i * 24, range(q, 70, 170)); c.stroke(); } } }) };
@@ -260,6 +322,15 @@ export class Scenery {
       if (id === 'medang') { // tidak ada lampu yang menyala di kampung ini
         const w = range(r, 110, 190), h = range(r, 46, 88), a = range(r, -0.1, 0.1), kayu = mat('#7d7468', '#322f3c'); this.props.push({ x, draw: k < 0.24 ? sprite(230, 130, (c) => batuKarang(c, r, w, h, mat('#7a8092', '#2f3346'))) : k < 0.42 ? sprite(330, 300, (c) => { c.translate(0, -4); jukung(c, 0, -12, 220, kayu, a); }) : k < 0.58 ? sprite(320, 190, jemuranJala) : k < 0.72 ? fence : k < 0.88 ? pick(r, bush) : reeds, back: true }); continue;
       }
+      if (id === 'demak' && k < 0.5) { // muatan, jala, dan panji di sepanjang bandar
+        this.props.push({ x, draw: k < 0.22 ? sprite(240, 150, (c) => muatan(c, r)) : k < 0.34 ? sprite(320, 190, jemuranJala) : panjiDemak, back: true }); continue;
+      }
+      if (id === 'mataram' && k < 0.42) { // balok yang menunggu dipasang dan candi perwara yang belum rampung
+        const h = range(r, 190, 250), jadi = range(r, 0.3, 0.8); this.props.push({ x, draw: k < 0.24 ? sprite(280, 190, (c) => tumpukan(c, r, -8, 4, range(r, 0.8, 1))) : sprite(180, 260, (c) => { candiRatna(c, 0, 8, h, '#55506e', '#8a84a8', jadi); perancah(c, 0, 8, h * 0.56, h * 0.5, '#9a8260'); }), back: true }); continue;
+      }
+      if (id === 'singhasari' && k < 0.46) { // sisa serbuan: panah menancap, pancang, dan panji armada
+        this.props.push({ x, draw: k < 0.22 ? sprite(190, 100, (c) => panahTancap(c, r)) : k < 0.36 ? sprite(240, 150, (c) => pancang(c, r, 0, 4, 6, 72)) : banner('#2f5a9a', '#152a52'), back: true }); continue;
+      }
       if (id === 'majapahit' && k < 0.4) { const beda = x; this.props.push({ x, draw: (c, t) => umbulJalur(c, t + beda), back: true }); continue; }
       if (k < 0.34) { const b = pick(r, bush); this.props.push({ x, draw: b, back: true }); }
       else if (k < 0.52) this.props.push({ x, draw: fence, back: true });
@@ -269,16 +340,25 @@ export class Scenery {
       else this.props.push({ x, draw: pick(r, bush), back: true });
     }
     if (id === 'gelanggang') for (const x of [180, 520, 1180, 1520]) this.props.push({ x, draw: torch, light: { y: -160, r: 240, c: 'rgba(255,160,60,.6)' }, back: true });
-    for (const q of stage.temu ?? []) if (q.who !== 'ajisaka') this.props.push({ x: q.x + 190, draw: q.who === 'datuk' ? sprite(420, 360, (c) => { pohonMati(c, r, -60, 4, 320, p.trunk, p.trunkLit); bongkah(c, r, 96, 2, 190, 120, mat('#756d76', '#2d2833')); }) : sprite(360, 340, peneduh), back: true });
+    for (const q of stage.temu ?? []) if (q.who !== 'ajisaka') this.props.push({ x: q.x + 190, draw: q.who === 'datuk' ? sprite(420, 360, (c) => { pohonMati(c, r, -60, 4, 320, p.trunk, p.trunkLit); bongkah(c, r, 96, 2, 190, 120, mat('#756d76', '#2d2833')); }) : sprite(360, 340, (c) => peneduh(c, q.who === 'hayamwuruk')), back: true });
     if (stage.boss) {
       const bx = stage.boss.x;
-      for (const o of [-640, -330, 330, 640]) this.props.push({ x: bx + o, draw: torch, light: { y: -160, r: 240, c: { arok: 'rgba(255,140,50,.62)', gajahmada: 'rgba(120,240,214,.42)', siliwangi: 'rgba(255,214,120,.5)', penangsang: 'rgba(200,110,255,.5)', sutawijaya: 'rgba(110,210,255,.5)', lampir: 'rgba(255,110,120,.5)', cengkar: 'rgba(255,170,90,.5)' }[stage.boss.k] }, back: true });
+      for (const o of [-640, -330, 330, 640]) this.props.push({ x: bx + o, draw: torch, light: { y: -160, r: 240, c: { arok: 'rgba(255,140,50,.62)', gajahmada: 'rgba(120,240,214,.42)', siliwangi: 'rgba(255,214,120,.5)', penangsang: 'rgba(200,110,255,.5)', sutawijaya: 'rgba(110,210,255,.5)', lampir: 'rgba(255,110,120,.5)', cengkar: 'rgba(255,170,90,.5)', ikemese: 'rgba(160,200,255,.46)', kapitan: 'rgba(255,150,90,.55)', bandung: 'rgba(255,150,90,.55)' }[stage.boss.k] }, back: true });
       if (id === 'tumapel') this.props.push({ x: bx, back: true, light: { y: -70, r: 330, c: 'rgba(255,110,30,.7)' }, draw: sprite(560, 380, (c) => { // besalen: bengkel tempa Mpu Gandring
         const m = mat('#6a4a34', '#2c1c20'); for (const x of [-190, 190]) cel(c, new Path2D(`M${x - 9},6 L${x - 8},-220 L${x + 8},-220 L${x + 9},6Z`), m, 2.2, -3, 0); cel(c, new Path2D('M-256,-206 L-120,-330 L120,-330 L256,-206 L240,-194 L-240,-194Z'), mat('#a08048', '#4a3424'), 2.6, -10, -8); c.strokeStyle = '#4a3424'; c.lineWidth = 2; for (let i = -9; i <= 9; i++) { c.beginPath(); c.moveTo(i * 12, -328); c.lineTo(i * 25, -198); c.stroke(); }
         cel(c, new Path2D('M-70,6 L-62,-66 L62,-66 L70,6Z'), mat('#7a6a68', '#352a34'), 2.4, -6, -6); c.fillStyle = '#ffb040'; c.fill(new Path2D('M-40,4 L-34,-44 Q0,-66 34,-44 L40,4Z')); c.fillStyle = '#fff0a8'; c.fill(new Path2D('M-22,4 L-18,-26 Q0,-44 18,-26 L22,4Z')); cel(c, new Path2D('M104,6 L112,-22 L98,-30 L96,-40 L168,-40 L160,-28 L142,-22 L150,6Z'), mat('#6c7084', '#2b2c3c'), 2.2, -3, -5);
       }) });
+      else if (id === 'mataram') this.props.push({ x: bx, back: true, light: { y: -150, r: 320, c: 'rgba(255,190,130,.4)' }, draw: sprite(560, 460, candiKeseribu) });
+      else if (id === 'demak') this.props.push({ x: bx, back: true, light: { y: -150, r: 340, c: 'rgba(255,170,110,.38)' }, draw: sprite(640, 470, (c) => { // kapal panglima merapat di dermaga
+        c.save(); c.translate(0, -44); kapalNau(c, 0, 0, 1.28, -1, p.far, 0.1); c.restore(); dermaga(c, r, -280, -34, 560, '#2a1822', '#7c5240');
+      }) });
       else if (id === 'merapi') this.props.push({ x: bx, back: true, light: { y: -170, r: 330, c: 'rgba(255,110,70,.45)' }, draw: sprite(640, 430, (c) => singgasana(c, r)) });
       else if (id === 'medang') this.props.push({ x: bx, back: true, light: { y: -60, r: 260, c: 'rgba(255,140,70,.42)' }, draw: sprite(680, 440, (c) => dapurRaja(c, r)) });
+      else if (id === 'singhasari') this.props.push({ x: bx, back: true, light: { y: -150, r: 320, c: 'rgba(255,196,120,.42)' }, draw: sprite(640, 440, (c) => { // kemah panglima, diapit genderang perang
+        tenda(c, 0, 4, 390, 330, mat('#35507c', '#17243f'), '#e8b850');
+        for (const d of [-1, 1]) { const g = new Path2D(); g.arc(d * 244, -62, 46, 0, TAU); cel(c, new Path2D(`M${d * 244 - 40},6 L${d * 244 - 14},-34 L${d * 244 + 14},-34 L${d * 244 + 40},6Z`), mat('#7a5232', '#3a2418'), 2.4, -3, -3); cel(c, g, mat('#9c3a2c', '#4c1712'), 2.8, -9, -9); const t = new Path2D(); t.arc(d * 244, -62, 30, 0, TAU); cel(c, t, mat('#e8d4ac', '#9a8260'), 2, -5, -5); }
+        pancang(c, r, -300, 8, 3, 84); pancang(c, r, 300, 8, 3, 84);
+      }) });
       else if (id === 'majapahit') this.props.push({ x: bx, back: true, light: { y: -190, r: 330, c: 'rgba(255,226,190,.4)' }, draw: sprite(640, 420, pelaminan) });
       else if (id === 'sancang') this.props.push({ x: bx, back: true, light: { y: -150, r: 300, c: 'rgba(255,236,170,.5)' }, draw: sprite(620, 420, (c) => { // batu petilasan berpayung emas
         const st = mat('#8a9a8e', '#3a4a48'), g = mat('#ffe08a', '#b3701f'); for (const x of [-210, 210]) { cel(c, new Path2D(`M${x - 4},6 L${x - 4},-300 L${x + 4},-300 L${x + 4},6Z`), mat('#8a5a34', '#44261c'), 2, -2, 0); for (const [y, w] of [[-240, 62], [-282, 46], [-318, 28]] as const) { cel(c, new Path2D(`M${x - w},${y} Q${x},${y - w * 0.9} ${x + w},${y} L${x + w - 4},${y + 12} Q${x},${y + 2} ${x - w + 4},${y + 12}Z`), y === -282 ? mat('#f6ecd2', '#a89a7c') : g, 2.2, -4, -4); } }
@@ -319,7 +399,7 @@ export class Scenery {
   }
 
   platform(c: C2, w: number) {
-    const id = this.stage.id, st = id === 'jipang' ? mat('#5a5288', '#221c42') : id === 'mentaok' ? mat('#4a7070', '#16302f') : id === 'gelanggang' ? mat('#b06a4a', '#4a2430') : id === 'majapahit' ? mat('#b86a4a', '#5c2c34') : id === 'merapi' ? mat('#756d76', '#2d2833') : id === 'medang' ? mat('#7a8092', '#2f3346') : mat('#7d8a78', '#33403f'), h = w / 2;
+    const id = this.stage.id, st = id === 'jipang' ? mat('#5a5288', '#221c42') : id === 'mentaok' ? mat('#4a7070', '#16302f') : id === 'gelanggang' ? mat('#b06a4a', '#4a2430') : id === 'majapahit' ? mat('#b86a4a', '#5c2c34') : id === 'singhasari' ? mat('#9a7248', '#4a2e20') : id === 'mataram' ? mat('#8a8494', '#3c3648') : id === 'merapi' ? mat('#756d76', '#2d2833') : id === 'medang' ? mat('#7a8092', '#2f3346') : id === 'demak' ? mat('#9a6a42', '#48291c') : mat('#7d8a78', '#33403f'), h = w / 2;
     cel(c, new Path2D(`M${-h},0 L${h},0 L${h - 8},20 L${h - 26},24 L${h - 34},38 L${-h + 34},38 L${-h + 26},24 L${-h + 8},20Z`), st, 2.4, -3, -7);
     c.strokeStyle = st.shade; c.lineWidth = 2; for (let x = -h + 30; x < h - 10; x += 38) { c.beginPath(); c.moveTo(x, 3); c.lineTo(x - 3, 18); c.stroke(); }
     if (id !== 'gelanggang') { const p = this.p.grass; const r = rng(w); for (let i = 0; i < w / 5; i++) leaf(c, -h + r() * w, 3, -Math.PI / 2 + range(r, -0.7, 0.7), range(r, 6, 17), pick(r, p.slice(1)), 0.16); c.strokeStyle = p[1]; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const x = -h + 14 + r() * (w - 28); c.beginPath(); c.moveTo(x, 20); c.quadraticCurveTo(x + 5, 40, x - 2, 44 + r() * 30); c.stroke(); } }

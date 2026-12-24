@@ -36,7 +36,11 @@ const guling: Clip = { dur: 0.4, keys: Array.from({ length: 13 }, (_, i) => ({ t
 /** Klip bersama: semua petarung manusia memakai rangka yang sama. */
 const pelana: Partial<Pose> = { g: false, lean: 13, chest: 16, head: -7, aB: [6, 80], aF: [24, 118], wpn: 146, lF: [59, -20], lB: [22, -9], tF: 4 };
 
+/** Lari menyerbu: kaki berlari, tombak diturunkan lurus ke depan (bala Balasewu). */
+const serbu = (dasar: Clip): Clip => ({ ...dasar, keys: dasar.keys.map((k) => ({ ...k, p: { ...k.p, aF: [8, 66], wpn: 95, aB: [34, 88] } })) });
+
 export const CLIPS: Record<string, Clip> = {
+  serbu: serbu(run(30, true)),
   idle: breathe({}),
   pacu: breathe(pelana, 1.5),
   sabet: { dur: 0.46, keys: [
@@ -63,6 +67,19 @@ export const CLIPS: Record<string, Clip> = {
     { t: 0.22, p: { ...jongkok, chest: 54, aF: [-78, -90], wpn: -100, aB: [84, 48] } },
     { t: 0.46, p: { ...jongkok, lean: 64, chest: 82, head: -58, aF: [62, 74], wpn: 80, aB: [-50, -20] }, e: snap },
     { t: 1, p: { ...jongkok, lean: 62, chest: 78, head: -56, aF: [82, 92], wpn: 100, aB: [-40, 0] } }] },
+
+  // Pemanah: ancang-ancang menarik tali sampai ke pipi, lalu lepas. `wpn` 90 berarti membidik lurus ke depan.
+  // Penembak bedil: popor di bahu, laras lurus ke depan, lalu tersentak oleh letusan.
+  windBedil: { dur: 0.4, keys: [{ t: 0, p: {} }, { t: 0.55, p: { lean: 8, chest: 6, head: 4, aF: [58, 92], wpn: 90, aB: [30, 108], ...wide }, e: easeOut }, { t: 1, p: { lean: 9, chest: 7, head: 5, aF: [60, 92], wpn: 90, aB: [30, 108], ...wide } }] },
+  lepasBedil: { dur: 0.5, keys: [{ t: 0, p: { lean: 8, chest: 6, head: 4, aF: [60, 92], wpn: 90, aB: [30, 108], ...wide } }, { t: 0.14, p: { lean: -12, chest: -16, head: -4, aF: [50, 112], wpn: 112, aB: [16, 120], ...wide }, e: snap }, { t: 1, p: { lean: 4, chest: 2, aF: [40, 90], wpn: 84, aB: [24, 100], ...wide } }] },
+  windPanah: { dur: 0.4, keys: [
+    { t: 0, p: { lean: 2, chest: 0, head: 0, aF: [44, 66], wpn: 62, aB: [20, 84], ...wide } },
+    { t: 0.55, p: { lean: -2, chest: -5, head: 2, aF: [92, 91], wpn: 90, aB: [-92, 96], ...wide }, e: easeOut },
+    { t: 1, p: { lean: -3, chest: -6, head: 2, aF: [92, 91], wpn: 90, aB: [-98, 94], ...wide } }] },
+  lepasPanah: { dur: 0.5, keys: [
+    { t: 0, p: { lean: -3, chest: -6, head: 2, aF: [92, 91], wpn: 90, aB: [-98, 94], ...wide } },
+    { t: 0.12, p: { lean: -6, chest: -10, head: 2, aF: [96, 96], wpn: 96, aB: [-124, 8], ...wide }, e: snap },
+    { t: 1, p: { lean: 2, chest: 0, head: 0, aF: [52, 68], wpn: 68, aB: [-40, 40], ...wide } }] },
 
   atk1: { dur: 0.34, keys: [
     { t: 0, p: { lean: -6, chest: -12, aF: [196, 232], wpn: 256, aB: [60, 100], ...wide } },

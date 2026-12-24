@@ -1,20 +1,43 @@
 import type { AjianId, Bos } from './data.ts';
 import type { PusakaId } from '../gfx/keris.ts';
 
-export type Who = 'narator' | 'hero' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | Bos;
+export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', arok: 'Bayangan Ken Arok', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', fatahillah: 'Bayangan Fatahillah', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
 export const DIALOG: Record<string, Line[]> = {
+  introMataram: [
+    { who: 'narator', text: 'Dataran Prambanan, tanah Mataram Kuno. Menurut cerita, seribu candi diminta jadi dalam satu malam.', dir: 'hushed' },
+    { who: 'hero', text: 'Fajar masih jauh, dan batu-batu itu naik sendiri.', mood: 'calm' },
+  ],
+  jonggrangTemu: [
+    { who: 'jonggrang', text: 'Pelankan langkahmu. Aku Jonggrang. Bandung Bondowoso menewaskan ayahku, Prabu Baka, lalu meminangku.', mood: 'calm', dir: 'hushed, urgent' },
+    { who: 'hero', text: 'Dan Gusti Putri menerimanya?', mood: 'calm' },
+    { who: 'jonggrang', text: 'Aku meminta seribu candi sebelum fajar. Kukira itu mustahil. Ia memanggil jin.', mood: 'hurt', dir: 'worried' },
+    { who: 'jonggrang', text: 'Pukul lesung sampai ayam mengira pagi, sebab jin takut fajar. Bawa gada ayahku. Di lesung, satu pukulannya terhitung dua.', mood: 'calm', dir: 'firm' },
+  ],
+  bandungBefore: [
+    { who: 'bandung', text: 'Siapa memukul lesung di tengah malam? Seribu candi, dan tinggal satu!', mood: 'angry', dir: 'furious' },
+    { who: 'hero', text: 'Candi untuk memaksa orang tidak perlu rampung.', mood: 'angry' },
+    { who: 'bandung', text: 'Jin! Selesaikan dia dulu, baru batunya!', mood: 'shout', dir: 'shouting' },
+  ],
+  bandungMid: [{ who: 'bandung', text: 'Fajar itu palsu! Bangun, kalian semua!', mood: 'shout', dir: 'shouting' }],
+  bandungAfter: [
+    { who: 'bandung', text: 'Sembilan ratus sembilan puluh sembilan.', mood: 'hurt', dir: 'weak, broken' },
+    { who: 'jonggrang', text: 'Syaratmu seribu.', mood: 'calm', dir: 'cold' },
+    { who: 'bandung', text: 'Maka kaulah yang keseribu.', mood: 'angry', dir: 'bitter, quiet' },
+    { who: 'hero', text: 'Gada ayahmu kujaga, Gusti Putri.', mood: 'calm' },
+    { who: 'narator', text: 'Dalam dongengnya ia menjadi arca, dan orang menunjuk arca Durga di candi Siwa. Akhir itu tidak bisa kauubah.', dir: 'hushed' },
+  ],
   introTumapel: [
     { who: 'narator', text: 'Lulumbang, tempat Mpu Gandring menempa. Hujan ini turun delapan ratus tahun yang lalu.' },
-    { who: 'hero', text: 'Kerisku tanpa nama. Semua pusaka masih dipegang bayangan pemiliknya.', mood: 'calm' },
+    { who: 'hero', text: 'Semua pusaka di sini masih dipegang bayangan pemiliknya.', mood: 'calm' },
   ],
   arokBefore: [
-    { who: 'arok', text: 'Keris tanpa nama? Kau menantang Keris Mpu Gandring dengan itu?', mood: 'angry', dir: 'menacing' },
+    { who: 'arok', text: 'Kau menantang Keris Mpu Gandring dengan senjata macam itu?', mood: 'angry', dir: 'menacing' },
     { who: 'hero', text: 'Mpu Gandring meminta waktu setahun. Kau memberinya lima bulan, lalu menikamnya.', mood: 'angry' },
     { who: 'arok', text: 'Lima bulan cukup untuk merebut Tumapel. Mari kulihat berapa lama kau bertahan!', mood: 'shout', dir: 'shouting' },
   ],
@@ -23,6 +46,29 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'arok', text: 'Senja itu aku sedang makan. Keris ini juga yang mengakhiriku. Ambillah, sebelum ia memilih raja berikutnya.', mood: 'hurt', dir: 'weak' },
     { who: 'hero', text: 'Kubawa. Kutukannya berhenti di sini.', mood: 'calm' },
     { who: 'narator', text: 'Nama Mpu Gandring hanya kita kenal dari Pararaton, kitab yang ditulis jauh sesudahnya. Selebihnya, ia hidup di mulut orang yang bercerita.' },
+  ],
+  introSinghasari: [
+    { who: 'narator', text: 'Ujung Galuh, 1293. Armada Kubilai Khan datang menghukum raja Singhasari yang sudah tiada.', dir: 'hushed' },
+    { who: 'hero', text: 'Layar mereka menutup muara. Aku tidak melihat satu pun kapal kita.', mood: 'calm' },
+  ],
+  wijayaTemu: [
+    { who: 'wijaya', text: 'Tahan. Aku Wijaya, menantu Prabu Kertanagara. Mertuaku memulangkan utusan Khan dengan wajah dilukai, dan armada ini jawabannya.', mood: 'calm', dir: 'urgent' },
+    { who: 'hero', text: 'Lalu di mana sang prabu?', mood: 'calm' },
+    { who: 'wijaya', text: 'Gugur. Jayakatwang dari Gelang-gelang menyerbu istananya sebelum kapal pertama tiba. Singhasari runtuh. Pasukan Khan kupakai dulu untuk membalasnya.', mood: 'hurt', dir: 'grieving' },
+    { who: 'wijaya', text: 'Sekarang mereka minta upeti. Tidak akan kuberi. Bawalah trisula sang prabu. Putar ia, dan panah mereka pulang kepada pemiliknya.', mood: 'calm', dir: 'firm' },
+  ],
+  ikemeseBefore: [
+    { who: 'ikemese', text: 'Rajamu melukai wajah utusan kami. Seluruh Jawa akan membayarnya.', mood: 'angry', dir: 'menacing' },
+    { who: 'hero', text: 'Rajanya sudah tiada. Yang kalian jarah sekarang rakyatnya.', mood: 'angry' },
+    { who: 'ikemese', text: 'Kalau begitu, kau yang membayar!', mood: 'shout', dir: 'shouting' },
+  ],
+  ikemeseMid: [{ who: 'ikemese', text: 'Panah! Penuhi langitnya!', mood: 'shout', dir: 'shouting' }],
+  ikemeseAfter: [
+    { who: 'ikemese', text: 'Angin musim akan berganti. Kami harus berlayar sebelum terlambat.', mood: 'hurt', dir: 'weak' },
+    { who: 'kertanagara', text: 'Aku menolak tunduk, lalu lupa menjaga pintuku sendiri.', mood: 'hurt', dir: 'sad' },
+    { who: 'wijaya', text: 'Singhasari selesai di sini. Di hutan Tarik, aku membuka yang baru: Majapahit.', mood: 'calm', dir: 'firm' },
+    { who: 'hero', text: 'Trisula sang prabu kujaga.', mood: 'calm' },
+    { who: 'narator', text: 'Peristiwa ini tercatat di Pararaton dan sejarah Dinasti Yuan. Trisulanya karangan kami.', dir: 'hushed' },
   ],
   introMajapahit: [{ who: 'narator', text: 'Lapangan Bubat, tahun 1357. Dari sini rombongan pengantin Sunda tidak pernah pulang.', dir: 'hushed' }],
   hayamTemu: [
@@ -57,6 +103,30 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'siliwangi', text: 'Cukup. Maung tidak tunduk kepada yang menang, tetapi kepada yang tahu kapan berhenti. Bawalah keduanya.', mood: 'calm', dir: 'calm, warm' },
     { who: 'hero', text: 'Akan kujaga, Gusti Prabu.', mood: 'calm' },
     { who: 'narator', text: 'Sang prabu tidak pernah ditemukan. Kujangnya masih terpasang di lambang Jawa Barat.' },
+  ],
+  introDemak: [
+    { who: 'narator', text: 'Sunda Kelapa, tahun 1527. Pasukan Demak baru menguasai bandar ini ketika layar Portugis muncul di cakrawala.', dir: 'hushed' },
+    { who: 'hero', text: 'Bau mesiu sampai ke sini. Pelurunya lurus, jadi aku harus merunduk atau melompat.', mood: 'calm' },
+  ],
+  fatahillahTemu: [
+    { who: 'fatahillah', text: 'Tunggu. Aku Fatahillah, panglima Demak. Orang-orang Portugis datang hendak mendirikan benteng di bandar ini.', mood: 'calm', dir: 'urgent' },
+    { who: 'hero', text: 'Atas izin siapa?', mood: 'calm' },
+    { who: 'fatahillah', text: 'Perjanjian dengan raja Sunda, lima tahun lalu. Bandarnya sudah berpindah tangan sebelum mereka tiba.', mood: 'calm', dir: 'firm' },
+    { who: 'fatahillah', text: 'Bawalah Nagasasra. Ayunan beratnya melepaskan naga yang menerjang jauh.', mood: 'calm', dir: 'calm' },
+    { who: 'fatahillah', text: 'Meriam di pantai juga milikmu. Tebas dua kali sampai sumbunya menyala. Ia menembak ke arah hadapmu.', mood: 'calm', dir: 'firm' },
+  ],
+  kapitanBefore: [
+    { who: 'kapitan', text: 'Bandar ini sudah dijanjikan kepada raja kami. Minggir, atau kami tembak sampai rata.', mood: 'angry', dir: 'menacing' },
+    { who: 'hero', text: 'Janji itu tidak dibuat dengan orang yang sekarang berjaga di sini.', mood: 'angry' },
+    { who: 'kapitan', text: 'Isi meriamnya!', mood: 'shout', dir: 'shouting' },
+  ],
+  kapitanMid: [{ who: 'kapitan', text: 'Hai, kapal! Hujani pantainya!', mood: 'shout', dir: 'shouting' }],
+  kapitanAfter: [
+    { who: 'kapitan', text: 'Kapal kami tercerai dan mesiunya basah. Angkat sauh.', mood: 'hurt', dir: 'weak' },
+    { who: 'fatahillah', text: 'Mulai hari ini bandar ini bernama Jayakarta.', mood: 'calm', dir: 'firm' },
+    { who: 'fatahillah', text: 'Terimalah Tameng Waja. Selagi ia menyala, badanmu sekeras baja dan peluru berbalik.', mood: 'calm', dir: 'warm' },
+    { who: 'hero', text: 'Nagasasra kujaga, Panglima.', mood: 'calm' },
+    { who: 'narator', text: 'Siapa sebenarnya Fatahillah dan kapan nama Jayakarta dipakai masih diperdebatkan. Keris pinjamannya karangan kami.', dir: 'hushed' },
   ],
   introJipang: [
     { who: 'narator', text: 'Tepi bengawan, tanah Jipang. Dua pusaka pernah bertemu di sini. Satu keris, satu tombak.' },
@@ -119,7 +189,7 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'ajisaka', text: 'Satu lagi. Kalau ia menggelindingkan periuk dapurnya, pukul balik.', mood: 'calm', dir: 'dry' },
   ],
   cengkarBefore: [
-    { who: 'cengkar', text: 'Enam pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
+    { who: 'cengkar', text: 'Sembilan pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
     { who: 'hero', text: 'Kampungmu kosong, Dewata Cengkar. Kau raja atas siapa?', mood: 'angry' },
     { who: 'cengkar', text: 'Atas perutku! Kemari!', mood: 'shout', dir: 'roaring' },
   ],
@@ -128,18 +198,18 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'cengkar', text: 'Laut itu dingin. Baru sekarang... aku kenyang.', mood: 'hurt', dir: 'weak' },
     { who: 'ajisaka', text: 'Kainku berhenti melebar di kakimu. Sejauh itulah tanahmu sekarang.', mood: 'calm', dir: 'warm' },
     { who: 'hero', text: 'Aku penjaga pusaka, bukan raja.', mood: 'calm' },
-    { who: 'ajisaka', text: 'Enam pusaka ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
+    { who: 'ajisaka', text: 'Sembilan pusaka ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
     { who: 'narator', text: 'Dalam dongengnya, Aji Saka sendiri yang naik takhta. Di sini ia menyerahkannya kepadamu.', dir: 'hushed' },
   ],
   // Pendirian kerajaan, dibacakan di atas adegannya.
   pendirian: [
     { who: 'narator', text: 'Hutan di tepi laut dibuka. Kali ini tidak ada yang dikorbankan.', dir: 'warm' },
-    { who: 'narator', text: 'Enam pusaka disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
+    { who: 'narator', text: 'Sembilan pusaka disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
     { who: 'narator', text: 'Kerajaan itu diberi nama Tuah.', dir: 'proud' },
   ],
 };
 /** Baris yang belum punya rekaman. Permainan menampilkan teksnya tanpa suara. */
-const bertiga = (baris: string) => ['panji', 'ratri', 'jaka'].map((h) => `${h}-${baris}`);
+const bertiga = (baris: string) => ['panji', 'anjani', 'jaka'].map((h) => `${h}-${baris}`);
 export const BISU: ReadonlySet<string> = new Set<string>([
   ...bertiga('introMedang-1'), 'sakaTemu-0', ...bertiga('sakaTemu-1'), 'sakaTemu-2', 'sakaTemu-3', 'sakaTemu-4', 'cengkarBefore-0', ...bertiga('cengkarBefore-1'),
   'cengkarAfter-0', ...bertiga('cengkarAfter-2'), 'cengkarAfter-3', 'cengkarAfter-4', 'pendirian-0', 'pendirian-1', 'kitab-cengkar', 'kitab-aksara', 'kitab-mahkota',
@@ -150,10 +220,34 @@ export interface Entry { id: string; name: string; basis: Basis; text: string; p
 
 /** Isi prasasti di dalam babak sekaligus Kitab Pusaka di menu. */
 export const KITAB: Entry[] = [
+  { id: 'siwagrha', name: 'Prasasti Siwagrha', basis: 'Naskah',
+    text: 'Prasasti bertarikh tahun Saka 778, atau 856 Masehi, mencatat peresmian sebuah candi Siwa pada masa Rakai Pikatan. Candi itu umumnya dihubungkan dengan Prambanan. Prasasti yang sama menyinggung peperangan, tetapi tidak menyebut jin atau seribu candi.',
+    singkat: 'Prasasti tahun 856 tentang peresmian candi Siwa.',
+    play: 'Batu candi yang jatuh mengejar tempatmu berdiri. Jangan diam.', source: 'Prasasti Siwagrha lewat Wikipedia' },
+  { id: 'jonggrang', name: 'Rara Jonggrang', basis: 'Tradisi lisan',
+    text: 'Dalam cerita rakyat, Bandung Bondowoso mengalahkan Prabu Baka lalu meminang putrinya. Rara Jonggrang meminta seribu candi dalam semalam. Saat hitungannya hampir genap, ia menyuruh orang menumbuk lesung dan menyalakan api supaya ayam berkokok. Para jin lari, dan Bandung mengutuknya menjadi arca yang keseribu. Orang menunjuk arca Durga di candi Siwa sebagai sosoknya.',
+    singkat: 'Seribu candi dalam semalam, kurang satu.',
+    play: 'Pukul lesung tiga kali: jin tercerai dan Bandung terhuyung. Selagi gelap, bilah hanya separuh menembus jin.', source: 'Cerita rakyat Prambanan lewat Wikipedia' },
+  { id: 'gada', name: 'Gada Prabu Baka', basis: 'Karangan kami', pusaka: 'gada',
+    text: 'Prabu Baka dalam cerita rakyat adalah raja raksasa yang dikalahkan Bandung Bondowoso. Cerita itu tidak menyebut gada yang diwariskan; benda ini karangan kami.',
+    singkat: 'Gada ayah Jonggrang. Hantaman beratnya mengguncang tanah.',
+    play: 'Tebasan berat mengguncang musuh di sekitar sasaran. Pada lesung, satu pukulan dihitung dua.', source: 'Karangan kami, dari cerita Rara Jonggrang' },
   { id: 'gandring', name: 'Keris Mpu Gandring', basis: 'Naskah', pusaka: 'gandring',
     text: 'Ken Angrok memesan keris kepada Mpu Gandring di Lulumbang, lalu merebutnya sebelum selesai dan menikam sang empu. Hulunya masih kayu cangkring, lengkap dengan durinya. Kutukannya: Angrok, anak, dan cucunya, tujuh raja, akan mati oleh keris itu. Hanya Pararaton yang menceritakannya, dan kitab itu ditulis jauh sesudah zamannya.',
     singkat: 'Ken Arok memesannya, lalu menikam pembuatnya dengan keris itu juga.',
     play: 'Tebasan ketujuh meledakkan kutukan. Bayarannya darahmu sendiri.', source: 'Pararaton, edisi Brandes' },
+  { id: 'kertanagara', name: 'Prabu Kertanagara', basis: 'Naskah',
+    text: 'Raja terakhir Singhasari. Pada 1275 ia mengirim Ekspedisi Pamalayu ke Sumatra, dan pada 1289 menolak utusan Kubilai Khan yang menuntut tunduk. Sejarah Dinasti Yuan menyebut wajah utusan itu dilukai; naskah Jawa tidak menceritakannya. Pada 1292 Jayakatwang menyerang istananya, dan sang raja gugur.',
+    singkat: 'Raja terakhir Singhasari. Ia menolak tunduk kepada Kubilai Khan.',
+    play: 'Panah setinggi dada bisa ditunduki. Panah setinggi lutut harus dilompati.', source: 'Pararaton dan sejarah Dinasti Yuan lewat Wikipedia' },
+  { id: 'tartar', name: 'Armada Yuan', basis: 'Naskah',
+    text: 'Pada 1293 armada Kubilai Khan tiba di Jawa dengan puluhan ribu prajurit untuk menghukum Kertanagara, yang ternyata sudah gugur. Raden Wijaya menyambut mereka sebagai sekutu dan mengalahkan Jayakatwang, lalu berbalik menyerang. Sisa pasukan berlayar pulang pada tahun yang sama, dan Majapahit berdiri.',
+    singkat: 'Armada yang datang menghukum raja yang sudah tiada.',
+    play: 'Tebasan memotong anak panah yang datang. Pemanah lemah dari dekat.', source: 'Pararaton dan sejarah Dinasti Yuan lewat Wikipedia' },
+  { id: 'trisula', name: 'Trisula Sang Prabu', basis: 'Karangan kami', pusaka: 'trisula',
+    text: 'Kertanagara dikenang sebagai pemuja Siwa-Buddha, dan trisula adalah senjata Siwa. Dari situ kami mengambilnya. Tidak ada sumber yang menyebut ia memiliki tombak ini, apalagi menitipkannya kepada siapa pun.',
+    singkat: 'Trisula yang dititipkan Raden Wijaya. Putarannya membalikkan panah.',
+    play: 'Tebasanmu membalikkan panah dan bola api ke pemiliknya. Senjata lain hanya memotongnya.', source: 'Karangan kami, dari gambaran Kertanagara sebagai pemuja Siwa-Buddha' },
   { id: 'palapa', name: 'Tombak Emas Gajah Mada', basis: 'Naskah', pusaka: 'palapa',
     text: 'Kidung Sundayana menggambarkan Gajah Mada di Bubat dengan lempeng dada emas, tombak berlapis emas, dan perisai bertatah intan. Kidung itu ditulis jauh sesudah peristiwanya. Tombaknya tidak diberi nama, jadi di sini kami menyebutnya menurut pemiliknya.',
     singkat: 'Tombak berlapis emas milik Gajah Mada, beserta perisainya.',
@@ -174,6 +268,18 @@ export const KITAB: Entry[] = [
     text: 'Dalam tutur Sunda, Prabu Siliwangi masuk ke Leuweung Sancang di Garut dan menghilang. Ia dipercaya menjelma maung bodas, dan para pengikutnya menjadi maung penjaga hutan. Ada beberapa versi tentang siapa yang mengejarnya.',
     singkat: 'Para pengikut sang prabu dipercaya menjelma menjadi maung penjaga hutan.',
     play: 'Maung merunduk sebelum menerkam. Hindari terkamannya, lalu balas saat ia mendarat.', source: 'detikJabar; jurnal Metahumaniora Unpad' },
+  { id: 'demak', name: 'Kesultanan Demak', basis: 'Naskah',
+    text: 'Demak adalah kerajaan Islam di pesisir utara Jawa yang tumbuh ketika Majapahit melemah. Pada awal abad ke-16 armadanya dua kali bergerak melawan Portugis: ke Malaka, yang berakhir dengan kekalahan, dan ke Sunda Kelapa.',
+    singkat: 'Kerajaan pesisir yang armadanya menantang Portugis.',
+    play: 'Serdadu berperisai menahan tebasan dari depan. Berguling ke belakangnya.', source: 'Catatan Portugis dan babad Jawa lewat Wikipedia' },
+  { id: 'sundakelapa', name: 'Sunda Kelapa 1527', basis: 'Naskah',
+    text: 'Sunda Kelapa adalah bandar lada milik kerajaan Sunda. Tahun 1522 raja Sunda mengizinkan Portugis mendirikan benteng di sana. Sebelum benteng itu dibangun, pasukan Demak merebut bandarnya, lalu memukul mundur armada Portugis yang datang pada 1527. Tanggal 22 Juni kini diperingati sebagai hari jadi Jakarta, meski penetapannya masih diperdebatkan.',
+    singkat: 'Bandar lada yang kelak bernama Jakarta.',
+    play: 'Peluru bedil lurus: merunduk atau lompati. Meriam pantai menyapu satu barisan bila sumbunya kausulut.', source: 'Perjanjian Sunda dan Portugis 1522; Wikipedia tentang penaklukan Sunda Kelapa' },
+  { id: 'nagasasra', name: 'Keris Nagasasra', basis: 'Babad dan tutur', pusaka: 'nagasasra',
+    text: 'Nagasasra adalah bentuk keris berluk dengan naga bersisik emas di bilahnya, sering disandingkan dengan Sabuk Inten dan dikaitkan dengan masa akhir Majapahit. Kaitannya dengan Demak terkenal lewat cerita silat Nagasasra dan Sabuk Inten karya S.H. Mintardja. Kami tidak menemukan sumber sejarah bahwa keris ini dibawa ke Sunda Kelapa.',
+    singkat: 'Keris bernaga emas. Tebasan beratnya melepaskan naga.',
+    play: 'Tiap tebasan berat melepaskan naga yang menembus barisan di depanmu.', source: 'Tutur perkerisan Jawa; cerita silat S.H. Mintardja' },
   { id: 'kober', name: 'Keris Setan Kober', basis: 'Babad dan tutur', pusaka: 'kober',
     text: 'Pusaka Arya Penangsang, adipati Jipang. Menurut babad, dengan keris ini utusannya, Rangkud, membunuh Sunan Prawata pada 1549. Jumlah luknya masih diperdebatkan; yang paling sering disebut tiga belas.',
     singkat: 'Pusaka Arya Penangsang. Pada akhirnya, bilah ini memutus nyawa pemiliknya sendiri.',
@@ -253,6 +359,18 @@ export const KITAB: Entry[] = [
     text: 'Dasa berarti sepuluh, indria berarti indra. Filsafat India mengenal lima indra untuk mengetahui dan lima indra untuk bertindak. Dalam cerita, laku tirakat menyatukan kesepuluhnya menjadi satu kekuatan.',
     singkat: 'Sepuluh indra menyatu. Dunia melambat, hanya kau yang tidak.',
     play: 'Butuh tenaga penuh. Dunia melambat paling singkat enam detik, sedangkan kau tetap bergerak seperti biasa.', source: 'Cerita Angling Dharma; ajaran Samkhya tentang sepuluh indriya' },
+  { id: 'bayu', name: 'Bayu Bajra', basis: 'Lakon wayang', ajian: 12,
+    text: 'Bayu adalah dewa angin, bajra senjata petir. Dalam Anak Bajang Menggiring Angin karya Sindhunata, Sumantri melepaskan Bayu Bajra dan badai menimpa Rahwana. Sebagai ajian yang bisa direbut, ini karangan kami.',
+    singkat: 'Pusaran angin yang berjalan ke depan dan mengangkat semua yang dilewatinya.',
+    play: 'Pusaran angin berjalan ke depan, mengangkat musuh, dan membalikkan panah yang dilewatinya.', source: 'Cerita wayang Arjunasasrabahu; Kompas.id tentang karya Sindhunata' },
+  { id: 'balasewu', name: 'Balasewu', basis: 'Tradisi lisan', ajian: 13,
+    text: 'Bala berarti pasukan dan sewu berarti seribu. Kami belum menemukan sumber tertulis tentang ajian ini. Memberikannya kepada Bandung Bondowoso, yang menurut cerita dibantu bala gaib, adalah karangan kami.',
+    singkat: 'Seribu bala bayangan menerjang dalam tiga barisan.',
+    play: 'Tiga barisan menerjang dari belakangmu. Tiap barisan menghantam setiap musuh yang dilewatinya.', source: 'Belum ada sumber tertulis yang kami temukan' },
+  { id: 'tamengwaja', name: 'Tameng Waja', basis: 'Tradisi lisan', ajian: 14,
+    text: 'Waja berarti baja. Aji kebal ini hidup dalam tutur Jawa dan Banjar. Memberikannya kepada Fatahillah adalah karangan kami.',
+    singkat: 'Badan sekeras baja. Peluru berbalik kepada penembaknya.',
+    play: 'Selagi menyala, pukulan hanya melukai seperempatnya, kau tidak terhuyung, peluru berbalik, dan penyerangmu terpukul balik.', source: 'Tutur kanuragan Jawa dan Banjar; sumber tertulis lama belum kami temukan' },
   { id: 'saipi', name: 'Saipi Angin', basis: 'Tradisi lisan',
     text: 'Ilmu berpindah secepat angin. Para pendekar dalam cerita silat Jawa memakainya untuk menempuh jarak jauh dalam sekejap. Kami belum menemukan naskah lama yang memuatnya.',
     play: 'Selalu bersamamu. Berguling atau melesat tepat sebelum kena, dan dunia melambat sesaat.', source: 'Cerita silat Jawa; sumber tertulis lama belum kami temukan' },
@@ -266,4 +384,4 @@ export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
 /** Teriakan nama ajian, direkam untuk tiap penjaga. */
 /** Suara tokoh di tengah pertarungan, di luar percakapan. */
 export const SORAK: Record<string, Line> = { 'lampir-tawa': { who: 'lampir', text: 'Hihihihihi! Hahahahaha!', dir: 'wild witch cackle' } };
-export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!' };
+export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!' };

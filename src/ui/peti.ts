@@ -1,6 +1,7 @@
 import { TAU, clamp, easeOut, easeOutBack, lerp, rng, smooth } from '../core/math.ts';
 import { PUSAKA } from '../game/data.ts';
 import { prabaUtuh } from '../gfx/ajian.ts';
+import { naga } from '../gfx/naga.ts';
 import type { Actor } from '../gfx/characters.ts';
 import { FIRE, SOUL, flame, glow, tiger } from '../gfx/fx.ts';
 import { INK, cel, mat, poly } from '../gfx/ink.ts';
@@ -42,7 +43,7 @@ function berkas(c: C2, t: number, k: number, warna: string) {
   c.restore();
 }
 
-/** Tanda kesaktian tiap pusaka, digambar di belakang bilahnya: api kutukan, surya Majapahit, maung bodas, api sukma, tusukan cahaya, kilat, mandala mahkota. */
+/** Tanda kesaktian tiap pusaka, digambar di belakang bilahnya: api kutukan, surya Majapahit, maung bodas, api sukma, tusukan cahaya, kilat, mandala mahkota, riak pantul trisula. */
 function kesaktian(c: C2, id: PusakaId, t: number, k: number, miring: number, warna: string, inti: string) {
   c.save(); c.globalAlpha = k; const g = c.createRadialGradient(0, 0, 10, 0, 0, 210); g.addColorStop(0, warna); g.addColorStop(1, 'rgba(0,0,0,0)');
   c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = k * 0.42; c.fillStyle = g; c.beginPath(); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + t * 0.14, w = i % 2 ? 0.07 : 0.13, r = i % 2 ? 150 : 210; c.moveTo(0, 0); c.lineTo(Math.cos(a - w) * r, Math.sin(a - w) * r); c.lineTo(Math.cos(a + w) * r, Math.sin(a + w) * r); } c.fill(); c.restore();
@@ -54,6 +55,9 @@ function kesaktian(c: C2, id: PusakaId, t: number, k: number, miring: number, wa
   }
   if (id === 'kujang') { c.save(); c.translate(-8 + (1 - k) * -90, 66 + Math.sin(t * 1.6) * 3); c.scale(0.9, 0.9); tiger(c, t * 0.5, 0.62 * k); c.restore(); }
   if (id === 'plered') { c.save(); c.rotate(miring); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const u = (t * 0.7 + i * 0.37) % 1, y = (i - 4) * 13, x = lerp(-230, 190, u), p = 70 + (i * 41 % 60); const s = c.createLinearGradient(x - p, 0, x, 0); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, i % 2 ? inti : warna); c.globalAlpha = k * Math.sin(u * Math.PI) * 0.8; c.fillStyle = s; c.beginPath(); c.moveTo(x - p, y); c.lineTo(x - 8, y - 3); c.lineTo(x, y); c.lineTo(x - 8, y + 3); c.fill(); } c.restore(); }
+  if (id === 'trisula') { c.save(); c.rotate(miring); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; for (let i = 0; i < 5; i++) { const u = (t * 0.55 + i / 5) % 1; c.globalAlpha = k * (1 - u); c.strokeStyle = i % 2 ? warna : '#f4f8ff'; c.lineWidth = 7 * (1 - u) + 1.5; for (const d of [-1, 1]) { c.beginPath(); c.ellipse(d * (20 + u * 190), 0, 16 + u * 22, 46 + u * 62, 0, d > 0 ? -1.15 : Math.PI - 1.15, d > 0 ? 1.15 : Math.PI + 1.15); c.stroke(); } } c.restore(); } // riak yang memantul bolak-balik
+  if (id === 'nagasasra') for (const s of [-1, 1]) { c.save(); c.translate(s * (92 + Math.sin(t * 1.7 + s) * 6), -18 + Math.sin(t * 2.3 + s * 2) * 9); c.scale(-s, 1); c.rotate(-Math.PI / 2 + Math.sin(t * 1.9 + s) * 0.12); c.scale(0.42, 0.42); naga(c, t * 0.4 + s, 1); c.restore(); } // dua naga emas tegak mengapit bilahnya, ekornya masih di dalam peti
+  if (id === 'gada') { c.lineJoin = 'round'; for (let i = 0; i < 3; i++) { const u = (t * 0.6 + i / 3) % 1; c.globalAlpha = k * (1 - u); c.strokeStyle = i % 2 ? inti : warna; c.lineWidth = 11 * (1 - u) + 2; c.beginPath(); c.ellipse(0, 54, 60 + u * 170, 14 + u * 36, 0, 0, TAU); c.stroke(); } c.globalAlpha = k; for (let i = 0; i < 9; i++) { const u = (t * 0.8 + i * 0.29) % 1, x = (i - 4) * 36 + Math.sin(i * 7) * 14, y = 58 - Math.sin(u * Math.PI) * (50 + (i * 37 % 50)); c.save(); c.translate(x, y); c.rotate(u * 5 + i); c.fillStyle = i % 2 ? '#a89a9c' : '#c98a4a'; c.fillRect(-6, -5, 12 - i % 3 * 2, 10 - i % 2 * 3); c.restore(); } } // tanah yang berguncang
   if (id === 'mahkota') for (const [n, r, w, arah] of [[16, 142, 0.15, 0.12], [8, 112, 0.25, -0.16]] as const) { // teratai emas bersusun, berputar berlawanan arah; ujungnya berhenti sebelum kolom rincian
     c.save(); c.rotate(t * arah); c.lineJoin = 'round'; for (let i = 0; i < n; i++) { c.rotate(TAU / n); const p = new Path2D(`M0 ${-r * 0.5}C${r * w} ${-r * 0.62} ${r * w} ${-r * 0.86} 0 ${-r}C${-r * w} ${-r * 0.86} ${-r * w} ${-r * 0.62} 0 ${-r * 0.5}Z`); c.fillStyle = n > 8 ? '#c98a2a' : '#8e2a22'; c.fill(p); c.lineWidth = 2.6; c.strokeStyle = n > 8 ? '#6a3412' : '#ffcf5a'; c.stroke(p); } c.restore(); }
   if (id === 'pecut') { const r = rng(Math.floor(t * 11) + 3); c.lineJoin = c.lineCap = 'round'; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + r() * 1.2, n = 5, far = 120 + r() * 70; const jalur = new Path2D(); jalur.moveTo(Math.cos(a) * 40, Math.sin(a) * 30); for (let j = 1; j <= n; j++) { const d = 40 + (far - 40) * j / n, b = a + (r() - 0.5) * 0.34; jalur.lineTo(Math.cos(b) * d, Math.sin(b) * d * 0.9); } c.globalAlpha = k * 0.9; c.strokeStyle = '#c98a12'; c.lineWidth = 9; c.stroke(jalur); c.strokeStyle = inti; c.lineWidth = 4; c.stroke(jalur); } }

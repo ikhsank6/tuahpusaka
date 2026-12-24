@@ -9,7 +9,7 @@ const dir = new URL('../public/audio/', import.meta.url);
 const { files }: { files: string[] } = JSON.parse(readFileSync(new URL('manifest.json', dir), 'utf8'));
 
 test('musik, suasana dan efek yang terdaftar punya berkas audio', () => {
-  for (const name of ['intro', 'lirih', 'tarung', 'bos', 'hujan', 'hutan', 'malam', 'kawah', 'cambuk', 'tawa', 'laut', 'byur', 'gigit', 'geram', 'periuk', 'ombak', 'slash1', 'slash2', 'heavy', 'thrust', 'hit1', 'hit2', 'block']) {
+  for (const name of ['intro', 'lirih', 'tarung', 'bos', 'hujan', 'hutan', 'malam', 'kawah', 'cambuk', 'tawa', 'laut', 'byur', 'gigit', 'geram', 'periuk', 'ombak', 'lesung', 'kokok', 'slash1', 'slash2', 'heavy', 'thrust', 'hit1', 'hit2', 'block']) {
     assert.ok(files.includes(name), name);
   }
   assert.equal(files.length, new Set(files).size);
@@ -23,7 +23,7 @@ test('bunyi pengisian mendahului pelepasan untuk semua ajian', () => {
     world.p.energy = 100;
     for (let i = 0; i < 360; i++) world.step(1 / 120, { ...idleCmd(), ajian: i === 0 ? id : 0 });
     for (const ev of world.events) snd.event(ev, world, world.p.x, 'panji');
-    const start = cues.indexOf('tarik' + id), end = cues.indexOf(['', 'geni', 'braja', 'shield', 'thunder', 'rengkah', 'halimun', 'mliwis', 'lebur', 'sukma', 'gineng', 'dasa'][id]!);
+    const start = cues.indexOf('tarik' + id), end = cues.indexOf(['', 'geni', 'braja', 'shield', 'thunder', 'rengkah', 'halimun', 'mliwis', 'lebur', 'sukma', 'gineng', 'dasa', 'bayu', 'bala', 'waja'][id]!);
     assert.ok(start >= 0 && end > start, cues.join(', '));
     for (const name of cues) assert.ok(files.includes(name), name);
   }

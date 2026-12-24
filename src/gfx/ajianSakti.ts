@@ -2,6 +2,9 @@ import { TAU, clamp, easeOut } from '../core/math.ts';
 import { AJIAN, type AjianId } from '../game/data.ts';
 import { glow, type Fx } from './fx.ts';
 import { INK } from './ink.ts';
+import { drawTombak } from './keris.ts';
+import { Actor } from './characters.ts';
+import { CLIPS } from './clips.ts';
 
 type C2 = CanvasRenderingContext2D;
 const unit = (v: number) => clamp(v, 0, 1), R = Math.random, rr = (a: number, b: number) => a + (b - a) * R();
@@ -102,4 +105,85 @@ export function rapalan(c: C2, id: AjianId, u: number, t: number) {
   else if (id === 9) for (const d of [-1, 1]) { c.strokeStyle = warna; c.lineWidth = 5; c.beginPath(); c.ellipse(d * (6 + 46 * k), 0, 30, 96, 0, 0, TAU); c.stroke(); }
   else if (id === 10) { c.save(); c.scale(1 + k, 1 + k); c.fillStyle = '#e6ff8a'; c.strokeStyle = INK; c.lineWidth = 5; c.stroke(tapak); c.fill(tapak); c.restore(); }
   else if (id === 11) dasa(c, 1.5 - 0.5 * k, k, t * 2, '#f3dcff');
+  else if (id === 12) { c.strokeStyle = warna; c.lineCap = 'round'; for (let i = 0; i < 5; i++) { const a = t * 12 + i * 1.26, r = 74 - 46 * k + i * 5; c.lineWidth = 6 - i * 0.7; c.beginPath(); c.arc(0, 0, r, a, a + 2.1); c.stroke(); } }
+  else if (id === 13) {
+    c.save(); c.beginPath(); c.rect(-260, -320, 520, 418); c.clip(); // pangkalnya masih di dalam tanah
+    for (const d of [-1, 1]) for (let i = 2; i >= 0; i--) {
+      const naik = easeOut(unit(u * 2.2 - i * 0.3)); if (naik <= 0) continue;
+      c.save(); c.translate(d * (70 + i * 38), 100); c.rotate(-Math.PI / 2 + d * (0.05 + i * 0.09)); c.translate(62 - (1 - naik) * 190, 0); c.scale(1, d);
+      glow(c, 96, 0, 34, warna, 0.55 * naik); drawTombak(c, 108 - i * 10); c.restore();
+    }
+    c.restore();
+    for (const d of [-1, 1]) for (let i = 0; i < 3; i++) glow(c, d * (70 + i * 38), 96, 30 + Math.sin(t * 14 + i) * 5, warna, 0.6 * unit(u * 3 - i * 0.3));
+  } // tombak bala yang bangkit dari tanah, mengapit badan
+  else if (id === 14) for (let i = 0; i < 6; i++) { // lempeng baja merapat ke badan
+    const a = i * TAU / 6 + (1 - k) * 2.4; c.save(); c.translate(Math.cos(a) * (46 + 96 * (1 - k)), Math.sin(a) * (64 + 96 * (1 - k))); c.rotate(a * (1 - k)); lempeng(c, 24, warna); c.restore();
+  }
+}
+
+/** Lempeng zirah bersegi enam dengan paku di tengahnya. */
+export function lempeng(c: C2, r: number, warna: string) {
+  c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6 + TAU / 12) * r, Math.sin(i * TAU / 6 + TAU / 12) * r); c.closePath(); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); c.fillStyle = warna; c.fill();
+  c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(-r * 0.6, -r * 0.3); c.lineTo(0, -r * 0.66); c.lineTo(r * 0.6, -r * 0.3); c.stroke(); c.fillStyle = INK; c.beginPath(); c.arc(0, r * 0.12, r * 0.16, 0, TAU); c.fill();
+}
+/** Tameng Waja yang sedang berlaku: lempeng baja mengitari badan, berkedip menjelang habis. */
+export function zirahWaja(c: C2, x: number, y: number, sisa: number, t: number, depan: boolean) {
+  if (sisa <= 0) return; const al = sisa < 1.2 ? 0.55 + 0.45 * Math.sin(t * 16) : 1;
+  if (depan) glow(c, x, y, 118, 'rgba(185,217,255,.34)', al);
+  for (let i = 0; i < 6; i++) { const a = t * 2.2 + i * TAU / 6, s = Math.sin(a); if ((s >= 0) !== depan) continue; c.save(); c.translate(x + Math.cos(a) * 62, y + s * 14 + (i % 2 ? -26 : 24)); c.globalAlpha = al * (depan ? 1 : 0.6); c.scale(0.45 + Math.abs(s) * 0.55, 1); lempeng(c, 13, '#b9d8ff'); c.restore(); }
+}
+
+// ───────────── Bayu Bajra: puting beliung berpita yang menyala sambar di dalamnya
+export function pusaran(c: C2, t: number, sisa: number) {
+  const k = unit(t * 9) * unit(sisa * 5); if (k <= 0) return;
+  c.save(); c.scale(0.5 + k * 0.5, k); c.lineCap = 'round';
+  glow(c, 0, -110, 190, '#b4f4ea', 0.42 * k);
+  for (let i = 0; i < 9; i++) {
+    const u = i / 8, y = -10 - u * 230, rx = 26 + u * 70 + Math.sin(t * 9 + i) * 6, ry = 8 + u * 13, goyang = Math.sin(t * 7 + i * 0.9) * (4 + u * 14), a = t * 15 + i * 1.7;
+    for (const [w, warna] of [[9, INK], [5, i % 2 ? '#b4f4ea' : '#f4fffd']] as const) { c.strokeStyle = warna; c.lineWidth = w * (0.55 + u * 0.6); c.beginPath(); c.ellipse(goyang, y, rx, ry, 0, a, a + 4.2); c.stroke(); }
+  }
+  c.strokeStyle = '#fffbe0'; c.lineWidth = 3.4; c.lineJoin = 'bevel'; c.beginPath(); // bajra: sambaran di poros pusaran
+  for (let i = 0; i <= 8; i++) c.lineTo(Math.sin(i * 4.7 + Math.floor(t * 18)) * (8 + i * 4), -10 - i * 28);
+  c.stroke();
+  for (let i = 0; i < 7; i++) { const a = t * 11 + i * 0.9, u = (t * 1.6 + i * 0.31) % 1; c.save(); c.translate(Math.cos(a) * (34 + u * 60), -u * 220); c.rotate(a * 2); c.fillStyle = i % 2 ? '#9fb86a' : '#dcb978'; c.beginPath(); c.ellipse(0, 0, 7, 3, 0, 0, TAU); c.fill(); c.restore(); } // daun yang terangkat
+  c.restore();
+}
+
+// ───────────── Balasewu: satu barisan bala bayangan menerjang bersama tombaknya
+/** [mundur, turun, besar, selisih langkah]; yang lebih tinggi di layar digambar lebih dulu */
+const PRAJURIT = [[-62, -20, 0.84, 3], [8, -6, 0.93, 0], [-112, 8, 1.02, 5]] as const;
+const BINGKAI = 8, LEBAR = 440, TINGGI = 300, KAKI = { x: 180, y: 268 }, HALUS = 1.5;
+let bala: HTMLCanvasElement[] | undefined;
+/** Siluet prajurit dipanggang sekali: rig yang sama dengan tokoh lain, diberi tepi emas, mata, dan kilap tombak. */
+function panggang(): HTMLCanvasElement[] {
+  const a = new Actor('prajurit'), rupa = { keris: 'lurus', mood: 'angry', power: 0, seam: 0 } as const;
+  const lama = CLIPS.serbu!.dur, dt = lama / BINGKAI / 4;
+  let t = 0, x = 0; const maju = () => { t += dt; x += 420 * dt; a.update('serbu', t, x, 0, 1, dt, -420); };
+  while (t < lama * 2 - dt / 2) maju(); // kain dan rambut sempat tertiup ke belakang
+  return Array.from({ length: BINGKAI }, () => {
+    for (let i = 0; i < 4; i++) maju();
+    const lembar = () => { const k = document.createElement('canvas'); k.width = LEBAR * HALUS; k.height = TINGGI * HALUS; const q = k.getContext('2d')!; q.scale(HALUS, HALUS); q.translate(KAKI.x - x, KAKI.y); return [k, q] as const; };
+    const [kanvas, g] = lembar(), [isi, h] = lembar();
+    const lapis = (r: number, warna: string) => { for (let i = 0; i < 8; i++) { g.save(); g.translate(Math.cos(i * TAU / 8) * r, Math.sin(i * TAU / 8) * r); a.draw(g, x, 0, 1, rupa, warna); g.restore(); } };
+    lapis(3.6, INK); lapis(2.1, '#ffc27a'); // tepi emas di luar tubuh
+    // tubuhnya digambar utuh lalu dirona ungu, supaya busana dan wajahnya masih terbaca
+    a.draw(h, x, 0, 1, rupa); h.globalCompositeOperation = 'source-atop';
+    h.fillStyle = 'rgba(72,34,92,.62)'; h.fillRect(x - KAKI.x, -KAKI.y, LEBAR, TINGGI);
+    const nyala = h.createLinearGradient(0, -90, 0, 6); nyala.addColorStop(0, 'rgba(255,170,90,0)'); nyala.addColorStop(1, 'rgba(255,170,90,.6)'); h.fillStyle = nyala; h.fillRect(x - KAKI.x, -KAKI.y, LEBAR, TINGGI); // kakinya larut jadi api
+    g.drawImage(isi, x - KAKI.x, -KAKI.y, LEBAR, TINGGI);
+    const { a: pangkal, b: ujung } = a.weaponTip(x, 0, 1, 156);
+    g.lineCap = 'round'; g.strokeStyle = '#ffe4bc'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(pangkal.x, pangkal.y); g.lineTo(ujung.x, ujung.y); g.stroke();
+    const k = a.scale, kepala = a.joints.head; g.fillStyle = '#fff6e0'; g.shadowColor = '#ffc27a'; g.shadowBlur = 9;
+    g.beginPath(); g.ellipse(x + kepala.x * k + 9, kepala.y * k - 1, 6, 2.2, -0.12, 0, TAU); g.fill();
+    return kanvas;
+  });
+}
+export function barisan(c: C2, t: number, sisa: number) {
+  const k = unit(t * 7) * unit(sisa * 4); if (k <= 0) return;
+  bala ??= panggang();
+  c.save(); c.globalAlpha *= k;
+  glow(c, -30, -90, 210, '#ffc27a', 0.4 * k);
+  for (const [dx, dy, s, geser] of PRAJURIT) c.drawImage(bala[(Math.floor(t * 15) + geser) % BINGKAI]!, dx - KAKI.x * s, dy - KAKI.y * s, LEBAR * s, TINGGI * s);
+  c.strokeStyle = 'rgba(255,214,160,.7)'; c.lineWidth = 3; c.lineCap = 'round'; for (let i = 0; i < 6; i++) { const x = -190 - ((t * 620 + i * 47) % 140), y = -16 - i * 24; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 46, y); c.stroke(); }
+  c.restore();
 }

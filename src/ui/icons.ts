@@ -24,7 +24,7 @@ function lukisPusaka(cv: HTMLCanvasElement, id: PusakaId, t: number) {
   const c = cv.getContext('2d')!, w = cv.width, h = cv.height; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
   if (id === 'mahkota') { const k = Math.min(w / 170, h / 158); c.translate(w / 2, h / 2); c.scale(k, k); drawMahkota(c); return; }
   const span = bertangkai(id) ? 330 : id === 'kujang' ? 150 : 158, s = Math.min(w / (span + 30), h / (id === 'kujang' ? 116 : id === 'pecut' ? 92 : 52)); c.translate(w / 2, h / 2); c.scale(s, s); c.rotate(bertangkai(id) ? -0.06 : -0.12);
-  if (bertangkai(id)) c.translate(-44, 0); else if (id === 'kujang') c.translate(-50, -18); else c.translate(-54, 0);
+  if (bertangkai(id)) c.translate(-44, 0); else if (id === 'kujang') c.translate(-50, -18); else c.translate(id === 'gada' ? -36 : -54, 0);
   if (id === 'palapa') { c.save(); c.translate(6, 0); c.scale(0.72, 0.72); drawPerisai(c); c.restore(); } // perisainya ikut, di tengah landean
   if (id !== 'kujang') { drawPusaka(c, id, t, 0.4); return; } drawKujang(c, false, t, 0.4); c.translate(4, 38); drawKujang(c, true, t, 0.4); // sepasang: hitam di atas, putih di bawah
 }
@@ -42,6 +42,9 @@ function lambang(c: C2, id: AjianId, ink: string) {
   else if (id === 9) { c.lineWidth = 5; c.beginPath(); c.arc(67, 26, 12, 0, 7); c.stroke(); c.beginPath(); c.moveTo(58, 46); c.quadraticCurveTo(90, 42, 91, 86); c.lineTo(74, 86); c.stroke(); c.beginPath(); c.arc(36, 28, 15, 0, 7); c.fill(); c.beginPath(); c.moveTo(8, 90); c.quadraticCurveTo(8, 48, 36, 48); c.quadraticCurveTo(64, 48, 64, 90); c.fill(); }
   else if (id === 10) { c.save(); c.translate(50, 56); c.scale(1.36, 1.36); siluetTapak(c); c.restore(); }
   else if (id === 11) { for (let i = 0; i < 10; i++) { c.save(); c.translate(50, 50); c.rotate(i * Math.PI / 5); c.beginPath(); c.moveTo(-3.6, -33); c.lineTo(0, i % 2 ? -44 : -50); c.lineTo(3.6, -33); c.fill(); c.restore(); } c.beginPath(); c.moveTo(19, 50); c.quadraticCurveTo(50, 17, 81, 50); c.quadraticCurveTo(50, 83, 19, 50); c.closePath(); c.moveTo(60.5, 50); c.arc(50, 50, 10.5, 0, 7); c.fill('evenodd'); }
+  else if (id === 12) { for (const [y, x0, x1, w] of [[18, 10, 90, 9], [36, 20, 82, 8.5], [53, 30, 72, 8], [69, 39, 66, 7.5], [84, 46, 58, 7]] as const) { c.lineWidth = w; c.beginPath(); c.moveTo(x0, y); c.quadraticCurveTo((x0 + x1) / 2, y + 13, x1, y - 4); c.stroke(); } }
+  else if (id === 13) { for (const [x, y] of [[62, 22], [78, 50], [62, 78]] as const) { c.lineWidth = 7; c.beginPath(); c.moveTo(x - 52, y); c.lineTo(x, y); c.stroke(); c.beginPath(); c.moveTo(x - 3, y); c.quadraticCurveTo(x + 7, y - 14, x + 25, y); c.quadraticCurveTo(x + 7, y + 14, x - 3, y); c.fill(); c.lineWidth = 5; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x - 14, y + 12); c.moveTo(x - 4, y); c.lineTo(x - 14, y - 12); c.stroke(); } } // tiga tombak bala yang menerjang serentak
+  else if (id === 14) { c.lineWidth = 7; c.beginPath(); c.moveTo(50, 6); c.lineTo(86, 20); c.quadraticCurveTo(86, 72, 50, 94); c.quadraticCurveTo(14, 72, 14, 20); c.closePath(); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(50 + Math.cos(i * Math.PI / 3 - Math.PI / 2) * 24, 46 + Math.sin(i * Math.PI / 3 - Math.PI / 2) * 24); c.closePath(); c.fill(); for (const [x, y] of [[27, 27], [73, 27], [50, 80]] as const) { c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); } } // perisai baja berpaku
   else { c.beginPath(); c.moveTo(60, 8); c.lineTo(26, 54); c.lineTo(47, 54); c.lineTo(36, 92); c.lineTo(76, 40); c.lineTo(54, 40); c.closePath(); c.fill(); }
 }
 

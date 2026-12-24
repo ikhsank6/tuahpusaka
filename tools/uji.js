@@ -34,3 +34,12 @@ export async function tamatkan(stage, pusaka = []) {
   return [t.mode, t.ui.top, b.def.name, b.st];
 }
 Object.assign(window, { judul, lewat, tamatkan });
+/** Bekukan layar di depan tokoh babak ini saat tanda VS sudah tampil, lalu laporkan letaknya. */
+export async function lawan(stage) {
+  lanjut(); if (t.mode !== 'play') await judul('jaka'); await tokoh(stage); const w = t.w, e = document.querySelector('.tanding'); w.p.x = w.stage.boss.x - 100;
+  for (let i = 0; i < 40 && !w.lawan; i++) { w.p.hp = 100; await tunggu(100); } if (t.mode === 'talk') await lewat(9000); for (let i = 0; i < 100 && e.hidden; i++) await tunggu(10);
+  await tunggu(600); beku(600); diam();
+  const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+  return { layar: [innerWidth, innerHeight], kelas: document.documentElement.className, diri: r('.diri'), bos: r('.bos'), vs: r('.tanding .v').slice(0, 2).concat(r('.tanding .s').slice(2)), kelopak: r('.kawung'), hidden: e.hidden };
+}
+Object.assign(window, { lawan });
