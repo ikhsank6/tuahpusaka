@@ -29,7 +29,11 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Pecut | Menggiring, memberi aba-aba dengan bunyinya | Satu-satunya pusaka yang lentur. Talinya mengikuti gerak tangan, dan letusannya menjadi kilat |
 | Akar beringin mati | Yang tetap mencengkeram sesudah pohonnya mati | Tongkat dan singgasana Mak Lampir |
 | Harimau kumbang | Pengiring Datuk Panglima Kumbang dalam cerita | Tanda bahwa yang berdiri di jalan itu kawan, bukan lawan |
-| Praba: sinar di punggung wayang tokoh berderajat tinggi | Menandai derajat dan wibawa | Tingkat kesaktian. Penjaga mendapat satu helai tiap mengalahkan tokoh. Di layar peti, helai yang belum diraih tinggal garis |
+| Praba: sinar di punggung wayang tokoh berderajat tinggi | Menandai derajat dan wibawa | Tingkat kesaktian. Penjaga mendapat satu helai tiap mengalahkan tokoh. Helainya mekar di belakang wajah penjaga di HUD, dan wajik di bawahnya memuat angkanya. Di layar peti, helai yang belum diraih tinggal garis |
+| Gunungan, dua sisi | Sisi depan memuat pohon hayat. Sisi belakangnya merah, dipakai sebagai api | Bingkai wajah di HUD. Penjaga memakai sisi depan, lawan memakai sisi belakang yang menyala |
+| Gunungan di tengah kelir | Ditancapkan dalang untuk membuka cerita dan mengganti adegan | Latar tembus pandang di belakang judul babak |
+| Batik parang | Motif yang dikaitkan dengan kekuatan dan ksatria | Isi bingkai penjaga |
+| Tumpal: deret segitiga | Hiasan di kepala dan tepi kain | Tepi atas papan petunjuk |
 | Peti kayu berukir (grobog) beralas kain putih | Peti besar di rumah bangsawan Jawa, tempat menyimpan barang berharga | Hadiah sesudah tokoh dikalahkan. Penjaga membukanya, cahaya pusaka mengalir menjadi helai praba baru, dan angka kesaktian naik karenanya |
 | Gebyok, dinding kayu berpanel | Sekat ruang dalam rumah Jawa | Latar bilik tempat peti dibuka. Gelap sampai cahaya pusaka keluar |
 | Kendi jamu | Wadah minuman dan ramuan | Bekal menjelang tokoh: satu kendi di jalan menuju gelanggangnya, sekali pakai. Uapnya hijau, warna yang hanya dipakai untuk pulihnya nyawa |
@@ -38,7 +42,15 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Buaya putih bermahkota | Wujud sang raja sesudah tercebur ke laut selatan | Babak kedua laga terakhir. Mahkotanya tetap dipakai supaya jelas ia orang yang sama |
 | Payung susun | Payung kebesaran menandai kedudukan pemiliknya | Dua di sisi periuk milik raja lama, satu di atas penjaga saat ia dinobatkan |
 | Mahkota, praba tujuh helai, kain dodot, sabuk timang, kalung susun | Busana kebesaran raja | Tanda permainan sudah tamat. Dikenakan di halaman judul, penobatan, dan Gelanggang Tanpa Akhir, tidak pernah di dalam babak cerita |
-| Bilah keris berluk | Pusaka | Batang nyawa, pemain dan bos |
+| Keris utuh: hulu, mendak, bilah berluk, pamor | Pusaka | Batang nyawa, pemain dan lawan. Hulunya di sisi wajah pemiliknya, jadi kedua keris saling mengacung |
+| Lesung | Penumbuk padi, bunyinya tanda pagi | Rara Jonggrang memukulnya supaya jin mengira fajar tiba |
+| Candi dan arca | Bangunan suci | Seribu candi Bandung Bondowoso: batunya jatuh mengejar penjaga |
+| Gada | Senjata raksasa dan ksatria bertubuh besar di wayang | Pusaka dari Rara Jonggrang: tebasan beratnya mengguncang tanah di sekitar sasaran |
+| Trisula | Senjata Siwa | Pusaka dari Raden Wijaya: tebasannya membalikkan panah dan bola api |
+| Anak panah berlipat ganda (Balasewu) | Kesaktian menjadi seribu | Ajian yang memunculkan bala bayangan penjaga |
+| Angin (Bayu) | Dewa angin | Bayu Bajra: pusaran yang mengangkat musuh |
+| Armada Yuan, kapal Portugis, meriam, bedil | Lawan yang datang dari laut | Latar dan serangan jarak jauh di Singhasari dan Sunda Kelapa. Meriam di tepi jalan bisa dipakai penjaga |
+| Naga berkepala mahkota | Penjaga, terukir di bilah keris Nagasasra | Wujud serangan Keris Nagasasra |
 
 ## Warna
 
@@ -62,12 +74,59 @@ Teks HUD 18 satuan pada lebar 1280 (27 px pada 1080p). Percakapan 30 satuan (45 
 
 ## Gerak
 
-Satu peralihan besar (kipas) dan teks jurus. Pengecualiannya satu: penobatan, adegan 17 detik di akhir cerita yang bisa dilewati kapan saja. Selebihnya gerak hanya menjawab tindakan pemain: lembar tertarik, tenaga terisi, kombo menghentak. `prefers-reduced-motion` mengganti kipas dengan pudar biasa.
+Satu peralihan besar (kipas) dan teks jurus. Selebihnya gerak menjawab tindakan pemain: lembar tertarik, tenaga terisi, kombo menghentak.
 
-## Tata letak
+Pengecualiannya empat, masing-masing dengan alasan:
+
+- Penobatan, adegan 17 detik di akhir cerita yang bisa dilewati kapan saja.
+- Judul babak, 2 detik, sekali tiap masuk babak: pemain perlu tahu ada di mana.
+- Tanda VS, 0,7 detik, sekali tiap tokoh: kedua panel nyawa masuk dari sisinya masing-masing, lalu V dan S menghentak di titik temu ujung kerisnya. Pertarungan tidak berhenti.
+- Mata panah Maju, satu-satunya gerak berulang. Hanya tampil selagi penjaga diam dan jalan sudah terbuka.
+
+`prefers-reduced-motion` mengganti kipas dengan pudar biasa dan mematikan gerak masuk.
+
+## Tata letak pertarungan
+
+```
+[wajah] ====keris====>      VS      <====keris==== [wajah] [jeda]
+        tenaga                               nama
+        pusaka, nyawa   judul babak                     kombo
+
+
+                  penjaga         lawan
+
+ kawung ajian            petunjuk                     pusaka
+```
+
+- Sepertiga atas untuk keadaan, tengah untuk pertarungan, bawah untuk pilihan. Teks tidak boleh menutupi tubuh tokoh.
+- Pengumuman tidak berpapan. Yang boleh melatari hanya gunungan tembus pandang (46%). Keterbacaan dijaga garis tepi jelaga pada huruf.
+- Satu keterangan tampil di satu tempat. Wajah dan nama lawan sudah ada di panelnya, jadi pengumuman tidak mengulangnya.
+- Garis miring (jajar genjang) adalah bentuk anime yang dipakai: sel tenaga, pita nama, garis judul. Wajik dipakai untuk tingkat kesaktian dan tombol jeda.
+- Layar sentuh: kawung pindah ke kanan atas, di atas tombol serang. Lebar sampai 740: wajah lawan disembunyikan supaya tidak bertabrakan dengan tombol jeda.
+- Tanda VS menempati celah di antara ujung kedua keris selama lawan bernama hidup, jadi tidak memakan tempat baru. V emas milik penjaga, S merah milik lawan. Tanpa alas dan tanpa api.
+- Periksa dengan `(await import('/tools/uji.js')).lawan('demak')`, yang membekukan layar saat VS sudah tampil.
+
+## Tata letak menu
 
 - Layar pembuka mengikuti cara ponsel dipegang, jadi gerbangnya tampil tegak. Sesudah itu semuanya lanskap dan memenuhi layar: ponsel yang dipegang tegak diputar lewat CSS.
 - Tidak ada layar yang bisa digulir. Isi disusun supaya muat di 844 x 390; `muat()` di `src/ui/ui.ts` mengecilkan sisanya. Periksa dengan `tools/lembar.js` setiap kali isi menu berubah.
 - Tombol aksi di layar sentuh berupa gambar gerakannya, bening, tanpa tulisan. Namanya tetap ada untuk pembaca layar.
 - Cerita tidak pernah menghentikan langkah. Percakapan penuh hanya terjadi di hadapan tokoh; selebihnya lewat catatan yang menutup sendiri.
 - Tombol percakapan ada di bawah ucapan, sejajar: Lewati lalu Lanjut.
+- Tulisan tombol satu atau dua kata. Tujuan lengkapnya ada di label pembaca layar.
+- Tombol di kaki layar berupa lembar lontar yang ujungnya menunjuk arah: yang utama ke depan dan berwarna prada, yang lain menunjuk pulang.
+
+## Riset budaya
+
+| Unsur | Yang dipakai | Sumber |
+|---|---|---|
+| Gunungan | Pohon hayat, gapura berpenjaga, sisi belakang merah api, penanda pergantian adegan. Tafsir warnanya berbeda antar sumber | [detikEdu](https://www.detik.com/edu/detikpedia/d-7587505/gunungan-wayang-fungsi-jenis-simbol-dan-filosofinya), [Wikipedia](https://en.wikipedia.org/wiki/Gunungan_(wayang)) |
+| Parang dan kawung | Keduanya batik larangan di keraton Yogyakarta | [Museum Sonobudoyo](https://sonobudoyo.jogjaprov.go.id/en/tulisan/read/batik-larangan-ketika-kain-bukan-sekadar-motif--tapi-aturan-hidup-di-keraton), [Kompas TV](https://www.kompas.tv/article/218390/jangan-sembarang-mengenakan-batik-ini-6-motif-larangan-keraton-yogyakarta) |
+| Keris | Nama dan letak hulu, mendak, bilah, luk, pamor | [Jurnal Kawruh](https://journal.univetbantara.ac.id/index.php/kawruh/article/view/1582/2260) |
+| Tumpal | Segitiga berderet sebagai tepi | [Akurat](https://akurat.co/lifestyle/807703/mengenal-ragam-hias-nusantara-jenis-dan-makna-filosofis-di-baliknya) |
+
+Kebebasan yang kami ambil, supaya tidak dikira fakta:
+
+- Parang dulu hanya boleh dipakai keluarga raja. Memberikannya kepada penjaga yang rakyat biasa adalah pilihan rupa.
+- Keris sebagai batang nyawa dan kawung sebagai tombol ajian adalah rekaan gim.
+- Makna "ketabahan" atau "kesabaran" pada motif datang dari sumber populer, bukan naskah lama.
