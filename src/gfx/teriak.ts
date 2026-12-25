@@ -19,6 +19,7 @@ export const SERU: Record<string, Seru> = {
   aji12: { latin: 'BAYU BAJRA', aksara: 'ꦧꦪꦸꦧꦗꦿ', color: AJIAN[12].color, size: 0.74, y: 163, core: '#ffffff' },
   aji13: { latin: 'BALASEWU', aksara: 'ꦧꦭꦱꦺꦮꦸ', color: AJIAN[13].color, size: 0.76, y: 163, core: '#fff7e6' },
   aji14: { latin: 'TAMENG WAJA', aksara: 'ꦠꦩꦼꦁꦮꦗ', color: AJIAN[14].color, size: 0.74, y: 163, core: '#ffffff' },
+  aji15: { latin: 'TELAGA BATU', aksara: 'ꦠꦼꦭꦒꦧꦠꦸ', color: AJIAN[15].color, size: 0.74, y: 163, core: '#f0fffb' },
   puting: { latin: 'PUTING BELIUNG', aksara: 'ꦥꦸꦠꦶꦁꦧꦼꦭꦶꦪꦸꦁ', color: '#ff9a3c', size: 0.62, y: 150, core: '#fff6dc' },
   sundul: { latin: 'SUNDUL LANGIT', aksara: 'ꦱꦸꦤ꧀ꦢꦸꦭ꧀ꦭꦔꦶꦠ꧀', color: '#ff9a3c', size: 0.62, y: 150, core: '#fff6dc' },
   purnama: { latin: 'TEBAS PURNAMA', aksara: 'ꦠꦼꦧꦱ꧀ꦥꦸꦂꦤꦩ', color: '#ff9a3c', size: 0.62, y: 150, core: '#fff6dc' },

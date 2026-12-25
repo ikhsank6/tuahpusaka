@@ -261,7 +261,7 @@ test('tiap bos memberi pusaka miliknya, dan pusaka itu terbawa ke babak berikutn
     kalahkanBos(w); assert.equal(w.over, 'clear'); const h = w.events.find((e) => e.type === 'hadiah'); assert.ok(h && h.type === 'hadiah'); assert.equal(h.pusaka, HADIAH[s.boss.k]); assert.ok(!punya.includes(h.pusaka), `${h.pusaka} sudah dimiliki`);
     assert.ok(!w.keris.includes('lurus'), 'keris biasa disimpan sesudah punya pusaka'); punya = [...w.keris]; dapat.push(h.pusaka); assert.equal(w.keris.includes(h.pusaka), !DIKENAKAN.has(h.pusaka), 'mahkota dikenakan, bukan digenggam');
   }
-  assert.deepEqual(dapat, ['gada', 'gandring', 'trisula', 'palapa', 'kujang', 'nagasasra', 'kober', 'plered', 'pecut', 'mahkota']); const tamat = new World('gelanggang', undefined, 1, dapat); assert.deepEqual(tamat.keris, punya); assert.equal(tamat.tingkat, TOKOH.length); assert.equal(tamat.p.keris, 'pecut');
+  assert.deepEqual(dapat, ['gada', 'cakra', 'gandring', 'trisula', 'palapa', 'kujang', 'nagasasra', 'kober', 'plered', 'pecut', 'mahkota']); const tamat = new World('gelanggang', undefined, 1, dapat); assert.deepEqual(tamat.keris, punya); assert.equal(tamat.tingkat, TOKOH.length); assert.equal(tamat.p.keris, 'pecut');
 });
 
 test('tiap tokoh yang baru dikalahkan menaikkan kesaktian, dan kenaikannya terbawa', () => {

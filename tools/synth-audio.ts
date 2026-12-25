@@ -332,5 +332,14 @@ musket.save('letus', 0.82);
 const serpent = new Clip(1.1); // raung naga: geraman yang naik lalu menjauh
 serpent.add(0, 1, 0.7, (t, u) => (0.6 + 0.4 * sin(TAU * 31 * t)) * (sin(TAU * t * (110 + 90 * u)) + 0.5 * sin(TAU * t * (223 + 170 * u) + 1.4 * sin(TAU * 43 * t))), 0.08, 2); serpent.noise(0, 1, 0.8, 600, 5200, 0.28, 2.2); serpent.bronze(0.02, 0.8, 294, 0.24);
 serpent.save('naga', 0.74);
+const vow = new Clip(0.5); // rapalan sumpah: air yang mulai bergolak
+vow.noise(0, 0.46, 0.7, 200, 2400, 0.3, 0.3); for (const t of [0.03, 0.16, 0.28]) vow.bronze(t, 0.3, 392 * (1 + t), 0.3); vow.tone(0, 0.46, 90, 0.4, 260, 0.34, 0.3);
+vow.save('tarik15', 0.56);
+const spring = new Clip(1.3); // tujuh naga menyembur: dentum, lalu curahan air
+spring.drum(0, 58, 1.2); spring.noise(0, 0.32, 1.3, 300, 6000, 0.012, 3); spring.noise(0.12, 1.1, 0.8, 500, 3600, 0.08, 2.6); spring.bronze(0.02, 1.2, 196, 0.45); for (let i = 0; i < 18; i++) spring.tone(0.1 + random() * 0.8, 0.05, 420 + random() * 900, 0.22, 900 + random() * 900, 0.004, 3);
+spring.save('sumpah', 0.82);
+const disc = new Clip(0.55); // cakra lepas: desing berputar dan dering logam
+disc.add(0, 0.52, 0.55, (t) => (0.55 + 0.45 * sin(TAU * 26 * t)) * sin(TAU * t * (880 - 380 * t)), 0.02, 3); disc.noise(0, 0.5, 0.45, 2200, 8000, 0.03, 3); disc.bronze(0, 0.5, 1318, 0.35);
+disc.save('cakra', 0.6);
 const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

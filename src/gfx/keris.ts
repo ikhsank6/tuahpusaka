@@ -3,7 +3,7 @@ import { INK, cel, col, isOverride, limbPath, mat, poly } from './ink.ts';
 import { drawMahkota } from './mahkota.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'mahkota';
+export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'cakra' | 'mahkota';
 
 /** Pusaka bertangkai panjang; ukuran gambar dan gerak menangnya berbeda dari bilah genggam. */
 export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa' || id === 'trisula';
@@ -179,6 +179,21 @@ export function drawGada(ctx: C2, t: number, power = 0) {
   cel(ctx, poly([[64, -12], [72, 0], [64, 12], [58, 0]]), mat('#ffb45a', '#b3541f'), 1.6, -1, -2); cel(ctx, poly([[80, -12], [86, 0], [80, 12], [74, 0]]), mat('#ffb45a', '#b3541f'), 1.6, -1, -2);
 }
 
+const RODA = (() => { const p = new Path2D(); for (let i = 0; i <= 8; i++) { const a = i / 8 * TAU, t = (x: number, r: number) => [Math.cos(a + x) * r, Math.sin(a + x) * r] as const; if (i === 8) break; const [ax, ay] = t(0, 27), [bx, by] = t(0.2, 42), [cx, cy] = t(0.62, 29), [dx, dy] = t(TAU / 8, 27); if (!i) p.moveTo(ax, ay); p.quadraticCurveTo(t(0.04, 36)[0], t(0.04, 36)[1], bx, by); p.quadraticCurveTo(t(0.42, 32)[0], t(0.42, 32)[1], cx, cy); p.lineTo(dx, dy); } p.closePath(); p.moveTo(17, 0); p.arc(0, 0, 17, 0, TAU, true); return p; })();
+/** Cakra Ratna: roda delapan bilah bertatah merah delima, pusat di titik asal. */
+export function drawRoda(ctx: C2, t: number, power = 0, putar = 0) {
+  ctx.save(); ctx.rotate(putar);
+  halo(ctx, RODA, '#ff4d6a', t, power * 0.8);
+  cel(ctx, RODA, mat('#ffe08a', '#a8691f'), 2.2, -3, -4);
+  const cincin = new Path2D(); cincin.arc(0, 0, 22.5, 0, TAU); cincin.moveTo(17, 0); cincin.arc(0, 0, 17, 0, TAU, true); cel(ctx, cincin, mat('#eef2fb', '#77809e'), 1.4, -2, -2);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; cel(ctx, limbPath({ x: Math.cos(a) * 4, y: Math.sin(a) * 4 }, { x: Math.cos(a) * 18, y: Math.sin(a) * 18 }, 1.8, 1.8), mat('#ffe08a', '#a8691f'), 1, 0, -1); }
+  const poros = new Path2D(); poros.arc(0, 0, 6, 0, TAU); cel(ctx, poros, mat('#ff6a7a', '#8a1028'), 1.4, -1.5, -2);
+  if (!isOverride()) { ctx.fillStyle = '#ff4d6a'; for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * TAU; ctx.beginPath(); ctx.arc(Math.cos(a) * 24.8, Math.sin(a) * 24.8, 2, 0, TAU); ctx.fill(); } }
+  ctx.restore();
+}
+/** Cakra di tangan: digenggam pada tepi dalam cincinnya. */
+export function drawCakra(ctx: C2, t: number, power = 0) { ctx.save(); ctx.translate(26, 0); ctx.scale(0.82, 0.82); drawRoda(ctx, t, power, t * 0.6); ctx.restore(); }
+
 /** Digambar pada ruang senjata: genggaman di (0,0), bilah ke arah +x. */
 export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'kujang') return drawKujang(ctx, true, t, power);
@@ -186,6 +201,7 @@ export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'palapa') return drawPalapa(ctx, t, power);
   if (id === 'trisula') return drawTrisula(ctx, t, power);
   if (id === 'gada') return drawGada(ctx, t, power);
+  if (id === 'cakra') return drawCakra(ctx, t, power);
   if (id === 'pecut') return pendar ? drawGagang(ctx, t) : drawGulungan(ctx, t, power);
   if (id === 'mahkota') return drawMahkota(ctx);
   const k = PUSAKA_LOOK[id], p = blade(id);

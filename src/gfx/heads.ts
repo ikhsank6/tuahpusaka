@@ -630,3 +630,42 @@ export function headFatahillah(ctx: C2, o: HeadOpts) {
   if (!isOverride()) { ctx.strokeStyle = '#bdb7c4'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke(P('M-32,-60 C-8,-74 24,-74 44,-58 M-40,-46 C-14,-66 22,-68 50,-48')); }
   cel(ctx, P('M-42,-22 C-60,-2 -58,30 -50,54 C-44,36 -38,14 -32,-6Z'), kain, 2.6, -3, -4);
 }
+
+/** Orang Cholamandala. `rupa` 0 prajurit, 1 pemanah, 2 panglima bermahkota tinggi. */
+export function headChola(ctx: C2, o: HeadOpts, rupa: 0 | 1 | 2 = 0) {
+  const skin = mat('#a86a45', '#66392a'), hair = mat('#221a1c', '#0b0809'), gold = mat('#ffd873', '#a8691f'), kain = rupa === 2 ? mat('#a3212c', '#511018') : rupa ? mat('#d8a23c', '#80531a') : mat('#efe6d2', '#a89c86');
+  cel(ctx, P('M-30,-30 C-52,-12 -50,22 -38,40 C-28,34 -22,20 -20,6 L-18,-10Z'), hair, 2.4, -3, -3);
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 9, 3, 9, 6, '#3a2012', o, true, 0.95); eye(ctx, 33, 2, 6.2, 5.4, '#3a2012', o, false, 0.95);
+  brow(ctx, -6, -11, 18, -5, 5.2, '#0f0b0c'); brow(ctx, 26, -5, 43, -11, 4.6, '#0f0b0c');
+  mouth(ctx, 26, 37, o, 6.6);
+  ctx.fillStyle = col('#171013'); ctx.fill(P('M27,26 C20,21 11,23 4,32 C8,32 12,30 15,29 C19,31 24,31 28,30 C33,31 38,31 42,27 C46,28 49,27 52,23 C45,25 34,21 27,26Z'));
+  if (!isOverride()) { ctx.strokeStyle = '#f4ead2'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke(P('M6,-30 L8,-19 M14,-31 L15,-20 M22,-31 L22,-20')); ctx.fillStyle = '#c8352f'; ctx.fillRect(13, -23, 3, 7); } // tilaka di dahi
+  cel(ctx, P('M-30,14 C-37,14 -37,28 -30,28 C-24,28 -24,14 -30,14Z'), gold, 1.6, -1, -1);
+  if (rupa === 2) { // mahkota tinggi bertingkat
+    cel(ctx, P('M-40,-30 C-36,-52 -28,-58 -18,-60 L-12,-84 C-8,-88 -4,-90 0,-92 L4,-110 C8,-116 12,-116 16,-110 L20,-92 C26,-90 30,-86 32,-82 L38,-60 C46,-56 50,-44 48,-28 C20,-42 -16,-40 -40,-30Z'), gold, 2.6, -4, -6);
+    if (!isOverride()) { ctx.strokeStyle = '#a8691f'; ctx.lineWidth = 2; ctx.stroke(P('M-26,-56 C-8,-66 24,-68 40,-58 M-12,-80 C2,-86 18,-86 32,-78')); ctx.fillStyle = '#d8232e'; for (const [x, y, r] of [[10, -48, 5.4], [-20, -44, 3.4], [36, -45, 3.4], [10, -74, 3.6]] as const) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); } }
+    cel(ctx, P('M-38,-28 C-56,-24 -62,-4 -58,14 C-50,4 -42,2 -36,-2Z'), kain, 2.4, -2, -3);
+    return;
+  }
+  cel(ctx, P('M-42,-22 C-56,-58 -16,-84 16,-80 C44,-78 56,-52 48,-28 C22,-42 -16,-40 -42,-22Z'), kain, 3, -5, -7); // destar lilit
+  cel(ctx, P('M-44,-32 C-18,-54 24,-62 52,-40 L49,-30 C22,-46 -18,-44 -42,-22Z'), kain, 2.4, -2, -4);
+  cel(ctx, P('M-30,-66 C-46,-82 -38,-92 -24,-88 C-12,-84 -14,-72 -18,-68Z'), kain, 2.4, -2, -3);
+  if (rupa === 1) cel(ctx, P('M30,-58 C36,-82 50,-92 60,-90 C54,-80 50,-70 40,-52Z'), mat('#fff6e4', '#b9ab90'), 2, -1, -3);
+}
+
+/** Nakhoda tua Sriwijaya: janggut putih, ikat kepala nila. */
+export function headNakhoda(ctx: C2, o: HeadOpts) {
+  const skin = mat('#b9805a', '#724534'), uban = mat('#e6e2da', '#8f8a94'), kain = mat('#24506a', '#0e2434');
+  cel(ctx, P('M-30,-28 C-50,-6 -46,22 -34,40 C-24,30 -20,14 -18,-4Z'), uban, 2.4, -3, -3);
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 9, 3, 8.4, 4.8, '#4a2c1a', o, true, 0.7); eye(ctx, 33, 2, 5.8, 4.4, '#4a2c1a', o, false, 0.7);
+  brow(ctx, -6, -11, 18, -8, 4.8, '#c9c4bc'); brow(ctx, 26, -8, 43, -11, 4.4, '#c9c4bc');
+  mouth(ctx, 26, 34, o, 6);
+  cel(ctx, P('M-18,20 C-16,52 2,76 24,80 C42,68 50,48 46,24 C38,40 34,30 28,29 C18,29 8,34 -2,29Z'), uban, 2.4, -3, -3);
+  ctx.fillStyle = col('#d8d3ca'); ctx.fill(P('M27,26 C20,22 12,24 7,31 C16,29 20,30 27,31 C34,30 38,30 45,31 C40,24 33,22 27,26Z'));
+  if (!isOverride()) { ctx.strokeStyle = '#8f8a94'; ctx.lineWidth = 1.4; ctx.stroke(P('M2,48 C8,60 16,66 22,70 M28,48 C30,60 30,66 28,72 M40,42 C40,54 36,62 32,68 M-2,12 L-9,8 M-1,17 L-9,17')); }
+  cel(ctx, P('M-42,-22 C-52,-60 -16,-78 14,-74 C44,-72 56,-50 48,-28 C22,-40 -16,-38 -42,-22Z'), kain, 3, -5, -6);
+  if (!isOverride()) line(ctx, [{ x: -38, y: -30 }, { x: 4, y: -46 }, { x: 46, y: -34 }], '#e9c46a', 3);
+  cel(ctx, P('M-40,-26 C-58,-18 -66,2 -60,24 C-52,10 -44,6 -36,2Z'), kain, 2.4, -2, -3);
+}

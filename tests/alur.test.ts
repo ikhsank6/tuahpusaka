@@ -14,7 +14,7 @@ const duel = (k: Bos, act: string, jarak = 400) => {
 };
 
 test('mengikuti cerita membuka tiap ajian tepat sekali, dan pemain mulai dengan satu', () => {
-  assert.deepEqual(bekalAjian('mataram'), [1]); assert.deepEqual(bekalAjian('tumapel'), [1, 13]);
+  assert.deepEqual(bekalAjian('mataram'), [1]); assert.deepEqual(bekalAjian('sriwijaya'), [1, 13]); assert.deepEqual(bekalAjian('tumapel'), [1, 13, 15]);
   const semua = [1, ...URUT.flatMap(ajianBabak)]; assert.equal(new Set(semua).size, semua.length, 'ada ajian yang terbuka dua kali'); assert.deepEqual([...semua].sort((a, b) => a - b), SEMUA_AJIAN);
   assert.deepEqual(new Set(bekalAjian('gelanggang')), new Set(SEMUA_AJIAN));
 });

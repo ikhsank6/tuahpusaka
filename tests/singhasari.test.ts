@@ -15,7 +15,7 @@ const muara = (pusaka: PusakaId, ...musuh: [EnemyKind, number][]) => {
 const panah = (w: World, tinggi: number, jarak = 300) => w.shots.push({ id: 900 + w.shots.length, kind: 'panah', x: w.p.x + jarak, y: w.floor(w.p.x) - tinggi, vx: -PANAH.laju, vy: 0, t: 0, life: 2, foe: true, dmg: 9, hit: new Set(), dist: 0, hp: 0 } as unknown as World['shots'][number]);
 
 test('babak Singhasari ada di antara Tumapel dan Majapahit', () => {
-  assert.deepEqual(URUT.slice(1, 4), ['tumapel', 'singhasari', 'majapahit']); assert.equal(STAGES.singhasari.boss!.k, 'ikemese');
+  assert.deepEqual(URUT.slice(URUT.indexOf('tumapel'), URUT.indexOf('tumapel') + 3), ['tumapel', 'singhasari', 'majapahit']); assert.equal(STAGES.singhasari.boss!.k, 'ikemese');
   const galak = (id: (typeof URUT)[number]) => new World(id, undefined, 1).galak;
   assert.ok(galak('singhasari') > galak('tumapel')); assert.ok(galak('majapahit') > galak('singhasari'));
 });

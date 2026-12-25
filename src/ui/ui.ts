@@ -33,8 +33,8 @@ export interface Host {
 type Name = 'muat' | 'judul' | 'pilih' | 'kitab' | 'cara' | 'atur' | 'jeda' | 'dialog' | 'peti' | 'akhir' | 'penobatan' | 'bekal';
 const NAMES: Name[] = ['muat', 'judul', 'pilih', 'kitab', 'cara', 'atur', 'jeda', 'dialog', 'peti', 'akhir', 'penobatan', 'bekal'];
 /** Suara khas tiap pusaka saat kesaktiannya terlihat. */
-const BUNYI: Record<PusakaId, string> = { lurus: 'swap', gandring: 'geni', palapa: 'shield', kujang: 'maung', kober: 'curse', plered: 'thrust', pecut: 'cambuk', mahkota: 'shield', trisula: 'thrust', gada: 'batu', nagasasra: 'naga' };
-export const AKSARA: Record<StageId, string> = { mataram: '꧑', tumapel: '꧒', singhasari: '꧓', majapahit: '꧔', sancang: '꧕', demak: '꧖', jipang: '꧗', mentaok: '꧘', merapi: '꧙', medang: '꧑꧐', gelanggang: '꧑꧑' };
+const BUNYI: Record<PusakaId, string> = { lurus: 'swap', gandring: 'geni', palapa: 'shield', kujang: 'maung', kober: 'curse', plered: 'thrust', pecut: 'cambuk', mahkota: 'shield', trisula: 'thrust', gada: 'batu', cakra: 'cakra', nagasasra: 'naga' };
+export const AKSARA: Record<StageId, string> = { mataram: '꧑', sriwijaya: '꧒', tumapel: '꧓', singhasari: '꧔', majapahit: '꧕', sancang: '꧖', demak: '꧗', jipang: '꧘', mentaok: '꧙', merapi: '꧑꧐', medang: '꧑꧑', gelanggang: '꧑꧒' };
 /** Bagian Kitab Pusaka, urut seperti tombolnya. */
 const BAGIAN = ['Pusaka', 'Ajian', 'Kisah'], bagianKitab = (k: Entry) => (k.pusaka ? 'Pusaka' : k.ajian || k.id === 'pancasona' || k.id === 'saipi' ? 'Ajian' : 'Kisah');
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', html = '') => { const e = document.createElement(t); if (cls) e.className = cls; e.innerHTML = html; return e; };

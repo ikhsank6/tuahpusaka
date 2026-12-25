@@ -23,7 +23,7 @@ test('bunyi pengisian mendahului pelepasan untuk semua ajian', () => {
     world.p.energy = 100;
     for (let i = 0; i < 360; i++) world.step(1 / 120, { ...idleCmd(), ajian: i === 0 ? id : 0 });
     for (const ev of world.events) snd.event(ev, world, world.p.x, 'panji');
-    const start = cues.indexOf('tarik' + id), end = cues.indexOf(['', 'geni', 'braja', 'shield', 'thunder', 'rengkah', 'halimun', 'mliwis', 'lebur', 'sukma', 'gineng', 'dasa', 'bayu', 'bala', 'waja'][id]!);
+    const start = cues.indexOf('tarik' + id), end = cues.indexOf(['', 'geni', 'braja', 'shield', 'thunder', 'rengkah', 'halimun', 'mliwis', 'lebur', 'sukma', 'gineng', 'dasa', 'bayu', 'bala', 'waja', 'sumpah'][id]!);
     assert.ok(start >= 0 && end > start, cues.join(', '));
     for (const name of cues) assert.ok(files.includes(name), name);
   }

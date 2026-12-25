@@ -49,7 +49,9 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Trisula | Senjata Siwa | Pusaka dari Raden Wijaya: tebasannya membalikkan panah dan bola api |
 | Anak panah berlipat ganda (Balasewu) | Kesaktian menjadi seribu | Ajian yang memunculkan bala bayangan penjaga |
 | Angin (Bayu) | Dewa angin | Bayu Bajra: pusaran yang mengangkat musuh |
-| Armada Yuan, kapal Portugis, meriam, bedil | Lawan yang datang dari laut | Latar dan serangan jarak jauh di Singhasari dan Sunda Kelapa. Meriam di tepi jalan bisa dipakai penjaga |
+| Stupa, rumah limas, rumah rakit | Sriwijaya bandar sungai dan pusat ajaran Buddha | Latar Tepi Musi: stupa di bukit seberang, kampung air di tepi Musi |
+| Prasasti Telaga Batu: tujuh kepala ular | Sumpah setia yang diairi | Ajian Telaga Batu: tujuh naga air menyembur, lalu gelang air mengikat lawan |
+| Armada Chola, Yuan, kapal Portugis, meriam, bedil | Lawan yang datang dari laut | Latar dan serangan jarak jauh di Tepi Musi, Singhasari, dan Sunda Kelapa. Layar Chola berlambang harimau. Meriam di tepi jalan bisa dipakai penjaga |
 | Naga berkepala mahkota | Penjaga, terukir di bilah keris Nagasasra | Wujud serangan Keris Nagasasra |
 
 ## Warna

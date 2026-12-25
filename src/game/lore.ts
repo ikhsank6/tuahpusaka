@@ -1,10 +1,10 @@
 import type { AjianId, Bos } from './data.ts';
 import type { PusakaId } from '../gfx/keris.ts';
 
-export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | Bos;
+export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | 'nakhoda' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', fatahillah: 'Bayangan Fatahillah', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
@@ -31,6 +31,27 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'bandung', text: 'Maka kaulah yang keseribu.', mood: 'angry', dir: 'bitter, quiet' },
     { who: 'hero', text: 'Gada ayahmu kujaga, Gusti Putri.', mood: 'calm' },
     { who: 'narator', text: 'Dalam dongengnya ia menjadi arca, dan orang menunjuk arca Durga di candi Siwa. Akhir itu tidak bisa kauubah.', dir: 'hushed' },
+  ],
+  introSriwijaya: [
+    { who: 'narator', text: 'Palembang, tahun 1025. Layar asing memenuhi Sungai Musi.', dir: 'hushed' },
+    { who: 'hero', text: 'Gudang di hilir sudah terbakar.', mood: 'calm' },
+  ],
+  nakhodaTemu: [
+    { who: 'nakhoda', text: 'Berhenti dulu. Armada Chola datang dari seberang laut, dan raja kami mereka tawan.', mood: 'calm', dir: 'urgent' },
+    { who: 'hero', text: 'Apa yang mereka cari di sini?', mood: 'calm' },
+    { who: 'nakhoda', text: 'Muara ini. Siapa memegangnya, memegang jalan semua kapal.', mood: 'calm', dir: 'firm' },
+    { who: 'nakhoda', text: 'Bawalah Cakra Ratna. Ayunan beratmu melemparnya, dan ia selalu pulang.', mood: 'calm', dir: 'calm' },
+  ],
+  cholaBefore: [
+    { who: 'chola', text: 'Rajamu sudah di kapalku. Serahkan sisa bandar ini.', mood: 'angry', dir: 'menacing' },
+    { who: 'hero', text: 'Sungai ini masih punya penjaga.', mood: 'angry' },
+    { who: 'chola', text: 'Pemanah! Habisi!', mood: 'shout', dir: 'shouting' },
+  ],
+  cholaMid: [{ who: 'chola', text: 'Rapatkan kapal! Naikkan pasukan!', mood: 'shout', dir: 'shouting' }],
+  cholaAfter: [
+    { who: 'chola', text: 'Angin sudah berbalik. Kami pulang membawa yang bisa dibawa.', mood: 'hurt', dir: 'weak' },
+    { who: 'nakhoda', text: 'Bandar ini terluka, tetapi belum mati.', mood: 'calm', dir: 'warm' },
+    { who: 'nakhoda', text: 'Terimalah Sumpah Telaga Batu. Yang basah oleh airnya tak sanggup menyerangmu.', mood: 'calm', dir: 'firm' },
   ],
   introTumapel: [
     { who: 'narator', text: 'Lulumbang, tempat Mpu Gandring menempa. Hujan ini turun delapan ratus tahun yang lalu.' },
@@ -189,7 +210,7 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'ajisaka', text: 'Satu lagi. Kalau ia menggelindingkan periuk dapurnya, pukul balik.', mood: 'calm', dir: 'dry' },
   ],
   cengkarBefore: [
-    { who: 'cengkar', text: 'Sembilan pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
+    { who: 'cengkar', text: 'Sepuluh pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
     { who: 'hero', text: 'Kampungmu kosong, Dewata Cengkar. Kau raja atas siapa?', mood: 'angry' },
     { who: 'cengkar', text: 'Atas perutku! Kemari!', mood: 'shout', dir: 'roaring' },
   ],
@@ -198,13 +219,13 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'cengkar', text: 'Laut itu dingin. Baru sekarang... aku kenyang.', mood: 'hurt', dir: 'weak' },
     { who: 'ajisaka', text: 'Kainku berhenti melebar di kakimu. Sejauh itulah tanahmu sekarang.', mood: 'calm', dir: 'warm' },
     { who: 'hero', text: 'Aku penjaga pusaka, bukan raja.', mood: 'calm' },
-    { who: 'ajisaka', text: 'Sembilan pusaka ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
+    { who: 'ajisaka', text: 'Sepuluh pusaka ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
     { who: 'narator', text: 'Dalam dongengnya, Aji Saka sendiri yang naik takhta. Di sini ia menyerahkannya kepadamu.', dir: 'hushed' },
   ],
   // Pendirian kerajaan, dibacakan di atas adegannya.
   pendirian: [
     { who: 'narator', text: 'Hutan di tepi laut dibuka. Kali ini tidak ada yang dikorbankan.', dir: 'warm' },
-    { who: 'narator', text: 'Sembilan pusaka disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
+    { who: 'narator', text: 'Sepuluh pusaka disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
     { who: 'narator', text: 'Kerajaan itu diberi nama Tuah.', dir: 'proud' },
   ],
 };
@@ -268,6 +289,22 @@ export const KITAB: Entry[] = [
     text: 'Dalam tutur Sunda, Prabu Siliwangi masuk ke Leuweung Sancang di Garut dan menghilang. Ia dipercaya menjelma maung bodas, dan para pengikutnya menjadi maung penjaga hutan. Ada beberapa versi tentang siapa yang mengejarnya.',
     singkat: 'Para pengikut sang prabu dipercaya menjelma menjadi maung penjaga hutan.',
     play: 'Maung merunduk sebelum menerkam. Hindari terkamannya, lalu balas saat ia mendarat.', source: 'detikJabar; jurnal Metahumaniora Unpad' },
+  { id: 'sriwijaya', name: 'Kedatuan Sriwijaya', basis: 'Naskah',
+    text: 'Prasasti Kedukan Bukit bertarikh tahun Saka 604, atau 682 Masehi, mencatat perjalanan suci Dapunta Hyang dengan dua puluh ribu tentara. Sriwijaya kemudian tumbuh menjadi kekuatan bahari yang menjaga lalu lintas Selat Malaka. Peziarah Tiongkok I-Tsing singgah di sana untuk belajar agama Buddha pada 671.',
+    singkat: 'Kerajaan bahari yang menjaga Selat Malaka.',
+    play: 'Panah dari kapal ditandai di tanah dulu. Terus bergerak.', source: 'Prasasti Kedukan Bukit dan catatan I-Tsing lewat Wikipedia' },
+  { id: 'chola', name: 'Serbuan Chola 1025', basis: 'Naskah',
+    text: 'Sekitar 1025 Rajendra Chola I, raja dari India selatan, mengirim armada menyerbu Sriwijaya dan bandar-bandar sekutunya. Prasasti Tanjore menyebut rajanya, Sanggrama Wijayatunggawarman, ditawan. Sriwijaya tidak lenyap, tetapi melemah. Nama panglima armadanya tidak kami temukan; laksamana di gim ini rekaan.',
+    singkat: 'Armada India selatan yang menyerbu pada 1025.',
+    play: 'Ombaknya datang dari tepi gelanggang. Lompati.', source: 'Prasasti Tanjore lewat Wikipedia' },
+  { id: 'telagabatu', name: 'Sumpah Telaga Batu', basis: 'Naskah', ajian: 15,
+    text: 'Batu dari Palembang ini dipayungi tujuh kepala ular kobra, dengan cerat di bawahnya. Tulisannya sumpah setia dan kutukan bagi pengkhianat, diperkirakan dari akhir abad ke-7. Diduga air dialirkan lewat batu itu lalu diminum oleh yang disumpah. Kesaktiannya sebagai ajian karangan kami.',
+    singkat: 'Batu sumpah berkepala tujuh naga.',
+    play: 'Tujuh naga menyembur di sekelilingmu. Yang kena tidak sanggup menyerang untuk beberapa saat.', source: 'Prasasti Telaga Batu lewat Wikipedia; kesaktiannya karangan kami' },
+  { id: 'cakra', name: 'Cakra Ratna', basis: 'Karangan kami', pusaka: 'cakra',
+    text: 'Dalam ajaran Buddha, cakra atau roda adalah lambang raja dunia, cakrawartin, dan permata pertama dari tujuh permata miliknya. Kami tidak menemukan catatan bahwa Sriwijaya memakai senjata lempar seperti ini. Bentuk dan kesaktiannya karangan kami.',
+    singkat: 'Roda lambang raja dunia. Sebagai senjata, karangan kami.',
+    play: 'Tiap tebasan berat melemparkannya. Ia melukai saat pergi dan saat pulang.', source: 'Konsep cakrawartin dalam ajaran Buddha; wujud senjatanya karangan kami' },
   { id: 'demak', name: 'Kesultanan Demak', basis: 'Naskah',
     text: 'Demak adalah kerajaan Islam di pesisir utara Jawa yang tumbuh ketika Majapahit melemah. Pada awal abad ke-16 armadanya dua kali bergerak melawan Portugis: ke Malaka, yang berakhir dengan kekalahan, dan ke Sunda Kelapa.',
     singkat: 'Kerajaan pesisir yang armadanya menantang Portugis.',
@@ -384,4 +421,4 @@ export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
 /** Teriakan nama ajian, direkam untuk tiap penjaga. */
 /** Suara tokoh di tengah pertarungan, di luar percakapan. */
 export const SORAK: Record<string, Line> = { 'lampir-tawa': { who: 'lampir', text: 'Hihihihihi! Hahahahaha!', dir: 'wild witch cackle' } };
-export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!' };
+export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!', aji15: 'Telaga... Batu!' };

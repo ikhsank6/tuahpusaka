@@ -1,7 +1,7 @@
 import { TAU, clamp } from '../core/math.ts';
 import { PENJAGA, type HeroId } from '../game/data.ts';
 import { BASE, CLIPS } from './clips.ts';
-import { headArok, headBegal, headBhayangkara, headDatuk, headGajahMada, headBandung, headFatahillah, headPeranggi, headJin, headJonggrang, headGelung, headHayamWuruk, headIkeMese, headJaka, headKertanagara, headLampir, headPanji, headPenangsang, headPrajurit, headAnjani, headRontek, headSiliwangi, headMongol, headSiti, headSutawijaya, headWijaya, type HeadOpts, type Mood } from './heads.ts';
+import { headArok, headBegal, headBhayangkara, headDatuk, headGajahMada, headBandung, headFatahillah, headChola, headNakhoda, headPeranggi, headJin, headJonggrang, headGelung, headHayamWuruk, headIkeMese, headJaka, headKertanagara, headLampir, headPanji, headPenangsang, headPrajurit, headAnjani, headRontek, headSiliwangi, headMongol, headSiti, headSutawijaya, headWijaya, type HeadOpts, type Mood } from './heads.ts';
 import { INK, cel, isOverride, limb2, limbPath, line, mat, poly, ribbon, setOverride, smoothPath, type Mat } from './ink.ts';
 import { bladePath, drawBusur, drawBedil, drawGolok, drawKujang, drawPedang, drawPerisai, drawPusaka, drawSabel, drawTali, drawTameng, drawTombak, drawTongkat } from './keris.ts';
 import { GOLD, JAKA_SKIN, PANJI_SKIN, ANJANI_SKIN, at, band, brute, foot, hand, hero, human, kuku, male, mid, offhand, parang, perisaiDi, sarung, selendang, skirt, weapon, type C2, type CharDef, type Look } from './raga.ts';
@@ -9,7 +9,7 @@ import { RAJA, cengkar, headAjisaka } from './raja.ts';
 import { Chain, blend, sample, solve, urai, type Body, type Joints, type Pose, type Pt } from './rig.ts';
 
 export type { HeroId, Look };
-export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'tartar' | 'pemanah' | 'ikemese' | 'pengging' | 'jin' | 'bandung' | 'jonggrang' | 'serdadu' | 'bedil' | 'kapitan' | 'fatahillah' | 'wijaya' | 'kertanagara' | 'gajahmada' | 'hayamwuruk' | 'lampir' | 'siti' | 'datuk' | 'ajisaka' | 'cengkar';
+export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'tartar' | 'pemanah' | 'ikemese' | 'pengging' | 'jin' | 'bandung' | 'jonggrang' | 'serdadu' | 'bedil' | 'kapitan' | 'fatahillah' | 'wijaya' | 'kertanagara' | 'prajuritchola' | 'pemanahchola' | 'chola' | 'nakhoda' | 'gajahmada' | 'hayamwuruk' | 'lampir' | 'siti' | 'datuk' | 'ajisaka' | 'cengkar';
 /** Pakaian pengganti untuk pemain. `raja` dikenakan pada penobatan di akhir cerita. */
 export type Busana = 'raja';
 
@@ -639,7 +639,18 @@ const fatahillah = bangsawan({
   body: { ...male, spine: 30, chest: 40, shoulder: 20, head: 25 }, skin: mat('#cf9a6e', '#85503c'), kain: mat('#1f5a44', '#0a2a1e'), motif: '#e8d090', celana: mat('#e9e2d0', '#a09684'), jubah: mat('#f4efe2', '#a7a3ac'), tepi: '#c9a24f', selempang: mat('#2f7a5a', '#10382a'), baju: mat('#e9e4d4', '#a09684'), rambut: mat('#231c22', '#0c090c'), headFn: headFatahillah, senjata: () => {},
 });
 
+const KULIT_CHOLA = mat('#a86a45', '#66392a');
+const chola = bangsawan({
+  body: { ...male, spine: 30, chest: 40, shoulder: 21, head: 25 }, skin: KULIT_CHOLA, kain: mat('#8f1f2a', '#400c14'), motif: '#ffd873', celana: mat('#d8a23c', '#80531a'), jubah: mat('#a3212c', '#511018'), tepi: '#ffd873', selempang: mat('#d8a23c', '#80531a'), rambut: mat('#221a1c', '#0b0809'), dada: true, headFn: (c, o) => headChola(c, o, 2), senjata: (c) => drawTombak(c, 150),
+});
+const nakhoda = bangsawan({
+  body: { ...male, spine: 29, chest: 38, shoulder: 19, head: 25 }, skin: mat('#b9805a', '#724534'), kain: mat('#24506a', '#0e2434'), motif: '#e8d090', celana: mat('#d9cdb0', '#8f8268'), jubah: mat('#3a6a72', '#163238'), tepi: '#c9a24f', selempang: mat('#a3502c', '#541f10'), baju: mat('#e9e4d4', '#a09684'), rambut: mat('#e6e2da', '#8f8a94'), headFn: headNakhoda, senjata: () => {},
+});
+
 export const CHARS: Record<CharId, CharDef> = {
+  chola, nakhoda,
+  prajuritchola: soldier({ skin: KULIT_CHOLA, cloth: mat('#efe6d2', '#a89c86'), pants: mat('#7a2a24', '#380f0c'), sash: mat('#b2332f', '#5a1522'), motif: '#b2332f', headFn: (c, o) => headChola(c, o, 0), wpn: (c) => drawTombak(c, 132), tangan: tamengBundar }),
+  pemanahchola: soldier({ skin: KULIT_CHOLA, cloth: mat('#d8a23c', '#80531a'), pants: mat('#4a2c2c', '#211012'), sash: mat('#efe6d2', '#a89c86'), motif: '#8f1f2a', headFn: (c, o) => headChola(c, o, 1), punggung: tabung, wpn: (c, j) => drawBusur(c, j.pose.aB[1] > 60 ? clamp(-j.pose.aB[0] / 96, 0, 1) : 0) }),
   bandung, jin, jonggrang, serdadu, bedil, kapitan, fatahillah,
   pengging: soldier({ skin: mat('#c98c5f', '#85503b'), cloth: mat('#6a3f22', '#32180a'), pants: mat('#2f2a3a', '#15111d'), sash: mat('#c8782f', '#6b3610'), vest: mat('#7a2a24', '#380f0c'), motif: '#e8c070', headFn: headPrajurit, wpn: drawGolok }),
   wijaya, kertanagara, ikemese,

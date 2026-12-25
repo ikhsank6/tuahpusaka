@@ -12,12 +12,13 @@ import { jung } from '../gfx/armada.ts';
 import { candiRatna, lesung } from '../gfx/candi.ts';
 import { FAJAR, tumpang } from '../gfx/bangunan.ts';
 import { kapalNau, panjiDemak } from '../gfx/pelabuhan.ts';
+import { kapalChola, panjiSriwijaya, stupa } from '../gfx/musi.ts';
 
 const TAMPANG = { keris: 'lurus', mood: 'angry', power: 0, seam: 0 } as const;
 
 /** Gambar pembuka tiap halaman Kitab Pusaka. Semuanya dilukis dari bentuk yang sama dengan yang ada di dalam babak. */
 export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
-  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' ? 560 : e.id === 'tartar' ? 520 : e.id === 'kertanagara' ? 300 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : e.id === 'lampir' ? 480 : e.id === 'cengkar' ? 640 : e.id === 'aksara' ? 560 : e.id === 'siwagrha' ? 480 : e.id === 'jonggrang' ? 460 : e.id === 'demak' || e.id === 'sundakelapa' ? 520 : 360; cv.height = 256;
+  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' || e.id === 'chola' || e.id === 'sriwijaya' ? 560 : e.id === 'tartar' ? 520 : e.id === 'kertanagara' ? 300 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : e.id === 'lampir' ? 480 : e.id === 'cengkar' ? 640 : e.id === 'aksara' ? 560 : e.id === 'siwagrha' ? 480 : e.id === 'jonggrang' ? 460 : e.id === 'demak' || e.id === 'sundakelapa' ? 520 : 360; cv.height = 256;
   if (e.pusaka) { pusakaIcon(cv, e.pusaka); return; }
   if (e.ajian) { cv.width = 256; ajianIcon(cv, e.ajian, INK); return; }
   const c = cv.getContext('2d')!; c.lineJoin = c.lineCap = 'round';
@@ -28,6 +29,8 @@ export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
   else if (e.id === 'jonggrang') { c.save(); c.translate(130, 236); c.scale(1.4, 1.4); lesung(c, 0, 0, 3, true, 0, false); c.restore(); const a = new Actor('jonggrang'); for (let i = 0; i < 40; i++) a.update('berdiri', 0.4, 0, 0, -1, 1 / 40, 0); c.translate(340, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, -1, { ...TAMPANG, mood: 'calm' }); }
   else if (e.id === 'kertanagara') { const a = new Actor('kertanagara'); for (let i = 0; i < 40; i++) a.update('berdiri', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, 1, TAMPANG); }
   else if (e.id === 'tartar') { for (const [x, y, k, d, j] of [[120, 196, 0.5, 1, 0.4], [424, 188, 0.44, -1, 0.5], [268, 232, 0.86, 1, 0]] as const) jung(c, x, y, k, d, '#dcb978', j); c.strokeStyle = 'rgba(28,18,40,.55)'; c.lineWidth = 4; for (const [y, x0, x1] of [[238, 20, 180], [248, 250, 500], [214, 380, 480]] as const) { c.beginPath(); c.moveTo(x0, y); c.quadraticCurveTo((x0 + x1) / 2, y - 7, x1, y); c.stroke(); } }
+  else if (e.id === 'sriwijaya') { for (const [x, h] of [[270, 210], [176, 118], [364, 128]] as const) stupa(c, x, 250, h, '#8a5c34', '#b98450', '#a8691f'); for (const x of [70, 472]) { c.save(); c.translate(x - 20, 250); c.scale(0.68, 0.68); panjiSriwijaya(c, 0.6); c.restore(); } }
+  else if (e.id === 'chola') { for (const [x, y, k, d, j] of [[108, 196, 0.34, 1, 0.45], [440, 190, 0.3, -1, 0.55], [276, 232, 0.72, -1, 0]] as const) kapalChola(c, x, y, k, d, '#dcb978', j); c.strokeStyle = 'rgba(28,18,40,.55)'; c.lineWidth = 4; for (const [y, x0, x1] of [[240, 24, 200], [250, 300, 520]] as const) { c.beginPath(); c.moveTo(x0, y); c.quadraticCurveTo((x0 + x1) / 2, y - 7, x1, y); c.stroke(); } }
   else if (e.id === 'demak') { tumpang(c, 270, 248, 250, 3, FAJAR, -1); for (const x of [70, 470]) { c.save(); c.translate(x - 20, 250); c.scale(0.68, 0.68); panjiDemak(c, 0.6); c.restore(); } }
   else if (e.id === 'sundakelapa') { for (const [x, y, k, d, j] of [[120, 214, 0.42, 1, 0.45], [410, 206, 0.36, -1, 0.55], [262, 232, 0.66, -1, 0]] as const) kapalNau(c, x, y, k, d, '#dcb978', j); c.strokeStyle = 'rgba(28,18,40,.55)'; c.lineWidth = 4; for (const [y, x0, x1] of [[240, 24, 170], [250, 190, 440], [228, 400, 500]] as const) { c.beginPath(); c.moveTo(x0, y); c.quadraticCurveTo((x0 + x1) / 2, y - 7, x1, y); c.stroke(); } }
   else if (e.id === 'sumpah') { const a = new Actor('gajahmada'); for (let i = 0; i < 40; i++) a.update('tegak', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.74, 0.74); a.draw(c, 0, 0, 1, { ...TAMPANG, keris: 'palapa' }); }
