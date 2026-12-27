@@ -1,3 +1,4 @@
+import { genta } from './pasai.ts';
 import { TAU, clamp, easeOut } from '../core/math.ts';
 import { AJIAN, type AjianId } from '../game/data.ts';
 import { glow, type Fx } from './fx.ts';
@@ -116,6 +117,7 @@ export function rapalan(c: C2, id: AjianId, u: number, t: number) {
     c.restore();
     for (const d of [-1, 1]) for (let i = 0; i < 3; i++) glow(c, d * (70 + i * 38), 96, 30 + Math.sin(t * 14 + i) * 5, warna, 0.6 * unit(u * 3 - i * 0.3));
   } // tombak bala yang bangkit dari tanah, mengapit badan
+  else if (id === 16) { c.save(); c.translate(0, 26 + 20 * k); c.scale(0.14 + 0.2 * k, 0.14 + 0.2 * k); genta(c, Math.sin(t * 26) * 0.2 * k); c.restore(); c.strokeStyle = '#fff2c0'; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const v = (u * 2.4 + i / 3) % 1; c.save(); c.globalAlpha *= 1 - v; c.lineWidth = 6 * (1 - v) + 1; for (const m of [0, Math.PI]) { c.beginPath(); c.arc(0, 0, 40 + v * 70, m - 0.7, m + 0.7); c.stroke(); } c.restore(); } } // genta kecil bergetar di ujung pusaka
   else if (id === 14) for (let i = 0; i < 6; i++) { // lempeng baja merapat ke badan
     const a = i * TAU / 6 + (1 - k) * 2.4; c.save(); c.translate(Math.cos(a) * (46 + 96 * (1 - k)), Math.sin(a) * (64 + 96 * (1 - k))); c.rotate(a * (1 - k)); lempeng(c, 24, warna); c.restore();
   }

@@ -1,10 +1,10 @@
 import type { AjianId, Bos } from './data.ts';
 import type { PusakaId } from '../gfx/keris.ts';
 
-export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | 'nakhoda' | Bos;
+export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | 'nakhoda' | 'nahrasiyah' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', nahrasiyah: 'Bayangan Sultanah Nahrasiyah', beraim: 'Bayangan Tun Beraim Bapa', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
@@ -90,6 +90,29 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'wijaya', text: 'Singhasari selesai di sini. Di hutan Tarik, aku membuka yang baru: Majapahit.', mood: 'calm', dir: 'firm' },
     { who: 'hero', text: 'Trisula sang prabu kujaga.', mood: 'calm' },
     { who: 'narator', text: 'Peristiwa ini tercatat di Pararaton dan sejarah Dinasti Yuan. Trisulanya karangan kami.', dir: 'hushed' },
+  ],
+  introPasai: [
+    { who: 'narator', text: 'Samudra Pasai, abad ke-14. Lada menumpuk di dermaga, dan tidak ada yang berani mengangkutnya.', dir: 'hushed' },
+    { who: 'hero', text: 'Tanahnya bergerak. Ini bukan gempa. Ini semut.', mood: 'calm' },
+  ],
+  nahrasiyahTemu: [
+    { who: 'nahrasiyah', text: 'Berhenti dulu. Aku Nahrasiyah, sultanah yang memerintah Pasai sesudah zaman ini. Di ujung bandar menunggu Tun Beraim Bapa, pangeran kami.', mood: 'calm', dir: 'calm, regal' },
+    { who: 'hero', text: 'Mengapa ia menghunus senjata di bandarnya sendiri?', mood: 'calm' },
+    { who: 'nahrasiyah', text: 'Tidak ada yang sanggup mengalahkannya. Maka ayahnya, Sultan Ahmad, memberinya kue beracun. Ia tidak mau membantah, lalu memakannya.', mood: 'hurt', dir: 'grieving' },
+    { who: 'nahrasiyah', text: 'Kulitnya kebal terhadap bilah biasa. Bawalah rencong ini. Tikamannya menembus perisai dan ilmu kebal.', mood: 'calm', dir: 'firm' },
+  ],
+  beraimBefore: [
+    { who: 'beraim', text: 'Dulu ayahku mengirim kue. Sekarang ia mengirim orang?', mood: 'angry', dir: 'bitter' },
+    { who: 'hero', text: 'Tidak ada yang mengirimku. Aku datang supaya kau bisa berhenti berjaga.', mood: 'calm' },
+    { who: 'beraim', text: 'Buktikan dulu. Belum pernah ada bilah yang menembus kulitku!', mood: 'shout', dir: 'shouting' },
+  ],
+  beraimMid: [{ who: 'beraim', text: 'Bunyikan genta! Biar seluruh bandar mendengar!', mood: 'shout', dir: 'shouting' }],
+  beraimAfter: [
+    { who: 'beraim', text: 'Racun itu sudah lama dingin. Yang tersisa cuma marahku.', mood: 'hurt', dir: 'weak' },
+    { who: 'nahrasiyah', text: 'Letakkan marahmu, Tun. Pasai masih menceritakanmu.', mood: 'calm', dir: 'gentle' },
+    { who: 'nahrasiyah', text: 'Untukmu, penjaga: Genta Donya. Sekali ia berdentang, lawan kehilangan pijakan.', mood: 'calm', dir: 'warm' },
+    { who: 'hero', text: 'Rencongmu kujaga, Sultanah.', mood: 'calm' },
+    { who: 'narator', text: 'Dalam hikayatnya, sesudah sang pangeran tiada, armada Majapahit datang dan Pasai kalah.', dir: 'hushed' },
   ],
   introMajapahit: [{ who: 'narator', text: 'Lapangan Bubat, tahun 1357. Dari sini rombongan pengantin Sunda tidak pernah pulang.', dir: 'hushed' }],
   hayamTemu: [
@@ -210,7 +233,7 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'ajisaka', text: 'Satu lagi. Kalau ia menggelindingkan periuk dapurnya, pukul balik.', mood: 'calm', dir: 'dry' },
   ],
   cengkarBefore: [
-    { who: 'cengkar', text: 'Sepuluh pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
+    { who: 'cengkar', text: 'Sebelas pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
     { who: 'hero', text: 'Kampungmu kosong, Dewata Cengkar. Kau raja atas siapa?', mood: 'angry' },
     { who: 'cengkar', text: 'Atas perutku! Kemari!', mood: 'shout', dir: 'roaring' },
   ],
@@ -219,22 +242,18 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'cengkar', text: 'Laut itu dingin. Baru sekarang... aku kenyang.', mood: 'hurt', dir: 'weak' },
     { who: 'ajisaka', text: 'Kainku berhenti melebar di kakimu. Sejauh itulah tanahmu sekarang.', mood: 'calm', dir: 'warm' },
     { who: 'hero', text: 'Aku penjaga pusaka, bukan raja.', mood: 'calm' },
-    { who: 'ajisaka', text: 'Sepuluh pusaka ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
+    { who: 'ajisaka', text: 'Sebelas pusaka ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
     { who: 'narator', text: 'Dalam dongengnya, Aji Saka sendiri yang naik takhta. Di sini ia menyerahkannya kepadamu.', dir: 'hushed' },
   ],
   // Pendirian kerajaan, dibacakan di atas adegannya.
   pendirian: [
     { who: 'narator', text: 'Hutan di tepi laut dibuka. Kali ini tidak ada yang dikorbankan.', dir: 'warm' },
-    { who: 'narator', text: 'Sepuluh pusaka disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
+    { who: 'narator', text: 'Sebelas pusaka disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
     { who: 'narator', text: 'Kerajaan itu diberi nama Tuah.', dir: 'proud' },
   ],
 };
-/** Baris yang belum punya rekaman. Permainan menampilkan teksnya tanpa suara. */
-const bertiga = (baris: string) => ['panji', 'anjani', 'jaka'].map((h) => `${h}-${baris}`);
-export const BISU: ReadonlySet<string> = new Set<string>([
-  ...bertiga('introMedang-1'), 'sakaTemu-0', ...bertiga('sakaTemu-1'), 'sakaTemu-2', 'sakaTemu-3', 'sakaTemu-4', 'cengkarBefore-0', ...bertiga('cengkarBefore-1'),
-  'cengkarAfter-0', ...bertiga('cengkarAfter-2'), 'cengkarAfter-3', 'cengkarAfter-4', 'pendirian-0', 'pendirian-1', 'kitab-cengkar', 'kitab-aksara', 'kitab-mahkota',
-]);
+/** Baris yang belum punya rekaman; permainan menampilkan teksnya tanpa suara. Kosong berarti semuanya sudah bersuara. */
+export const BISU: ReadonlySet<string> = new Set<string>([]);
 
 export type Basis = 'Naskah' | 'Babad dan tutur' | 'Lakon wayang' | 'Tradisi lisan' | 'Karangan kami';
 export interface Entry { id: string; name: string; basis: Basis; text: string; play: string; source: string; /** Catatan sekali baca saat melewati prasastinya. */ singkat?: string; pusaka?: PusakaId; ajian?: AjianId }
@@ -269,6 +288,18 @@ export const KITAB: Entry[] = [
     text: 'Kertanagara dikenang sebagai pemuja Siwa-Buddha, dan trisula adalah senjata Siwa. Dari situ kami mengambilnya. Tidak ada sumber yang menyebut ia memiliki tombak ini, apalagi menitipkannya kepada siapa pun.',
     singkat: 'Trisula yang dititipkan Raden Wijaya. Putarannya membalikkan panah.',
     play: 'Tebasanmu membalikkan panah dan bola api ke pemiliknya. Senjata lain hanya memotongnya.', source: 'Karangan kami, dari gambaran Kertanagara sebagai pemuja Siwa-Buddha' },
+  { id: 'pasai', name: 'Samudra Pasai', basis: 'Naskah',
+    text: 'Kesultanan di pesisir utara Aceh, umumnya dianggap berdiri pada 1267 di bawah Merah Silu, yang kemudian bergelar Sultan Malik al-Saleh. Menurut Hikayat Raja-raja Pasai, Merah Silu menemukan semut sebesar kucing di tanah tinggi dan menamai negerinya Samudera. Tafsir lain mengambilnya dari kata Sanskerta untuk lautan. Ibnu Battuta singgah di sini sekitar 1345.',
+    singkat: 'Dalam hikayatnya, nama Samudra datang dari seekor semut sebesar kucing.',
+    play: 'Semut raksasa merayap rendah. Sapuan bawah paling cepat menyingkirkannya, dan Aji Gineng menenangkannya.', source: 'Hikayat Raja-raja Pasai lewat Wikipedia; ukuran semutnya kami besarkan' },
+  { id: 'beraim', name: 'Tun Beraim Bapa', basis: 'Naskah',
+    text: 'Putra Sultan Ahmad yang dikisahkan tak tertandingi. Ia membawa dua saudarinya ke Tukas untuk melindungi mereka dari ayahnya sendiri. Sang ayah murka dan mengiriminya kue peniaram beracun. Tun Beraim Bapa memakannya karena tidak mau membantah. Dalam hikayat itu, sesudah kematiannya dan kematian saudaranya, Majapahit menyerang dan Pasai kalah. Hikayat ini bercampur legenda, jadi tidak semuanya bisa dibaca sebagai sejarah.',
+    singkat: 'Pangeran yang tak tertandingi, lalu diracun ayahnya sendiri.',
+    play: 'Saat kulitnya berkilau, bilah biasa hampir tidak melukainya. Pakai rencong atau ajian.', source: 'Hikayat Raja-raja Pasai lewat Wikipedia; ilmu kebalnya karangan kami' },
+  { id: 'rencong', name: 'Rencong Pasai', basis: 'Tradisi lisan', pusaka: 'rencong',
+    text: 'Rencong adalah senjata tikam khas Aceh bergagang lengkung. Bentuknya sering ditafsirkan sebagai tulisan basmalah. Asal-usulnya belum pasti, dan kami tidak menemukan bukti bahwa ia sudah dipakai pada masa Tun Beraim Bapa. Rencong yang dipinjamkan Sultanah Nahrasiyah ini karangan kami.',
+    singkat: 'Senjata tikam bergagang lengkung dari Aceh.',
+    play: 'Menembus perisai dan ilmu kebal. Tebasan ketiga dan tebasan sambil melesat adalah tikaman, lukanya setengah kali lebih dalam.', source: 'Wikipedia dan Good News From Indonesia; kisah peminjamannya karangan kami' },
   { id: 'palapa', name: 'Tombak Emas Gajah Mada', basis: 'Naskah', pusaka: 'palapa',
     text: 'Kidung Sundayana menggambarkan Gajah Mada di Bubat dengan lempeng dada emas, tombak berlapis emas, dan perisai bertatah intan. Kidung itu ditulis jauh sesudah peristiwanya. Tombaknya tidak diberi nama, jadi di sini kami menyebutnya menurut pemiliknya.',
     singkat: 'Tombak berlapis emas milik Gajah Mada, beserta perisainya.',
@@ -305,6 +336,10 @@ export const KITAB: Entry[] = [
     text: 'Dalam ajaran Buddha, cakra atau roda adalah lambang raja dunia, cakrawartin, dan permata pertama dari tujuh permata miliknya. Kami tidak menemukan catatan bahwa Sriwijaya memakai senjata lempar seperti ini. Bentuk dan kesaktiannya karangan kami.',
     singkat: 'Roda lambang raja dunia. Sebagai senjata, karangan kami.',
     play: 'Tiap tebasan berat melemparkannya. Ia melukai saat pergi dan saat pulang.', source: 'Konsep cakrawartin dalam ajaran Buddha; wujud senjatanya karangan kami' },
+  { id: 'genta', name: 'Genta Donya', basis: 'Karangan kami', ajian: 16,
+    text: 'Lonceng Cakra Donya dibuat pada 1409 dan dikenal sebagai hadiah Tiongkok yang dibawa Laksamana Cheng Ho untuk Samudra Pasai. Saat itu Sultanah Nahrasiyah memerintah, dari 1406 sampai 1428. Loncengnya kemudian dibawa ke Aceh dan kini disimpan di Museum Aceh. Sebagai ajian, ini karangan kami.',
+    singkat: 'Lonceng tahun 1409, hadiah Tiongkok untuk Pasai.',
+    play: 'Genta jatuh di depanmu lalu berdentang tiga kali. Yang mendengarnya dari dekat goyah dan terbuka untuk ditebas.', source: 'Lonceng Cakra Donya lewat Wikipedia; kesaktiannya karangan kami' },
   { id: 'demak', name: 'Kesultanan Demak', basis: 'Naskah',
     text: 'Demak adalah kerajaan Islam di pesisir utara Jawa yang tumbuh ketika Majapahit melemah. Pada awal abad ke-16 armadanya dua kali bergerak melawan Portugis: ke Malaka, yang berakhir dengan kekalahan, dan ke Sunda Kelapa.',
     singkat: 'Kerajaan pesisir yang armadanya menantang Portugis.',
@@ -421,4 +456,4 @@ export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
 /** Teriakan nama ajian, direkam untuk tiap penjaga. */
 /** Suara tokoh di tengah pertarungan, di luar percakapan. */
 export const SORAK: Record<string, Line> = { 'lampir-tawa': { who: 'lampir', text: 'Hihihihihi! Hahahahaha!', dir: 'wild witch cackle' } };
-export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!', aji15: 'Telaga... Batu!' };
+export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!', aji15: 'Telaga... Batu!', aji16: 'Genta... Donya!' };

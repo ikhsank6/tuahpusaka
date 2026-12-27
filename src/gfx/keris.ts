@@ -3,7 +3,7 @@ import { INK, cel, col, isOverride, limbPath, mat, poly } from './ink.ts';
 import { drawMahkota } from './mahkota.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'cakra' | 'mahkota';
+export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'cakra' | 'rencong' | 'mahkota';
 
 /** Pusaka bertangkai panjang; ukuran gambar dan gerak menangnya berbeda dari bilah genggam. */
 export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa' || id === 'trisula';
@@ -179,6 +179,18 @@ export function drawGada(ctx: C2, t: number, power = 0) {
   cel(ctx, poly([[64, -12], [72, 0], [64, 12], [58, 0]]), mat('#ffb45a', '#b3541f'), 1.6, -1, -2); cel(ctx, poly([[80, -12], [86, 0], [80, 12], [74, 0]]), mat('#ffb45a', '#b3541f'), 1.6, -1, -2);
 }
 
+const BILAH_RENCONG = new Path2D('M8,-7 C24,-8 38,-6 54,-3 C74,1 92,1 114,-8 C100,8 78,14 56,11 C38,8 24,8 8,7Z');
+/** Rencong: bilah tikam yang melengkung halus ke ujung, hulu gading menekuk siku, dan tampok emas di pangkalnya. */
+export function drawRencong(ctx: C2, t: number, power = 0) {
+  halo(ctx, BILAH_RENCONG, '#ff8fd0', t, power);
+  cel(ctx, BILAH_RENCONG, mat('#f2ecf6', '#8a7a9c'), 2, 0, -4);
+  if (!isOverride()) { ctx.save(); ctx.clip(BILAH_RENCONG); ctx.lineCap = 'round'; ctx.strokeStyle = '#b06a9a'; ctx.lineWidth = 1.5; ctx.stroke(new Path2D('M14,1 C34,0 52,4 70,6 C84,7 96,4 106,-2')); ctx.fillStyle = '#ffcf5e'; ctx.fill(new Path2D('M8,-8 C16,-6 20,-2 28,0 C20,2 16,6 8,8Z')); ctx.restore(); ctx.strokeStyle = '#ffd9f0'; ctx.lineWidth = 1.1; ctx.stroke(BILAH_RENCONG); }
+  cel(ctx, new Path2D('M4,-5 C-6,-7 -18,-7 -25,-3 C-32,1 -33,10 -32,20 C-31,27 -24,29 -21,24 C-18,18 -20,12 -16,8 C-10,4 -2,6 4,5Z'), mat('#fff4dc', '#b99a70'), 2, -1, -3); // hulu gading
+  cel(ctx, new Path2D('M-33,16 C-33,28 -22,32 -19,23 L-20,16 C-24,19 -29,19 -33,16Z'), mat('#ffd873', '#a86a1f'), 1.7, -1, -2);
+  for (const [x, r] of [[-8, 6.4], [4, 7.4]] as const) cel(ctx, poly([[x - 2.6, -r], [x + 3, -r], [x + 3, r], [x - 2.6, r]]), mat('#ffd873', '#a86a1f'), 1.5, 0, -3);
+  if (!isOverride()) { ctx.fillStyle = '#d8382f'; ctx.beginPath(); ctx.arc(4.2, 0.4, 2.3, 0, TAU); ctx.fill(); }
+}
+
 const RODA = (() => { const p = new Path2D(); for (let i = 0; i <= 8; i++) { const a = i / 8 * TAU, t = (x: number, r: number) => [Math.cos(a + x) * r, Math.sin(a + x) * r] as const; if (i === 8) break; const [ax, ay] = t(0, 27), [bx, by] = t(0.2, 42), [cx, cy] = t(0.62, 29), [dx, dy] = t(TAU / 8, 27); if (!i) p.moveTo(ax, ay); p.quadraticCurveTo(t(0.04, 36)[0], t(0.04, 36)[1], bx, by); p.quadraticCurveTo(t(0.42, 32)[0], t(0.42, 32)[1], cx, cy); p.lineTo(dx, dy); } p.closePath(); p.moveTo(17, 0); p.arc(0, 0, 17, 0, TAU, true); return p; })();
 /** Cakra Ratna: roda delapan bilah bertatah merah delima, pusat di titik asal. */
 export function drawRoda(ctx: C2, t: number, power = 0, putar = 0) {
@@ -202,6 +214,7 @@ export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'trisula') return drawTrisula(ctx, t, power);
   if (id === 'gada') return drawGada(ctx, t, power);
   if (id === 'cakra') return drawCakra(ctx, t, power);
+  if (id === 'rencong') return drawRencong(ctx, t, power);
   if (id === 'pecut') return pendar ? drawGagang(ctx, t) : drawGulungan(ctx, t, power);
   if (id === 'mahkota') return drawMahkota(ctx);
   const k = PUSAKA_LOOK[id], p = blade(id);

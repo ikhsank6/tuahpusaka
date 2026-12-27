@@ -8,30 +8,22 @@ import { PUSAKA_LOOK, type PusakaId } from './keris.ts';
 type C2 = CanvasRenderingContext2D;
 const unit = (v: number) => clamp(v, 0, 1);
 const prada = '#ffcf5a';
-const kilau = new Path2D('M0,-1 Q.04,-.06 .82,0 Q.04,.06 0,1 Q-.04,.06 -.82,0 Q-.04,-.06 0,-1Z');
+export const kilau = new Path2D('M0,-1 Q.04,-.06 .82,0 Q.04,.06 0,1 Q-.04,.06 -.82,0 Q-.04,-.06 0,-1Z');
 const kelopak = new Path2D('M0,-3 Q-14,-13 0,-26 Q14,-13 0,-3Z');
 
-function kawung(c: C2, r: number, color: string) {
+export function kawung(c: C2, r: number, color: string) {
   c.save(); c.scale(r / 26, r / 26); c.fillStyle = color;
   for (let i = 0; i < 4; i++) { c.fill(kelopak); c.rotate(TAU / 4); }
   c.beginPath(); c.arc(0, 0, 3, 0, TAU); c.fill(); c.restore();
 }
 
 // Satu jalur untuk semua lapis cahaya. Cabang tetap di tempat selama petir meredup.
-function arc(c: C2, path: Path2D, w: number, color: string) {
+export function arc(c: C2, path: Path2D, w: number, color: string) {
   c.save(); c.lineJoin = 'bevel'; c.lineCap = 'round';
   const a = c.globalAlpha;
   c.globalAlpha = a * 0.24; c.strokeStyle = color; c.lineWidth = w * 5; c.stroke(path);
   c.globalAlpha = a; c.lineWidth = w * 2.3; c.stroke(path);
   c.strokeStyle = '#f4ffff'; c.lineWidth = w; c.stroke(path); c.restore();
-}
-
-const sela = new Path2D('M44,-180 L-20,-58 L22,-69 L-43,32 L-6,22 L-86,186 M-28,9 L-79,-15 L-72,1 L-109,-6 M11,-52 L65,-93 L57,-72 L97,-100');
-
-export function skyDivider(c: C2, t: number) {
-  c.save(); c.translate(10 + Math.sin(t * 8) * 7, 0);
-  arc(c, sela, 5, '#518bff');
-  glow(c, -30, 16, 82, '#8edfff', 0.7); c.restore();
 }
 
 const tarikan = new Path2D('M0,0 L-18,-39 L-6,-36 L-29,-90 L-20,-82 L-36,-130 M-13,-51 L-36,-61 L-42,-82');
@@ -41,10 +33,10 @@ export function charge(c: C2, hero: Actor, id: AjianId, keris: PusakaId, t: numb
   const u = unit(t / AJIAN[id].at), color = AJIAN[id].color;
   const hand = hero.joints.haB;
   let x = hand.x * hero.scale, y = hand.y * hero.scale;
-  const diri = id === 3 || id === 6 || id === 9 || id === 11 || id === 13 || id === 14 || id === 15, langit = id === 4 || id === 8;
+  const diri = id === 3 || id === 6 || id === 9 || id === 11 || id === 13 || id === 14 || id === 15, langit = id === 4 || id === 8 || id === 16;
   if (diri) { x = 0; y = id === 11 ? -250 : -108; }
   if (langit) {
-    const len = keris === 'plered' || keris === 'palapa' || keris === 'trisula' ? 191 : keris === 'kujang' ? 122 : keris === 'gada' ? 106 : keris === 'cakra' ? 72 : keris === 'pecut' || keris === 'mahkota' ? 46 : PUSAKA_LOOK[keris].len + 9;
+    const len = keris === 'plered' || keris === 'palapa' || keris === 'trisula' ? 191 : keris === 'kujang' ? 122 : keris === 'gada' ? 106 : keris === 'cakra' ? 72 : keris === 'rencong' ? 114 : keris === 'pecut' || keris === 'mahkota' ? 46 : PUSAKA_LOOK[keris].len + 9;
     const { b } = hero.weaponTip(0, 0, 1, len, keris === 'kujang' ? 32 : 0);
     x = b.x; y = b.y;
   }
@@ -75,7 +67,7 @@ export function charge(c: C2, hero: Actor, id: AjianId, keris: PusakaId, t: numb
     c.scale(4, 6 + k * 16); c.globalAlpha *= Math.sin(k * Math.PI);
     c.fillStyle = i % 3 ? color : '#fffde5'; c.fill(kilau); c.restore();
   }
-  if (!diri && id !== 8) {
+  if (!diri && id !== 8 && id !== 16) {
     c.scale(12 + u * 37, 12 + u * 37); c.fillStyle = '#fffde5'; c.fill(kilau);
   }
   c.restore();
@@ -107,7 +99,7 @@ export function segara(c: C2, dir: number, t: number, left: number) {
 
 const palm = new Path2D('M-38,64 Q-57,48 -60,17 L-77,-15 Q-79,-29 -66,-26 L-56,-19 L-41,5 L-46,-65 Q-43,-80 -30,-75 L-25,-67 L-18,-19 L-16,-89 Q-7,-104 4,-93 L7,-84 L7,-23 L14,-77 Q24,-90 33,-76 L30,-12 L41,-50 Q54,-59 59,-45 L52,9 Q48,49 32,67 Q-3,83 -38,64Z');
 const garis = new Path2D('M-40,5 Q-26,21 -26,42 M-21,49 Q0,41 26,52 M-22,-8 Q9,-2 36,-10 M-42,-50 L-26,-52 M-15,-66 L6,-66 M13,-54 L31,-52 M39,-30 L54,-28');
-const retak = new Path2D('M43,0 L69,-11 L66,0 L112,-19 L105,-7 L171,-23 M85,-8 L95,-30 L119,-44 M95,-30 L91,-47');
+export const retak = new Path2D('M43,0 L69,-11 L66,0 L112,-19 L105,-7 L171,-23 M85,-8 L95,-30 L119,-44 M95,-30 L91,-47');
 
 /** Hantaman melebar dari pergelangan. Ujung telapak sejajar dengan batas jangkauan pusaka. */
 export function braja(fx: Fx, x: number, y: number, dir: number, reach: number) {
@@ -144,8 +136,8 @@ export function braja(fx: Fx, x: number, y: number, dir: number, reach: number) 
     color: Math.random() < 0.5 ? '#fff8bc' : prada, size: 8, life: 0.2 + Math.random() * 0.32 }));
 }
 
-const lembu = new Path2D('M-34,-18 C-84,-21 -110,-56 -102,-92 Q-87,-54 -29,-47 Q0,-61 29,-47 Q87,-54 102,-92 C110,-56 84,-21 34,-18 L62,-17 Q51,1 34,1 L22,30 L21,45 Q0,61 -21,45 L-22,30 L-34,1 Q-51,1 -62,-17Z');
-const tanduk = new Path2D('M-99,-78 Q-81,-52 -29,-46 L-36,-29 Q-85,-39 -99,-78 M99,-78 Q81,-52 29,-46 L36,-29 Q85,-39 99,-78Z');
+export const lembu = new Path2D('M-34,-18 C-84,-21 -110,-56 -102,-92 Q-87,-54 -29,-47 Q0,-61 29,-47 Q87,-54 102,-92 C110,-56 84,-21 34,-18 L62,-17 Q51,1 34,1 L22,30 L21,45 Q0,61 -21,45 L-22,30 L-34,1 Q-51,1 -62,-17Z');
+export const tanduk = new Path2D('M-99,-78 Q-81,-52 -29,-46 L-36,-29 Q-85,-39 -99,-78 M99,-78 Q81,-52 29,-46 L36,-29 Q85,-39 99,-78Z');
 const wajah = new Path2D('M-32,-12 L-7,0 L-11,8 L-22,4Z M32,-12 L7,0 L11,8 L22,4Z M-17,33 Q-13,25 -5,40Z M17,33 Q13,25 5,40Z');
 
 export function shield(fx: Fx, x: number, y: number) {

@@ -1,15 +1,15 @@
 import { TAU, clamp } from '../core/math.ts';
 import { PENJAGA, type HeroId } from '../game/data.ts';
 import { BASE, CLIPS } from './clips.ts';
-import { headArok, headBegal, headBhayangkara, headDatuk, headGajahMada, headBandung, headFatahillah, headChola, headNakhoda, headPeranggi, headJin, headJonggrang, headGelung, headHayamWuruk, headIkeMese, headJaka, headKertanagara, headLampir, headPanji, headPenangsang, headPrajurit, headAnjani, headRontek, headSiliwangi, headMongol, headSiti, headSutawijaya, headWijaya, type HeadOpts, type Mood } from './heads.ts';
+import { headArok, headBegal, headBhayangkara, headDatuk, headGajahMada, headBandung, headFatahillah, headChola, headNakhoda, headBeraim, headHulubalang, headNahrasiyah, headPeranggi, headJin, headJonggrang, headGelung, headHayamWuruk, headIkeMese, headJaka, headKertanagara, headLampir, headPanji, headPenangsang, headPrajurit, headAnjani, headRontek, headSiliwangi, headMongol, headSiti, headSutawijaya, headWijaya, type HeadOpts, type Mood } from './heads.ts';
 import { INK, cel, isOverride, limb2, limbPath, line, mat, poly, ribbon, setOverride, smoothPath, type Mat } from './ink.ts';
 import { bladePath, drawBusur, drawBedil, drawGolok, drawKujang, drawPedang, drawPerisai, drawPusaka, drawSabel, drawTali, drawTameng, drawTombak, drawTongkat } from './keris.ts';
-import { GOLD, JAKA_SKIN, PANJI_SKIN, ANJANI_SKIN, at, band, brute, foot, hand, hero, human, kuku, male, mid, offhand, parang, perisaiDi, sarung, selendang, skirt, weapon, type C2, type CharDef, type Look } from './raga.ts';
+import { GOLD, JAKA_SKIN, PANJI_SKIN, ANJANI_SKIN, at, band, brute, foot, gagang, gagangJauh, hand, hero, human, kuku, male, mid, offhand, parang, perisaiDi, sarung, selendang, skirt, weapon, type C2, type CharDef, type Look } from './raga.ts';
 import { RAJA, cengkar, headAjisaka } from './raja.ts';
 import { Chain, blend, sample, solve, urai, type Body, type Joints, type Pose, type Pt } from './rig.ts';
 
 export type { HeroId, Look };
-export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'tartar' | 'pemanah' | 'ikemese' | 'pengging' | 'jin' | 'bandung' | 'jonggrang' | 'serdadu' | 'bedil' | 'kapitan' | 'fatahillah' | 'wijaya' | 'kertanagara' | 'prajuritchola' | 'pemanahchola' | 'chola' | 'nakhoda' | 'gajahmada' | 'hayamwuruk' | 'lampir' | 'siti' | 'datuk' | 'ajisaka' | 'cengkar';
+export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'rontek' | 'arok' | 'siliwangi' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'tartar' | 'pemanah' | 'ikemese' | 'pengging' | 'jin' | 'bandung' | 'jonggrang' | 'serdadu' | 'bedil' | 'kapitan' | 'fatahillah' | 'wijaya' | 'kertanagara' | 'prajuritchola' | 'pemanahchola' | 'chola' | 'nakhoda' | 'gajahmada' | 'hayamwuruk' | 'lampir' | 'siti' | 'datuk' | 'ajisaka' | 'cengkar' | 'hulubalang' | 'beraim' | 'nahrasiyah';
 /** Pakaian pengganti untuk pemain. `raja` dikenakan pada penobatan di akhir cerita. */
 export type Busana = 'raja';
 
@@ -30,7 +30,7 @@ const anjani: CharDef = {
     // lengan jauh
     limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, ANJANI_SKIN, ANJANI_SKIN);
     offhand(ctx, j, look, t); band(ctx, j.elB, j.haB, 0.7, 5.4, 7, mat('#26304f', '#121530')); band(ctx, j.elB, j.haB, 0.5, 5.6, 2, GOLD);
-    hand(ctx, j.haB, 5, ANJANI_SKIN);
+    hand(ctx, j.elB, j.haB, 5, ANJANI_SKIN, gagangJauh(j, look));
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
       if (look.mounted && hi === j.hiB) continue;
       foot(ctx, an, toe, j.body.foot, ANJANI_SKIN);
@@ -65,7 +65,7 @@ const anjani: CharDef = {
     limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, ANJANI_SKIN, ANJANI_SKIN);
     band(ctx, j.shF, j.elF, 0.42, 6.8, 3.4, GOLD);
     band(ctx, j.elF, j.haF, 0.68, 5.6, 7.5, mat('#26304f', '#121530')); band(ctx, j.elF, j.haF, 0.46, 5.8, 2, GOLD); band(ctx, j.elF, j.haF, 0.9, 5.2, 1.6, GOLD);
-    hand(ctx, j.haF, 5.4, ANJANI_SKIN);
+    hand(ctx, j.elF, j.haF, 5.4, ANJANI_SKIN, gagang(j, look));
   },
   portrait(ctx, o, t) {
     const sash = mat('#ee4340', '#8f1531');
@@ -102,7 +102,7 @@ const panji: CharDef = {
     cel(ctx, ribbon(tail, (u) => (4 + Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.8) * 9) * (1 - u ** 3 * 0.96)), hair, 2.2, -3, -4);
     if (!isOverride()) line(ctx, tail.slice(1, 7).map((p) => at(p, -1, -3)), '#6d6590', 1.8);
     limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, S, S); offhand(ctx, j, look, t); selendang(ctx, wrist, org, 4.4);
-    band(ctx, j.shB, j.elB, 0.5, 8.4, 3, GOLD); for (const u of [0.56, 0.7, 0.84]) band(ctx, j.elB, j.haB, u, 6.8, 2.2, GOLD); hand(ctx, j.haB, 6, S);
+    band(ctx, j.shB, j.elB, 0.5, 8.4, 3, GOLD); for (const u of [0.56, 0.7, 0.84]) band(ctx, j.elB, j.haB, u, 6.8, 2.2, GOLD); hand(ctx, j.elB, j.haB, 6, S, gagangJauh(j, look));
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
       if (look.mounted && hi === j.hiB) continue;
       foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, pants, S);
@@ -134,7 +134,7 @@ const panji: CharDef = {
     band(ctx, j.shF, j.elF, 0.48, 8.8, 3.2, GOLD);
     const kb = mid(j.shF, j.elF, 0.44); cel(ctx, smoothPath([at(kb, -12, -3), at(kb, -4, -9), at(kb, 1, -4), at(kb, 9, -7), at(kb, 6, 3), at(kb, -4, 4)]), GOLD, 1.6, -1, -3);
     for (const u of [0.52, 0.66, 0.8, 0.92]) band(ctx, j.elF, j.haF, u, 6.9 - u, 2.2, GOLD);
-    hand(ctx, j.haF, 6.2, S);
+    hand(ctx, j.elF, j.haF, 6.2, S, gagang(j, look));
   },
   portrait(ctx, o, t) {
     const S = PANJI_SKIN, w = (k: number) => Math.sin(t * 1.6 + k) * 4;
@@ -181,7 +181,7 @@ const jaka: CharDef = {
     for (const u of [0.5, 0.62, 0.74, 0.86]) band(ctx, j.elB, j.haB, u, 7.1 - u * 1.2, 3, LULUP);
     // dua jari tegak saat berjaga
     if (look.keris !== 'kujang' && j.pose.aB[1] > 130) for (const [d, l] of [[-13, 13], [6, 15]] as const) { const a = (j.pose.aB[1] + d) * Math.PI / 180; cel(ctx, limbPath(j.haB, at(j.haB, Math.sin(a) * l, Math.cos(a) * l), 2.7, 2.1), S, 1.7, -0.8, -0.8); }
-    hand(ctx, j.haB, 6, S);
+    hand(ctx, j.elB, j.haB, 6, S, gagangJauh(j, look));
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
       if (look.mounted && hi === j.hiB) continue;
       foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, celana, S);
@@ -215,7 +215,7 @@ const jaka: CharDef = {
     for (const u of [0.46, 0.58, 0.7, 0.82, 0.92]) band(ctx, j.elF, j.haF, u, 7.6 - u * 1.4, 3.1, LULUP);
     // lubang lengan rompi menutup pangkal bahu
     cel(ctx, smoothPath([C(-7, -1.5), C(-17, -2.5), C(-26, 2), C(-26.5, 11), C(-22, 19), C(-15, 20), C(-8, 12)]), LULUP, 0, -2, -1); line(ctx, [C(-7, -2.5), C(-17, -3.5), C(-25, 0)], INK, 2); plisir(ctx, [C(-22, -2), C(-28, 4), C(-27, 12), C(-21.5, 20)], 4.4);
-    hand(ctx, j.haF, 6.4, S);
+    hand(ctx, j.elF, j.haF, 6.4, S, gagang(j, look));
   },
   portrait(ctx, o, t) {
     const S = JAKA_SKIN, w = (k: number) => Math.sin(t * 1.6 + k) * 4;
@@ -243,11 +243,11 @@ function soldier(o: { skin: Mat; cloth: Mat; pants: Mat; sash: Mat; vest?: Mat; 
       const { C, H, mid: m } = j, lengan = o.lengan ?? o.skin;
       o.punggung?.(ctx, j);
       cel(ctx, ribbon(ch[0]!, (u) => 5 + u * 4), o.sash, 2, -1, -3);
-      limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, lengan, lengan); band(ctx, j.elB, j.haB, 0.66, 6.8, 7, o.sash); hand(ctx, j.haB, 6, o.skin); if (o.tangan) perisaiDi(ctx, j, () => o.tangan!(ctx));
+      limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, lengan, lengan); band(ctx, j.elB, j.haB, 0.66, 6.8, 7, o.sash); hand(ctx, j.elB, j.haB, 6, o.skin); if (o.tangan) perisaiDi(ctx, j, () => o.tangan!(ctx));
       for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
         foot(ctx, an, toe, j.body.foot, o.skin); limb2(ctx, hi, kn, an, j.body.rLeg, o.pants, o.skin);
         cel(ctx, limbPath(kn, mid(kn, an, 0.2), 9.4, 9.2), o.pants, 2, -3, -1);
-        if (o.sepatu) { cel(ctx, limbPath(mid(kn, an, 0.3), an, 9, 7.2), o.sepatu, 2, -3, -1); foot(ctx, an, toe, j.body.foot + 2, o.sepatu); }
+        if (o.sepatu) { cel(ctx, limbPath(mid(kn, an, 0.3), an, 9, 7.2), o.sepatu, 2, -3, -1); foot(ctx, an, toe, j.body.foot + 2, o.sepatu, true); }
       }
       skirt(ctx, j, o.cloth, 0.7, 4, parang(j, o.motif, 11));
       cel(ctx, ribbon(ch[1]!, (u) => 8 + u * 4), o.cloth, 2, -3, -2);
@@ -264,7 +264,7 @@ function soldier(o: { skin: Mat; cloth: Mat; pants: Mat; sash: Mat; vest?: Mat; 
       cel(ctx, smoothPath([H(-15, -14), H(0, -17), H(15, -14), H(16, -2), H(0, -4), H(-16, -2)]), o.sash, 2.2, 0, -4);
       head(o.headFn);
       weapon(ctx, j, () => o.wpn(ctx, j));
-      limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, lengan, lengan); band(ctx, j.elF, j.haF, 0.66, 6.8, 7, o.sash); hand(ctx, j.haF, 6.4, o.skin);
+      limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, lengan, lengan); band(ctx, j.elF, j.haF, 0.66, 6.8, 7, o.sash); hand(ctx, j.elF, j.haF, 6.4, o.skin, gagang(j));
     },
     portrait(ctx, h) { headBust(ctx, o.skin, o.vest ?? o.skin); o.headFn(ctx, h); },
   };
@@ -282,9 +282,9 @@ const pamor: CharDef = {
   draw(c, j, ch, _t, _look, head) {
     const { C, H } = j, skin = kulitPamor, hitam = sabukPamor;
     limb2(c, j.shB, j.elB, j.haB, male.rArm, skin, skin);
-    band(c, j.shB, j.elB, 0.55, 9, 2.4, GOLD); hand(c, j.haB, 6, skin);
+    band(c, j.shB, j.elB, 0.55, 9, 2.4, GOLD); hand(c, j.elB, j.haB, 6, skin);
     for (const [hip, knee, ankle, toe] of [[j.hiB,j.knB,j.anB,j.pose.tB],[j.hiF,j.knF,j.anF,j.pose.tF]] as const) {
-      foot(c, ankle, toe, male.foot, hitam);
+      foot(c, ankle, toe, male.foot, hitam, true);
       limb2(c, hip, knee, ankle, male.rLeg, hitam, skin);
       cel(c, limbPath(knee, mid(knee, ankle, 0.22), 11, 9), hitam, 2);
       for (const t of [0.58, 0.76, 0.94]) {
@@ -306,7 +306,7 @@ const pamor: CharDef = {
     line(c,[C(-12,0),C(3,15),C(15,2)],GOLD.lit,2.6);
     cel(c, smoothPath([C(3,12),C(7,16),C(3,22),C(-1,16)]), GOLD, 1.5);
     cel(c, smoothPath([H(-16,-14),H(0,-15),H(16,-14),H(16,-3),H(0,-2),H(-16,-3)]), hitam);
-    const gesper = H(4,-8); hand(c, gesper, 6.5, GOLD); hand(c, gesper, 3.6, hitam);
+    const gesper = H(4,-8); for (const [r, m] of [[6.5, GOLD], [3.6, hitam]] as const) { const p = new Path2D(); p.arc(gesper.x, gesper.y, r, 0, Math.PI * 2); cel(c, p, m, 2, -1.5, -1.5); }
     head(headGelung);
     weapon(c, j, () => {
       cel(c, new Path2D('M-18 7 Q-26 0 -19 -5 L8 -4 L9 4 L-12 3Z'), hitam);
@@ -315,7 +315,7 @@ const pamor: CharDef = {
     });
     limb2(c,j.shF,j.elF,j.haF,male.rArm,skin,skin);
     band(c,j.shF,j.elF,0.57,9.6,2.5,GOLD); band(c,j.elF,j.haF,0.8,6,2,GOLD);
-    hand(c,j.haF,6.3,skin);
+    hand(c, j.elF, j.haF, 6.3, skin, gagang(j));
   },
   portrait(c, h) { headBust(c, kulitPamor, kulitPamor); headGelung(c, h); },
 };
@@ -332,7 +332,7 @@ const rontek: CharDef = {
       ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(th); ctx.strokeStyle = hot; ctx.lineWidth = 2.6 + look.seam * 2 + Math.sin(t * 6) * 0.5;
       ctx.beginPath(); for (let i = -4; i <= 4; i++) ctx.lineTo(i / 4 * r, i % 2 ? 2.5 : -2.5); ctx.stroke(); ctx.restore();
     };
-    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, skin, skin, 2.6, 4); hand(ctx, j.haB, 13, skin); seam(j.shB, j.elB, 0.5, 14);
+    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, skin, skin, 2.6, 4); hand(ctx, j.elB, j.haB, 13, skin); seam(j.shB, j.elB, 0.5, 14);
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
       foot(ctx, an, toe, j.body.foot, skin); limb2(ctx, hi, kn, an, j.body.rLeg, skin, skin, 2.6, 3); seam(kn, an, 0.5, 11);
     }
@@ -351,7 +351,7 @@ const rontek: CharDef = {
     head((c, o) => headRontek(c, o, hot));
     if (!isOverride()) for (let i = 0; i < 5; i++) { const p = C(-20 + i * 11, 12 + Math.sin(i / 4 * Math.PI) * 14); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, TAU); ctx.fill(); ctx.fillStyle = '#efe3c4'; ctx.beginPath(); ctx.arc(p.x - 0.6, p.y - 0.6, 4.4, 0, TAU); ctx.fill(); ctx.fillStyle = INK; ctx.fillRect(p.x - 2.6, p.y - 1, 1.8, 2); ctx.fillRect(p.x + 0.8, p.y - 1, 1.8, 2); }
     limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, skin, skin, 2.6, 4); seam(j.shF, j.elF, 0.5, 14); seam(j.elF, j.haF, 0.55, 12);
-    band(ctx, j.elF, j.haF, 0.84, 12.5, 6, mat('#c99a45', '#6d4420')); hand(ctx, j.haF, 14, skin);
+    band(ctx, j.elF, j.haF, 0.84, 12.5, 6, mat('#c99a45', '#6d4420')); hand(ctx, j.elF, j.haF, 14, skin);
   },
   portrait(ctx, o) { headBust(ctx, mat('#8a9a72', '#4a5a48'), mat('#6b2c2c', '#33121c')); headRontek(ctx, o, '#ffd35e'); },
 };
@@ -369,7 +369,7 @@ const arok: CharDef = {
     const S = AROK_SKIN, red = mat('#c01f2f', '#5a0d20'), cloth = mat('#5a1830', '#2a0a18'), { C, H, mid: m } = j;
     cel(ctx, ribbon(ch[0]!, (u) => 11 + Math.sin(u * 4 + t * 3) * 3 + u * 12), red, 2.6, -2, -8);
     cel(ctx, ribbon(ch[1]!, (u) => 12 * (1 - u ** 2 * 0.95)), mat('#3a1c1a', '#180a10'), 2.4, -3, -4);
-    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, S, S); band(ctx, j.shB, j.elB, 0.5, 10, 3.4, GOLD); band(ctx, j.elB, j.haB, 0.62, 8, 4, GOLD); band(ctx, j.elB, j.haB, 0.82, 7.6, 4, GOLD); hand(ctx, j.haB, 7, S);
+    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, S, S); band(ctx, j.shB, j.elB, 0.5, 10, 3.4, GOLD); band(ctx, j.elB, j.haB, 0.62, 8, 4, GOLD); band(ctx, j.elB, j.haB, 0.82, 7.6, 4, GOLD); hand(ctx, j.elB, j.haB, 7, S);
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
       foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, mat('#6e4a24', '#33200f'), mat('#6e4a24', '#33200f')); band(ctx, kn, an, 0.2, 10, 2.4, GOLD); band(ctx, kn, an, 0.84, 7.6, 5, GOLD);
     }
@@ -397,7 +397,7 @@ const arok: CharDef = {
     weapon(ctx, j, () => { ctx.scale(1.3, 1.3); drawPusaka(ctx, 'gandring', t, 0.75); });
     limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, S, S);
     band(ctx, j.shF, j.elF, 0.45, 10.4, 3.6, GOLD); const kb = mid(j.shF, j.elF, 0.42); cel(ctx, smoothPath([at(kb, -14, 2), at(kb, -10, -10), at(kb, 0, -16), at(kb, 8, -7), at(kb, 9, 3)]), GOLD, 1.8, -2, -4);
-    band(ctx, j.elF, j.haF, 0.6, 8.2, 4, GOLD); band(ctx, j.elF, j.haF, 0.82, 7.6, 4, GOLD); hand(ctx, j.haF, 7.4, S);
+    band(ctx, j.elF, j.haF, 0.6, 8.2, 4, GOLD); band(ctx, j.elF, j.haF, 0.82, 7.6, 4, GOLD); hand(ctx, j.elF, j.haF, 7.4, S, gagang(j));
   },
   portrait(ctx, o) {
     headBust(ctx, AROK_SKIN, AROK_SKIN);
@@ -423,9 +423,9 @@ const penangsang: CharDef = {
     cel(ctx, ribbon(ch[0]!, (u) => 12 + u * 16 + Math.sin(u * 5 + t * 2.4) * 3), robe, 2.6, -2, -8);
     cel(ctx, ribbon(ch[3]!, (u) => 12 * (1 - u ** 2 * 0.95)), mat('#2a2636', '#0c0a12'), 2.2, -2, -4);
     cel(ctx, ribbon(ch[1]!, (u) => 12 + u * 8), robe, 2.4, -2, -6);
-    limb2(ctx, j.shB, j.elB, j.haB, [11, 9, 9], robe, robe); hand(ctx, j.haB, 6.4, PEN_SKIN);
+    limb2(ctx, j.shB, j.elB, j.haB, [11, 9, 9], robe, robe); hand(ctx, j.elB, j.haB, 6.4, PEN_SKIN);
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
-      foot(ctx, an, toe, j.body.foot, mat('#4a3528', '#1c1214')); limb2(ctx, hi, kn, an, [13, 10, 8], mat('#26222f', '#0d0a14'), mat('#26222f', '#0d0a14')); band(ctx, kn, an, 0.8, 9, 3, silver);
+      foot(ctx, an, toe, j.body.foot, mat('#4a3528', '#1c1214'), true); limb2(ctx, hi, kn, an, [13, 10, 8], mat('#26222f', '#0d0a14'), mat('#26222f', '#0d0a14')); band(ctx, kn, an, 0.8, 9, 3, silver);
     }
     skirt(ctx, j, mat('#7a4a30', '#331a18'), 0.9, 8, parang(j, '#ecd2a0', 9));
     cel(ctx, ribbon(ch[2]!, (u) => 9 + u * 9), robe, 2.4, -4, -2); if (!isOverride()) line(ctx, ch[2]!.map((p, i) => at(p, 7 + i, 0)), '#e8b850', 2);
@@ -436,7 +436,7 @@ const penangsang: CharDef = {
     cel(ctx, smoothPath([H(-17, -16), H(0, -20), H(17, -16), H(18, -2), H(0, -5), H(-18, -2)]), GOLD, 2.2, 0, -5);
     head(headPenangsang);
     weapon(ctx, j, () => { ctx.scale(1.12, 1.12); drawPusaka(ctx, 'kober', t, 0.5 + look.power); });
-    limb2(ctx, j.shF, j.elF, j.haF, [12, 10, 9.4], robe, robe); band(ctx, j.elF, j.haF, 0.86, 10, 3, silver); hand(ctx, j.haF, 6.8, PEN_SKIN);
+    limb2(ctx, j.shF, j.elF, j.haF, [12, 10, 9.4], robe, robe); band(ctx, j.elF, j.haF, 0.86, 10, 3, silver); hand(ctx, j.elF, j.haF, 6.8, PEN_SKIN, gagang(j));
   },
   portrait(ctx, o) {
     headBust(ctx, PEN_SKIN, mat('#2f2a3d', '#0e0b16'));
@@ -462,11 +462,11 @@ function bangsawan(o: { body: Body; skin: Mat; kain: Mat; motif: string; celana:
       selendang(ctx, ch[3]!, o.selempang, 7, o.tepi);
       limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, arm, S);
       if (o.tangan) { ctx.save(); ctx.translate(j.haB.x, j.haB.y); ctx.rotate(Math.PI / 2 - (j.pose.aB[1] + 22) * Math.PI / 180); o.tangan(ctx, t, look.power); ctx.restore(); }
-      band(ctx, j.shB, j.elB, 0.5, 10, 3.2, GOLD); band(ctx, j.elB, j.haB, 0.64, 8, 3.4, GOLD); band(ctx, j.elB, j.haB, 0.84, 7.4, 3.4, GOLD); hand(ctx, j.haB, 6.8, S);
+      band(ctx, j.shB, j.elB, 0.5, 10, 3.2, GOLD); band(ctx, j.elB, j.haB, 0.64, 8, 3.4, GOLD); band(ctx, j.elB, j.haB, 0.84, 7.4, 3.4, GOLD); hand(ctx, j.elB, j.haB, 6.8, S);
       if (o.perisai) perisaiDi(ctx, j, () => { ctx.scale(1.16, 1.16); drawPerisai(ctx, 0.2 + look.power); });
       for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
         foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, o.celana, S); cel(ctx, limbPath(kn, mid(kn, an, 0.24), 10, 9.4), o.celana, 2, -3, -1); band(ctx, kn, an, 0.24, 9.8, 2.8, GOLD); band(ctx, kn, an, 0.88, 7.2, 3.4, GOLD);
-        if (o.sepatu) { cel(ctx, limbPath(mid(kn, an, 0.34), an, 9.6, 7.6), o.sepatu, 2, -3, -1); foot(ctx, an, toe, j.body.foot + 2, o.sepatu); band(ctx, kn, an, 0.34, 9.8, 2.8, GOLD); }
+        if (o.sepatu) { cel(ctx, limbPath(mid(kn, an, 0.34), an, 9.6, 7.6), o.sepatu, 2, -3, -1); foot(ctx, an, toe, j.body.foot + 2, o.sepatu, true); band(ctx, kn, an, 0.34, 9.8, 2.8, GOLD); }
       }
       skirt(ctx, j, o.kain, 0.86, 10, parang(j, o.motif, 10));
       cel(ctx, ribbon(ch[2]!, (u) => 10 + u * 4), o.selempang, 2.2, -3, -2); if (!isOverride()) { line(ctx, ch[2]!.map((p) => at(p, -6, 0)), o.tepi, 1.8); line(ctx, ch[2]!.map((p) => at(p, 7, 0)), o.tepi, 1.8); }
@@ -490,7 +490,7 @@ function bangsawan(o: { body: Body; skin: Mat; kain: Mat; motif: string; celana:
       head(o.headFn);
       weapon(ctx, j, () => o.senjata(ctx, t, look.power, look));
       limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, arm, S); band(ctx, j.shF, j.elF, 0.45, 10.2, 3.4, GOLD); const kb = mid(j.shF, j.elF, 0.42); cel(ctx, smoothPath([at(kb, -13, 1), at(kb, -8, -10), at(kb, 0, -14), at(kb, 8, -6), at(kb, 8, 3)]), GOLD, 1.8, -2, -4);
-      band(ctx, j.elF, j.haF, 0.62, 8, 3.6, GOLD); band(ctx, j.elF, j.haF, 0.84, 7.4, 3.6, GOLD); hand(ctx, j.haF, 7, S);
+      band(ctx, j.elF, j.haF, 0.62, 8, 3.6, GOLD); band(ctx, j.elF, j.haF, 0.84, 7.4, 3.6, GOLD); hand(ctx, j.elF, j.haF, 7, S, gagang(j));
     },
     portrait(ctx, h, t) {
       const w = (k: number) => Math.sin(t * 1.5 + k) * 4;
@@ -538,7 +538,7 @@ const lampir: CharDef = {
     cel(ctx, ribbon(ch[0]!, (u) => (9 + Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.8) * 13) * (1 - u ** 3 * 0.94)), UBAN, 2.5, -4, -6); cel(ctx, ribbon(ch[1]!, (u) => 10 * (1 - u ** 2 * 0.9)), UBAN, 2.2, -3, -4);
     if (!isOverride()) for (const d of [-7, 1, 8]) line(ctx, ch[0]!.slice(1, 9).map((p, i) => at(p, 0, d * (1 - i * 0.06))), '#8d86a4', 1.6);
     cel(ctx, ribbon(ch[3]!, (u) => 9 + u * 7), kain, 2.3, -2, -4);
-    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, baju, S); cel(ctx, limbPath(j.shB, mid(j.elB, j.haB, 0.34), 9, 9.4), baju, 2, -3, -2); cel(ctx, ribbon(ch[4]!, (u) => 5 - u * 2), baju, 1.8, -1, -2); band(ctx, j.elB, j.haB, 0.8, 5.4, 3, kusam); hand(ctx, j.haB, 5.4, S); kuku(ctx, j.elB, j.haB, KUKU);
+    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, baju, S); cel(ctx, limbPath(j.shB, mid(j.elB, j.haB, 0.34), 9, 9.4), baju, 2, -3, -2); cel(ctx, ribbon(ch[4]!, (u) => 5 - u * 2), baju, 1.8, -1, -2); band(ctx, j.elB, j.haB, 0.8, 5.4, 3, kusam); hand(ctx, j.elB, j.haB, 5.4, S); kuku(ctx, j.elB, j.haB, KUKU);
     for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) { foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, S, S); }
     sarung(ctx, j, kain, 15, bintang(j, '#8f7450', 5));
     // baju kurung yang menjuntai sampai ke paha, tepinya koyak
@@ -549,7 +549,7 @@ const lampir: CharDef = {
     cel(ctx, smoothPath([H(-15, -14), H(0, -17), H(15, -14), H(16, -3), H(0, -5), H(-16, -3)]), kusam, 2, 0, -4);
     head(headLampir);
     weapon(ctx, j, () => drawTongkat(ctx, t, 0.3 + look.power));
-    limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, baju, S); cel(ctx, limbPath(j.shF, mid(j.elF, j.haF, 0.3), 9.4, 9.8), baju, 2, -3, -2); band(ctx, j.elF, j.haF, 0.62, 5.8, 3, kusam); band(ctx, j.elF, j.haF, 0.8, 5.4, 3, kusam); hand(ctx, j.haF, 5.8, S); kuku(ctx, j.elF, j.haF, KUKU);
+    limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, baju, S); cel(ctx, limbPath(j.shF, mid(j.elF, j.haF, 0.3), 9.4, 9.8), baju, 2, -3, -2); band(ctx, j.elF, j.haF, 0.62, 5.8, 3, kusam); band(ctx, j.elF, j.haF, 0.8, 5.4, 3, kusam); hand(ctx, j.elF, j.haF, 5.8, S, gagang(j)); kuku(ctx, j.elF, j.haF, KUKU);
   },
   portrait(ctx, o, t) {
     const S = KULIT_LAMPIR, w = (k: number) => Math.sin(t * 1.5 + k) * 5, baju = mat('#63294a', '#270d24');
@@ -561,7 +561,7 @@ const lampir: CharDef = {
   },
 };
 const KULIT_SITI = mat('#f6caa2', '#c98668');
-function putri(o: { S: Mat; baju: Mat; kain: Mat; selendang: Mat; headFn: (c: C2, h: HeadOpts) => void }): CharDef { return {
+function putri(o: { S: Mat; baju: Mat; kain: Mat; selendang: Mat; /** menutup rambut, leher, dan dada */ kerudung?: Mat; headFn: (c: C2, h: HeadOpts) => void }): CharDef { return {
   body: { ...human, shoulder: 14.5 }, scale: 1.08,
   chains: [
     { n: 8, seg: 13, grav: 760, drag: 0.95, at: (j) => at(j.head, -18, 0), rest: { x: -0.5, y: 0.86 } },
@@ -569,21 +569,23 @@ function putri(o: { S: Mat; baju: Mat; kain: Mat; selendang: Mat; headFn: (c: C2
   ],
   draw(ctx, j, ch, _t, _l, head) {
     const { S, baju, kain } = o, emas = o.selendang, { C, H, mid: m } = j;
-    selendang(ctx, ch[1]!, emas, 6, '#fff4d0'); cel(ctx, ribbon(ch[0]!, (u) => 11 * (1 - u ** 3 * 0.92)), mat('#3a2a40', '#150d1c'), 2.2, -3, -4);
-    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, baju, S); cel(ctx, limbPath(j.shB, mid(j.elB, j.haB, 0.7), 8, 8), baju, 2, -3, -2); band(ctx, j.elB, j.haB, 0.72, 7.6, 3, GOLD); hand(ctx, j.haB, 5, S);
-    for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) { foot(ctx, an, toe, j.body.foot, GOLD); limb2(ctx, hi, kn, an, j.body.rLeg, kain, kain); }
+    selendang(ctx, ch[1]!, emas, 6, '#fff4d0'); cel(ctx, ribbon(ch[0]!, (u) => (o.kerudung ? 13 + u * 5 : 11 * (1 - u ** 3 * 0.92))), o.kerudung ?? mat('#3a2a40', '#150d1c'), 2.2, -3, -4);
+    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, baju, S); cel(ctx, limbPath(j.shB, mid(j.elB, j.haB, 0.7), 8, 8), baju, 2, -3, -2); band(ctx, j.elB, j.haB, 0.72, 7.6, 3, GOLD); hand(ctx, j.elB, j.haB, 5, S);
+    for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) { foot(ctx, an, toe, j.body.foot, GOLD, true); limb2(ctx, hi, kn, an, j.body.rLeg, kain, kain); }
     sarung(ctx, j, kain, 0, bintang(j, '#ffd873', 10));
     const torso = smoothPath([C(-4, -2), C(-14, 4), C(-13, 19), { x: m.x - 10, y: m.y }, H(-15, -4), H(-17, 14), H(0, 19), H(17, 13), H(14, -5), { x: m.x + 9.5, y: m.y }, C(15, 24), C(13.5, 8), C(5, -2)]);
     cel(ctx, torso, baju, 2.3, -5, -3); if (!isOverride()) { ctx.save(); ctx.clip(torso); bintang(j, '#ffd873', 8)(ctx); ctx.restore(); line(ctx, [H(-17, 13), H(0, 18), H(17, 12)], '#ffd873', 2.6); }
     limb2(ctx, C(0, 2), C(1, -4), at(j.head, -2, 14), [4.8, 4.4, 4.4], S, S, 1.8, 0);
-    for (const [y, w] of [[4, 9], [11, 10], [18, 8]] as const) cel(ctx, smoothPath([C(3 - w, y - 2), C(3, y + 2), C(3 + w, y - 2), C(3 + w * 0.7, y + 4), C(3, y + 7), C(3 - w * 0.7, y + 4)]), GOLD, 1.5, -1, -2.4);
+    if (o.kerudung) { cel(ctx, smoothPath([at(j.head, -9, 6), at(j.head, 9, 8), C(11, 0), C(17, 9), C(12, 21), C(2, 28), C(-9, 20), C(-17, 9), C(-11, 0)]), o.kerudung, 2.2, -3, -4); cel(ctx, smoothPath([C(-4, 17), C(2, 14), C(8, 17), C(2, 24)]), GOLD, 1.6, -1, -2); }
+    else for (const [y, w] of [[4, 9], [11, 10], [18, 8]] as const) cel(ctx, smoothPath([C(3 - w, y - 2), C(3, y + 2), C(3 + w, y - 2), C(3 + w * 0.7, y + 4), C(3, y + 7), C(3 - w * 0.7, y + 4)]), GOLD, 1.5, -1, -2.4);
     head(o.headFn);
-    limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, baju, S); cel(ctx, limbPath(j.shF, mid(j.elF, j.haF, 0.7), 8.4, 8.4), baju, 2, -3, -2); band(ctx, j.elF, j.haF, 0.72, 8, 3, GOLD); hand(ctx, j.haF, 5.2, S);
+    limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, baju, S); cel(ctx, limbPath(j.shF, mid(j.elF, j.haF, 0.7), 8.4, 8.4), baju, 2, -3, -2); band(ctx, j.elF, j.haF, 0.72, 8, 3, GOLD); hand(ctx, j.elF, j.haF, 5.2, S);
   },
   portrait(ctx, h, t) {
-    const w = (k: number) => Math.sin(t * 1.5 + k) * 4; cel(ctx, new Path2D(`M-20,-44 C-66,-46 -84,0 ${-80 + w(0)},46 C${-82 + w(1)},96 -92,124 -96,152 L-20,152 L-18,30Z`), mat('#3a2a40', '#150d1c'), 3, -7, -8);
+    const w = (k: number) => Math.sin(t * 1.5 + k) * 4; cel(ctx, new Path2D(`M-20,-44 C-66,-46 -84,0 ${-80 + w(0)},46 C${-82 + w(1)},96 -92,124 -96,152 L-20,152 L-18,30Z`), o.kerudung ?? mat('#3a2a40', '#150d1c'), 3, -7, -8);
     cel(ctx, new Path2D('M-14,30 L-14,62 C-50,68 -84,82 -94,152 L98,152 C94,98 74,76 30,64 L26,40Z'), o.S, 3, -8, -4); cel(ctx, new Path2D('M-94,152 C-88,96 -58,76 -22,64 C-10,78 4,84 12,84 C22,82 32,76 38,66 C76,78 96,102 98,152Z'), o.baju, 3, -8, -6);
-    for (const [y, r] of [[84, 34], [108, 40], [132, 34]] as const) cel(ctx, new Path2D(`M${10 - r},${y - 10} C${10 - r * 0.4},${y + 4} ${10 + r * 0.4},${y + 4} ${10 + r},${y - 10} C${10 + r},${y + 8} ${10 + r * 0.4},${y + 17} 10,${y + 20} C${10 - r * 0.4},${y + 17} ${10 - r},${y + 8} ${10 - r},${y - 10}Z`), GOLD, 2.4, -3, -5); o.headFn(ctx, h);
+    if (o.kerudung) { cel(ctx, new Path2D('M-44,40 C-62,74 -78,92 -84,120 C-50,138 -8,152 14,152 C40,148 72,132 84,112 C70,92 54,70 46,44Z'), o.kerudung, 3, -8, -8); line(ctx, [{ x: -84, y: 120 }, { x: -40, y: 140 }, { x: 14, y: 151 }, { x: 54, y: 136 }, { x: 84, y: 112 }], '#d9a94a', 5); cel(ctx, new Path2D('M12,92 L26,108 L12,126 L-2,108Z'), GOLD, 2.4, -3, -4); }
+    else for (const [y, r] of [[84, 34], [108, 40], [132, 34]] as const) cel(ctx, new Path2D(`M${10 - r},${y - 10} C${10 - r * 0.4},${y + 4} ${10 + r * 0.4},${y + 4} ${10 + r},${y - 10} C${10 + r},${y + 8} ${10 + r * 0.4},${y + 17} 10,${y + 20} C${10 - r * 0.4},${y + 17} ${10 - r},${y + 8} ${10 - r},${y - 10}Z`), GOLD, 2.4, -3, -5); o.headFn(ctx, h);
   },
 }; }
 const siti = putri({ S: KULIT_SITI, baju: mat('#c92f48', '#701633'), kain: mat('#92203e', '#470f28'), selendang: mat('#ffe08a', '#b3701f'), headFn: headSiti });
@@ -647,7 +649,16 @@ const nakhoda = bangsawan({
   body: { ...male, spine: 29, chest: 38, shoulder: 19, head: 25 }, skin: mat('#b9805a', '#724534'), kain: mat('#24506a', '#0e2434'), motif: '#e8d090', celana: mat('#d9cdb0', '#8f8268'), jubah: mat('#3a6a72', '#163238'), tepi: '#c9a24f', selempang: mat('#a3502c', '#541f10'), baju: mat('#e9e4d4', '#a09684'), rambut: mat('#e6e2da', '#8f8a94'), headFn: headNakhoda, senjata: () => {},
 });
 
+/** Bayangan Tun Beraim Bapa: baju lengan panjang merah tua, celana cekak musang, kain songket sepinggang, rencong pusaka di tangan. */
+const beraim = bangsawan({
+  body: { ...male, spine: 31, chest: 42, shoulder: 22, head: 25, rArm: [11, 8.4, 6] }, skin: mat('#d29a6e', '#8a5442'), kain: mat('#7a1f3c', '#380c1e'), motif: '#ffcf5a', celana: mat('#231a2c', '#0c0812'), jubah: mat('#8e2348', '#440c24'), tepi: '#ffd873', selempang: mat('#e0a83a', '#80531a'), baju: mat('#2c2038', '#100a18'), rambut: mat('#2c2030', '#0f0912'), dada: true, headFn: headBeraim,
+  senjata: (c, t, p) => { c.scale(1.42, 1.42); drawPusaka(c, 'rencong', t, 0.35 + p); },
+});
+const nahrasiyah = putri({ S: mat('#efc19a', '#bd7f62'), baju: mat('#1f6a66', '#0c3034'), kain: mat('#8a2f4a', '#43142c'), selendang: mat('#ffe08a', '#b3701f'), kerudung: mat('#f7ead2', '#b89a86'), headFn: headNahrasiyah });
+
 export const CHARS: Record<CharId, CharDef> = {
+  beraim, nahrasiyah,
+  hulubalang: soldier({ skin: mat('#c08a60', '#7a4a38'), cloth: mat('#c9a24f', '#77512a'), lengan: mat('#2e3a4e', '#131a28'), vest: mat('#2e3a4e', '#131a28'), pants: mat('#241c2c', '#0d0912'), sash: mat('#a8324a', '#4e1024'), motif: '#a8324a', headFn: headHulubalang, wpn: (c) => drawTombak(c, 128), tangan: tamengBundar }),
   chola, nakhoda,
   prajuritchola: soldier({ skin: KULIT_CHOLA, cloth: mat('#efe6d2', '#a89c86'), pants: mat('#7a2a24', '#380f0c'), sash: mat('#b2332f', '#5a1522'), motif: '#b2332f', headFn: (c, o) => headChola(c, o, 0), wpn: (c) => drawTombak(c, 132), tangan: tamengBundar }),
   pemanahchola: soldier({ skin: KULIT_CHOLA, cloth: mat('#d8a23c', '#80531a'), pants: mat('#4a2c2c', '#211012'), sash: mat('#efe6d2', '#a89c86'), motif: '#8f1f2a', headFn: (c, o) => headChola(c, o, 1), punggung: tabung, wpn: (c, j) => drawBusur(c, j.pose.aB[1] > 60 ? clamp(-j.pose.aB[0] / 96, 0, 1) : 0) }),

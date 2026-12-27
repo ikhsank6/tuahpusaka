@@ -1,4 +1,5 @@
 import { TAU, clamp, easeOut, lerp } from '../core/math.ts';
+import { API_GENI, API_SUKMA, api } from './api.ts';
 import type { Arc } from '../game/data.ts';
 import { INK } from './ink.ts';
 import { drawPalapa, drawPlered } from './keris.ts';
@@ -39,22 +40,6 @@ export const SOUL = ['#5a1fd0', '#b06bff', '#f4e2ff'] as const;
 export function glow(c: C2, x: number, y: number, r: number, color: string, a = 1) {
   const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
   c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore();
-}
-
-/** Roh maung bodas: siluet harimau putih menerkam, menghadap kanan. */
-export function tiger(c: C2, t: number, a = 1) {
-  c.save(); c.globalAlpha *= a; c.scale(1.15, 1.15);
-  const body = new Path2D('M-118,-62 C-150,-70 -166,-96 -160,-120 C-150,-104 -138,-92 -116,-86 C-84,-104 -40,-104 -4,-98 C16,-112 34,-124 58,-122 L66,-136 L76,-122 C96,-116 110,-102 118,-86 C114,-78 104,-74 94,-74 C98,-66 92,-60 82,-60 C74,-58 66,-54 60,-48 C84,-42 108,-30 128,-14 L118,-4 C96,-14 70,-22 44,-28 C58,-14 76,-4 92,4 L82,14 C54,4 28,-12 10,-34 C-20,-40 -52,-40 -76,-42 C-100,-28 -128,-14 -150,6 L-160,-4 C-146,-20 -132,-36 -120,-46 C-134,-34 -154,-26 -176,-20 L-178,-32 C-156,-40 -136,-52 -118,-62Z');
-  c.shadowColor = '#4fb8ff'; c.shadowBlur = 24; c.fillStyle = '#d3e6f3'; c.fill(body); c.shadowBlur = 0;
-  c.strokeStyle = '#2b2350'; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(body);
-  c.save(); c.clip(body); c.fillStyle = '#86b4d8'; c.fill(new Path2D('M-120,-52 C-60,-52 0,-50 40,-34 L60,20 L-170,20Z'));
-  c.strokeStyle = '#2b2350'; c.lineWidth = 5; c.lineCap = 'round';
-  for (let i = 0; i < 8; i++) { const x = -104 + i * 17; c.beginPath(); c.moveTo(x, -104); c.quadraticCurveTo(x + 9, -86, x + 2 + (i % 2) * 5, -68); c.stroke(); }
-  c.lineWidth = 4; for (const [x, y] of [[52, -118], [62, -120], [72, -118]] as const) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3, y + 12); c.stroke(); } c.restore();
-  c.fillStyle = '#ffd35e'; c.beginPath(); c.ellipse(88, -98, 5, 3.4, 0.3, 0, TAU); c.fill(); c.fillStyle = '#2b2350'; c.fillRect(88, -101, 2, 6);
-  c.fillStyle = '#2b2350'; c.fill(new Path2D('M112,-90 L120,-86 L112,-82Z M118,-80 C108,-76 100,-76 92,-78 C96,-64 104,-62 112,-68Z')); c.fillStyle = '#fff'; c.fill(new Path2D('M112,-78 L110,-68 L106,-77Z M100,-77 L99,-69 L95,-77Z M108,-66 L106,-73 L103,-66Z'));
-  c.strokeStyle = '#ffffff'; c.lineWidth = 1.4; c.globalAlpha *= 0.8; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-150 - i * 16, -86 + i * 20 + Math.sin(t * 20 + i) * 4); c.lineTo(-240 - i * 20, -80 + i * 21); c.stroke(); }
-  c.restore();
 }
 
 const RIMANG = { kaki: '#2e2738', gelap: '#17111f', badan: '#2a2333', terang: '#463b57' }, BETINA = { kaki: '#a86a42', gelap: '#6b3a26', badan: '#c08252', terang: '#e8b684' };
@@ -207,7 +192,7 @@ export class Fx {
   }
   geni(x: number, y: number, dir: number, soul = false) {
     const pal = soul ? SOUL : FIRE; this.shake(11); this.s.flash = 0.25; this.s.flashColor = pal[1]; this.ring(x, y - 10, pal[1], 190, 0.4, 0.35, 14); this.dust(x, y, 12, 0, '#5a3a2a');
-    this.add(0.5, (c, u) => { c.translate(x, y); for (let i = -3; i <= 3; i++) { c.save(); c.translate(i * 26 + dir * u * 60, 6); c.rotate(i * 0.13); c.globalAlpha = 1 - u ** 3; flame(c, (190 - Math.abs(i) * 34) * Math.sin(Math.min(1, u * 2.4 + 0.2) * Math.PI * 0.72), u * 3, i, pal); c.restore(); } });
+    this.add(0.55, (c, u, t) => { const k = Math.sin(Math.min(1, u * 2.4 + 0.2) * Math.PI * 0.72) * (1 - u ** 3); api(c, [-3, -2, -1, 0, 1, 2, 3].map((i) => ({ x: x + i * 30 + dir * u * 60, y: y + 6, h: (220 - Math.abs(i) * 40) * k, f: i * 1.7, l: 0.42, arah: i < 0 ? -1 : 1 })), t, soul ? API_SUKMA : API_GENI); });
     this.burst(26, () => ({ x: x + rr(-40, 60) * dir, y: y - rr(0, 40), vx: dir * rr(40, 420), vy: rr(-560, -90), g: 300, kind: 'ember', color: R() < 0.4 ? pal[2] : pal[1], size: rr(4, 10), life: rr(0.4, 1) }));
   }
   maung(x: number, y: number) { this.s.flash = 0.2; this.s.flashColor = '#cfefff'; this.shake(9); this.s.zoom = 0.05; this.ring(x, y - 90, '#aee8ff', 200, 0.4, 1, 12); this.lines(x, y - 100, '#e6f8ff', 14, 220, 0.24); }

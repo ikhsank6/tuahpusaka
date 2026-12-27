@@ -341,5 +341,15 @@ spring.save('sumpah', 0.82);
 const disc = new Clip(0.55); // cakra lepas: desing berputar dan dering logam
 disc.add(0, 0.52, 0.55, (t) => (0.55 + 0.45 * sin(TAU * 26 * t)) * sin(TAU * t * (880 - 380 * t)), 0.02, 3); disc.noise(0, 0.5, 0.45, 2200, 8000, 0.03, 3); disc.bronze(0, 0.5, 1318, 0.35);
 disc.save('cakra', 0.6);
+// Babak Samudra Pasai. Genta Donya: getar logam yang mengumpul, jatuhnya, lalu dentang rendah yang panjang.
+const hum = new Clip(0.5);
+hum.add(0, 0.46, 0.6, (t, u) => (0.7 + 0.3 * sin(TAU * (6 + 16 * u) * t)) * (sin(TAU * 131 * t) + 0.5 * sin(TAU * 263 * t) + 0.3 * sin(TAU * 361 * t)), 0.34, 0.3); hum.noise(0, 0.46, 0.3, 1600, 7200, 0.36, 0.3); for (const t of [0.04, 0.17, 0.29]) hum.bronze(t, 0.3, 523 * (1 + t), 0.2);
+hum.save('tarik16', 0.54);
+const fall = new Clip(1.1);
+fall.noise(0, 0.25, 1, 500, 5200, 0.2, 0.2); fall.tone(0, 0.24, 720, 0.3, 190, 0.04, 0.4); fall.drum(0.235, 44, 1.7); fall.drum(0.245, 73, 1); fall.noise(0.235, 0.7, 1, 60, 1400, 0.004, 3);
+fall.save('genta', 0.84);
+const toll = new Clip(2.4);
+toll.bronze(0, 2.3, 98, 0.9); toll.bronze(0.003, 1.9, 147.4, 0.42); toll.bronze(0.006, 1.2, 311, 0.3); toll.drum(0, 58, 0.8); toll.noise(0, 0.06, 0.9, 1400, 8200, 0.0008, 5);
+toll.save('dentang', 0.86);
 const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

@@ -43,3 +43,16 @@ export async function lawan(stage) {
   return { layar: [innerWidth, innerHeight], kelas: document.documentElement.className, diri: r('.diri'), bos: r('.bos'), vs: r('.tanding .v').slice(0, 2).concat(r('.tanding .s').slice(2)), kelopak: r('.kawung'), hidden: e.hidden };
 }
 Object.assign(window, { lawan });
+const LEPAS = ['geni', 'braja', 'shield', 'bolt', 'rengkah', 'halimun', 'mliwis', 'lebur', 'sukma', 'gineng', 'dasa', 'bayu', 'bala', 'waja', 'sumpah', 'genta'];
+/** Lembar kontak ajian lewat jalur rapalan sungguhan: tiap pasangan [ajian, detik sejak dilepas] satu petak. */
+export async function ajian(daftar, kolom = 3, stage = 'mataram') {
+  const g = document.createElement('canvas'), c = g.getContext('2d'), cw = innerWidth / kolom, ch = cw * 9 / 16; g.id = 'deret'; g.width = innerWidth; g.height = Math.round(ch * Math.ceil(daftar.length / kolom)); g.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#000'; document.getElementById('deret')?.remove();
+  for (const [n, [id, detik]] of daftar.entries()) {
+    lanjut(); await laga(stage, 0, 0, [], [id]); const w = t.w; w.ajian = new Set([id]); w.foes.forEach((e, i) => { e.hp = e.max = 9999; e.x = w.p.x + 230 + i * 150; }); await tunggu(300);
+    let lepas = 0; t.R.event = (e, v) => { if (!lepas && LEPAS.includes(e.type)) lepas = performance.now(); Object.getPrototypeOf(t.R).event.call(t.R, e, v); };
+    w.p.energy = 100; w.p.face = 1; w.buf.ajian = id; w.buf.ajT = 0.6; await sampai(() => lepas, 4000); while (performance.now() - lepas < detik * 1000) await tunggu(4);
+    delete t.R.event; t.R.frame(w, 1e-4, false, 1); c.drawImage(document.getElementById('scene'), (n % kolom) * cw, Math.floor(n / kolom) * ch, cw - 2, ch - 2);
+  }
+  document.body.append(g); diam();
+}
+Object.assign(window, { ajian });

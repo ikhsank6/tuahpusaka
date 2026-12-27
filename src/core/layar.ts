@@ -18,3 +18,10 @@ export const bisaPenuh = !!document.documentElement.requestFullscreen;
 export async function layarPenuh(on = true) {
   try { if (!on) { if (penuh()) await document.exitFullscreen(); return; } if (!penuh()) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (SENTUH) await (screen.orientation as Kunci).lock?.('landscape'); } catch { /* tidak didukung: arena tetap memenuhi jendela dan diputar lewat CSS */ }
 }
+
+/** Halaman tidak bisa di-zoom: dua jari dipakai untuk menggerakkan tuas dan menyerang bersamaan. Safari mengabaikan `user-scalable`, jadi gerakan cubitnya ditahan di sini; Ctrl + roda adalah cubitan di trackpad. */
+export function kunciZoom() {
+  const tahan = (e: Event) => { if (e.cancelable) e.preventDefault(); }, opsi = { passive: false };
+  for (const n of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(n, tahan, opsi);
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) tahan(e); }, opsi); addEventListener('wheel', (e) => { if (e.ctrlKey) tahan(e); }, opsi);
+}

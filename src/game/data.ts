@@ -5,11 +5,11 @@ export const PENJAGA = { panji: 'Panji', anjani: 'Anjani', jaka: 'Jaka' } as con
 export type HeroId = keyof typeof PENJAGA;
 export const HEROES = Object.keys(PENJAGA) as HeroId[];
 
-export type AjianId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
-export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | 'bhayangkara' | 'buaya' | 'tartar' | 'pemanah' | 'pengging' | 'jin' | 'serdadu' | 'bedil' | 'prajuritchola' | 'pemanahchola' | Bos;
-export type Bos = 'bandung' | 'chola' | 'arok' | 'ikemese' | 'gajahmada' | 'siliwangi' | 'kapitan' | 'penangsang' | 'sutawijaya' | 'lampir' | 'cengkar';
+export type AjianId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
+export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | 'bhayangkara' | 'buaya' | 'tartar' | 'pemanah' | 'pengging' | 'jin' | 'serdadu' | 'bedil' | 'prajuritchola' | 'pemanahchola' | 'hulubalang' | 'semut' | Bos;
+export type Bos = 'bandung' | 'chola' | 'arok' | 'ikemese' | 'beraim' | 'gajahmada' | 'siliwangi' | 'kapitan' | 'penangsang' | 'sutawijaya' | 'lampir' | 'cengkar';
 /** Pusaka yang direbut dari tiap tokoh. */
-export const HADIAH: Record<Bos, PusakaId> = { bandung: 'gada', chola: 'cakra', arok: 'gandring', ikemese: 'trisula', gajahmada: 'palapa', siliwangi: 'kujang', kapitan: 'nagasasra', penangsang: 'kober', sutawijaya: 'plered', lampir: 'pecut', cengkar: 'mahkota' };
+export const HADIAH: Record<Bos, PusakaId> = { bandung: 'gada', chola: 'cakra', arok: 'gandring', ikemese: 'trisula', beraim: 'rencong', gajahmada: 'palapa', siliwangi: 'kujang', kapitan: 'nagasasra', penangsang: 'kober', sutawijaya: 'plered', lampir: 'pecut', cengkar: 'mahkota' };
 /** Pusaka yang dikenakan, bukan digenggam: tidak ikut urutan ganti senjata. */
 export const DIKENAKAN: ReadonlySet<PusakaId> = new Set<PusakaId>(['mahkota']);
 /** Gelar bagi yang mengalahkan Prabu Dewata Cengkar. */
@@ -17,7 +17,7 @@ export const GELAR = 'Sakti Mandraguna';
 /** Pusaka terakhir yang bisa digenggam. */
 export const genggaman = (punya: readonly PusakaId[]): PusakaId => punya.filter((q) => !DIKENAKAN.has(q)).at(-1) ?? 'lurus';
 /** Ajian yang ikut berpindah tangan: ajian yang tadi dipakai tokoh itu melawanmu. Prabu Dewata Cengkar tidak punya ilmu, hanya lapar. */
-export const WARISAN: Partial<Record<Bos, AjianId>> = { bandung: 13, chola: 15, arok: 5, ikemese: 12, gajahmada: 4, siliwangi: 6, kapitan: 14, penangsang: 9, sutawijaya: 11, lampir: 8 };
+export const WARISAN: Partial<Record<Bos, AjianId>> = { bandung: 13, chola: 15, arok: 5, ikemese: 12, beraim: 16, gajahmada: 4, siliwangi: 6, kapitan: 14, penangsang: 9, sutawijaya: 11, lampir: 8 };
 /** Semua tokoh, menurut urutan ceritanya. */
 export const TOKOH = Object.keys(HADIAH) as Bos[];
 /** Punggawa: lawan bernama di tengah babak. Lebih liat, tidak mudah goyah, lebih rapat menyerang, dan menjaga satu ajian. */
@@ -46,6 +46,12 @@ export const NAGA = { dmg: 12, laju: 900, lama: 0.45 };
 export const CAKRA = { dmg: 11, laju: 1100, rem: 1500 };
 /** Sumpah Telaga Batu: jangkauan tujuh naga, dan berapa detik lawan terikat (`ikatBos` untuk tokoh). */
 export const TELAGA = { jari: 430, dmg: 24, ikat: 3.2, ikatBos: 1.2 };
+/** Rencong: tikaman melukai sekian kali lebih dalam, dan tiap kena mengikis ilmu kebal sekian detik. */
+export const RENCONG = { tikam: 1.5, kikis: 0.9 };
+/** Ilmu kebal Tun Beraim Bapa: bertahan `lama` detik, dan bagian luka yang masih masuk dari bilah selain rencong. */
+export const KEBAL = { lama: 8, sisa: 0.3 };
+/** Genta Donya: jatuh `jauh` langkah di depan dalam `jatuh` detik, menimpa selebar `jari`, lalu berdentang. Tiap dentang melukai dan menggoyahkan semua dalam `gaung`; `bos` untuk keseimbangan tokoh. */
+export const GENTA = { jauh: 190, jatuh: 0.24, jari: 120, dmg: 26, dentang: 3, jeda: 0.38, gaung: 430, luka: 7, bos: 14 };
 /** Tameng Waja: bagian luka yang masih menembus, dan luka balik bagi yang memukul. */
 export const WAJA = { sisa: 0.25, balas: 14 };
 /** Ajian Balasewu: tiga barisan prajurit bayangan yang menerjang beruntun. */
@@ -99,6 +105,7 @@ export const PUSAKA: Record<PusakaId, { name: string; dmg: number; speed: number
   cakra: { name: 'Cakra Ratna', dmg: 1.04, speed: 1.04, reach: 0.95, color: '#ff4d6a', core: '#fff0d0', desc: 'Roda bermata delapan. Tiap tebasan berat melemparnya, dan ia pulang sambil melukai sekali lagi.' },
   gandring: { name: 'Keris Mpu Gandring', dmg: 1.2, speed: 0.95, reach: 1, color: '#ff6a1f', core: '#ffe2a8', desc: 'Berat dan membara. Setiap tebasan ketujuh meledakkan kutukan, dengan bayaran darah pemegangnya.' },
   palapa: { name: 'Tombak Emas Gajah Mada', dmg: 1.08, speed: 0.92, reach: 1.24, color: '#2fd6b4', core: '#fff3c0', desc: 'Tombak berlapis emas dengan perisai bertatah intan. Perisainya menahan satu pukulan dari depan, lalu pulih sendiri.' },
+  rencong: { name: 'Rencong Pasai', dmg: 0.92, speed: 1.18, reach: 0.92, color: '#ff8fd0', core: '#fff0fa', desc: 'Pendek dan gesit. Bilahnya menembus perisai dan ilmu kebal, dan tikamannya melukai lebih dalam.' },
   kober: { name: 'Keris Setan Kober', dmg: 0.85, speed: 1.25, reach: 1, color: '#9a4dff', core: '#f1d8ff', desc: 'Cepat dan haus. Bayangannya menebas dua kali, dan makin tajam saat pemegangnya terluka.' },
   plered: { name: 'Tombak Kiai Plered', dmg: 1.05, speed: 0.88, reach: 1.38, color: '#4fc3ff', core: '#ffffff', desc: 'Ujung tombak melukai lebih dalam. Jurus Pacu Kuda kini terbuka untuk semua pusaka.' },
   trisula: { name: 'Trisula Sang Prabu', dmg: 1.02, speed: 0.98, reach: 1.22, color: '#a8c4ff', core: '#ffffff', desc: 'Tombak bermata tiga. Tebasannya membalikkan panah dan bola api kepada pemiliknya.' },
@@ -142,6 +149,7 @@ export const AJIAN: Record<AjianId, Ajian> = {
   13: { name: 'Balasewu', cost: 60, color: '#ffc27a', clip: 'castSky', at: 0.5, lama: 0.9, tempo: 1.54, hint: 'Seribu bala bayangan menerjang dalam tiga barisan' },
   14: { name: 'Tameng Waja', cost: 45, color: '#b9d8ff', clip: 'castGuard', at: 0.3, lama: 0.5, udara: true, hint: 'Badan sekeras baja: tak goyah, peluru mental, pemukulnya terluka' },
   15: { name: 'Telaga Batu', cost: 50, color: '#5ee0c8', clip: 'castGround', at: 0.4, lama: 0.8, hint: 'Tujuh naga menyembur, lawan yang basah terikat sumpah' },
+  16: { name: 'Genta Donya', cost: 55, color: '#f2c14e', clip: 'castSky', at: 0.5, lama: 0.9, tempo: 1.54, hint: 'Genta raksasa jatuh dan berdentang tiga kali, lawan goyah' },
 };
 export const SEMUA_AJIAN = Object.keys(AJIAN).map(Number) as AjianId[];
 /** Berapa detik ajian penguat diri bertahan. */
@@ -199,6 +207,12 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     { wind: 0.4, windClip: 'windA', clip: 'hitA', dur: 0.26, a0: 0.05, a1: 0.14, box: [-20, -230, 196, 0], dmg: 14, kb: 180, lunge: 440, arc: arcA(178, 46) },
     { wind: 0.16, windClip: 'windB', clip: 'hitB', dur: 0.26, a0: 0.05, a1: 0.14, box: [0, -180, 224, -114], dmg: 14, kb: 170, lunge: 620 },
     { wind: 0.3, windClip: 'windSlam', clip: 'hitSlam', dur: 0.56, a0: 0.09, a1: 0.22, box: [-60, -240, 224, 20], dmg: 21, kb: 470, lunge: 240, heavy: true, arc: { r: 192, from: 262, to: 50, w: 64, cx: 10, cy: -118 } }] },
+  hulubalang: { name: 'Hulubalang Pasai', hp: 56, w: 48, h: 196, speed: 200, range: 142, poise: 0, rest: 1.3, perisai: true, strikes: [{ wind: 0.46, windClip: 'windB', clip: 'hitB', dur: 0.4, a0: 0.06, a1: 0.16, box: [0, -164, 158, -114], dmg: 10, kb: 240, lunge: 480 }, { wind: 0.5, windClip: 'windA', clip: 'hitA', dur: 0.44, a0: 0.07, a1: 0.16, box: [-10, -184, 150, -10], dmg: 11, kb: 260, lunge: 300, arc: arcA(136, 30) }] },
+  semut: { name: 'Semut Samudra', hp: 34, w: 104, h: 66, speed: 262, range: 235, poise: 0, rest: 1.15, beast: true, strikes: [{ wind: 0.5, windClip: 'windB', clip: 'hitB', dur: 0.5, a0: 0.05, a1: 0.26, box: [0, -84, 96, 0], dmg: 9, kb: 230, lunge: 780 }] },
+  beraim: { name: 'Bayangan Tun Beraim Bapa', title: 'Pangeran Samudra Pasai', hp: 1060, w: 62, h: 234, speed: 212, range: 178, poise: 124, boss: true, rest: 0.66, strikes: [
+    { wind: 0.44, windClip: 'windA', clip: 'hitA', dur: 0.28, a0: 0.05, a1: 0.15, box: [-20, -230, 196, 0], dmg: 14, kb: 190, lunge: 430, arc: arcA(178, 50) },
+    { wind: 0.18, windClip: 'windB', clip: 'hitB', dur: 0.28, a0: 0.05, a1: 0.15, box: [0, -180, 220, -114], dmg: 14, kb: 190, lunge: 620 },
+    { wind: 0.36, windClip: 'windSlam', clip: 'hitSlam', dur: 0.62, a0: 0.09, a1: 0.22, box: [-60, -240, 226, 20], dmg: 21, kb: 470, lunge: 240, heavy: true, arc: { r: 194, from: 262, to: 50, w: 66, cx: 10, cy: -118 } }] },
   arok: { name: 'Bayangan Ken Arok', title: 'Perebut Tumapel', hp: 1000, w: 60, h: 230, speed: 190, range: 170, poise: 120, boss: true, rest: 0.75, strikes: [
     { wind: 0.46, windClip: 'windA', clip: 'hitA', dur: 0.3, a0: 0.06, a1: 0.16, box: [-20, -230, 190, 0], dmg: 14, kb: 200, lunge: 420, arc: arcA(172, 50) },
     { wind: 0.2, windClip: 'windB', clip: 'hitB', dur: 0.3, a0: 0.05, a1: 0.16, box: [0, -180, 220, -114], dmg: 14, kb: 200, lunge: 620 },

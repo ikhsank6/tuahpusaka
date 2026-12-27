@@ -9,7 +9,7 @@ import '@fontsource/noto-sans-javanese/javanese-600.css';
 import '@fontsource/noto-sans-kawi/kawi-400.css';
 import { Sound } from './core/audio.ts';
 import { Input } from './core/input.ts';
-import { SENTUH, layar, layarPenuh, penuh, ukur } from './core/layar.ts';
+import { SENTUH, kunciZoom, layar, layarPenuh, penuh, ukur } from './core/layar.ts';
 import { AJIAN, GELAR, HADIAH, PENJAGA, PUSAKA, SEMUA_AJIAN, SUSUN_AWAL, genggaman, pasang, tempati, type AjianId } from './game/data.ts';
 import { DIALOG, SORAK, SPEAKER, entry } from './game/lore.ts';
 import { STAGES, URUT, ajianBabak, type StageId } from './game/stages.ts';
@@ -57,7 +57,7 @@ function naik() { R.angkat = mode === 'talk' ? (layar.H <= 560 ? 190 : 150) : 0;
 function title(opening = false) { w = new World('gelanggang'); w.stage = { ...w.stage, keraton: true, platforms: [], stones: [], length: 2400 }; w.started = true; w.p.x = 760; w.p.y = w.floor(760); w.p.keris = genggaman(store.pusaka); R.begin(w, store.hero, busana()); go('title'); R.cam.x = R.focus!.x; R.cam.z = R.focus!.z; R.cam.y = R.angkat - 20; ui.play(false); ui.set('judul'); if (!opening) snd.playMusic('lirih'); snd.ambience('hutan'); fade = 0; persist(); }
 function enter(id: StageId, from?: Save) {
   store.stage = id; w = new World(id, from, 7 + attempt++ * 31, store.pusaka, kuasa()); baru = rebut = null; snd.hush(); R.focus = null; R.begin(w, store.hero, w.stage.endless ? busana() : undefined); ui.reset(); overT = 0; idle = 0; fade = 0; acc = 0; queue = []; after = null;
-  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ mataram: 'malam', tumapel: 'hujan', singhasari: 'laut', majapahit: 'hutan', sancang: 'hutan', sriwijaya: 'laut', demak: 'laut', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', medang: 'laut', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
+  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ mataram: 'malam', tumapel: 'hujan', singhasari: 'laut', majapahit: 'hutan', sancang: 'hutan', sriwijaya: 'laut', pasai: 'laut', demak: 'laut', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', medang: 'laut', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
 }
 /** Ajian baru menempati kelopak yang masih kosong. Bila keempatnya terisi, pemain sendiri yang memilih apa yang ditukar. */
 function terima(id: AjianId) { if (store.ajian.includes(id)) return; const s = tempati(store.susun, new Set(store.ajian), id); store.ajian.push(id); store.coba = id; if (s) store.susun = input.susun = s; persist(); snd.siapkan(`${store.hero}-aji${id}`); }
@@ -105,6 +105,7 @@ function hint(): string {
   if (c && w.foes.length && !w.foes.some((f) => f.st === 'rontek')) { if (i < 0) return `${AJIAN[c].name} belum kaubawa. Taruh lewat Jeda, lalu Ajian.`; if (w.p.energy >= AJIAN[c].cost) return `${input.device === 'touch' ? 'Sentuh kelopak yang menyala' : input.device === 'pad' ? `LB + ${'XABY'[i]}` : `<kbd>${i + 1}</kbd>`} untuk ${AJIAN[c].name}. ${AJIAN[c].hint}.`; }
   if (w.lawan || w.foes.some((f) => f.st === 'rontek')) return ''; const t = input.device === 'touch', g = ui.ikon.bind(ui), K = (k: string) => `<kbd>${k}</kbd>`, id = w.stage.id;
   if (w.fajar <= 0 && w.lesung.some((l) => l.cd <= 0 && Math.abs(l.x - w.p.x) < 460) && w.foes.some((f) => (f.kind === 'jin' || f.kind === 'bandung') && f.st !== 'dead')) return `Tebas lesung tiga kali sampai ayam berkokok. Jin takut fajar.`;
+  if (id === 'pasai' && w.boss && w.boss.kulit > 0 && w.boss.st !== 'dead' && w.p.keris !== 'rencong') return w.keris.includes('rencong') ? `Kulitnya kebal. ${t ? g('ganti') : K('Q')} ke Rencong Pasai, bilahnya menembus.` : 'Kulitnya kebal. Tunggu ilmunya padam, atau pecahkan dengan Brajamusti.';
   if (id === 'demak' && w.meriam.some((m) => m.cd <= 0 && m.sumbu <= 0 && Math.abs(m.x - w.p.x) < 420) && w.foes.some((f) => f.st !== 'dead')) return 'Tebas meriam dua kali. Pelurunya menyapu ke arah hadapmu.';
   if (id === 'demak' && w.enc <= 1 && w.foes.some((f) => f.kind === 'bedil' && f.st !== 'dead')) return `Peluru bedil lurus: ${t ? 'tarik tuas ke bawah' : K('S')} untuk merunduk, atau lompati.`;
   if (id !== 'mataram') return w.keris.length > 1 && w.enc === 0 && w.p.x > 700 && !w.arena ? `${t ? g('ganti') : K('Q')} menukar pusaka` : '';
@@ -138,7 +139,7 @@ function frame(now: number) {
       acc -= 1 / 120; w.step(1 / 120, input.read());
       const ev = w.events; w.events = []; for (const e of ev) onEvent(e);
     }
-    R.angkatTombol = input.device === 'touch' ? ui.lukis('serang') : input.device === 'pad' ? 'Atas + X' : 'H'; if (w.over === 'dead' && mode === 'play' && (overT -= dt) <= 0) fallen(); idle = w.arena || Math.abs(w.p.vx) > 40 || w.over ? 0 : idle + dt; ui.update(w, dt, hint(), idle > 2.6 || (!w.arena && w.enc > 0 && idle > 0.9));
+    R.angkatTombol = input.device === 'touch' ? ui.lukis('serang') : input.device === 'pad' ? 'Atas + X' : 'H'; if (w.over === 'dead' && mode === 'play' && (overT -= dt) <= 0) fallen(); idle = w.arena || Math.abs(w.p.vx) > 40 || w.over ? 0 : idle + dt; ui.update(w, dt, hint(), idle > 2.6 || (!w.arena && w.enc > 0 && idle > 0.9), R.namaJurus);
   } else if (mode === 'title') { w.p.animT += dt; w.p.anim = 'idle'; w.p.inv = 0; }
   if (mode === 'talk') { w.p.animT += dt; for (const f of w.foes) f.animT += dt; const look: Look = { keris: w.p.keris, mood: 'calm', power: 0.4, seam: 0 }; ui.talk(dt, snd.speaking ? snd.level() : 0, look); }
   ui.tick(dt); fade = Math.min(1, fade + dt * 1.8); if (mode !== 'pause' && mode !== 'end' && ui.top !== 'pilih' && ui.top !== 'kitab' && ui.top !== 'muat') R.frame(w, dt, mode === 'play', fade);
@@ -146,7 +147,7 @@ function frame(now: number) {
 
 /** Pembuka: gerbang kerajaan tertutup selama memuat, terbuka ketika siap, lalu menunggu sentuhan atau tombol apa pun. */
 async function boot() {
-  layar.pembuka = true; ukur(); if (SENTUH) input.device = 'touch'; ui.set('muat'); apply(); let siap = false, masuk = () => {}; const ditekan = new Promise<void>((r) => { masuk = r; }), lompat = () => { if (!siap) return; void snd.unlock(); if (SENTUH) void layarPenuh(); masuk(); };
+  layar.pembuka = true; kunciZoom(); ukur(); if (SENTUH) input.device = 'touch'; ui.set('muat'); apply(); let siap = false, masuk = () => {}; const ditekan = new Promise<void>((r) => { masuk = r; }), lompat = () => { if (!siap) return; void snd.unlock(); if (SENTUH) void layarPenuh(); masuk(); };
   addEventListener('pointerup', lompat); addEventListener('keydown', lompat); await Promise.all([document.fonts.load('40px "Reggae One"', 'Tuah'), document.fonts.load('600 40px "Noto Sans Javanese"', 'ꦠꦸꦮꦃ'), document.fonts.load('700 20px "Alegreya Sans"')]);
   const mulai = performance.now(), gambar = () => { if (ui.top !== 'muat') return; const t = calm ? 9 : (performance.now() - mulai) / 1000; ui.pembuka(t, siap); ui.logo(Math.min(1, Math.max(0, (t - 1.1) / 1.7))); requestAnimationFrame(gambar); }; gambar();
   await Promise.all([document.fonts.load('20px "Alegreya Sans"'), document.fonts.load('500 20px "Alegreya"'), document.fonts.load('italic 500 20px "Alegreya"'), document.fonts.load('15px "Noto Sans Kawi"', String.fromCodePoint(0x11f31)), snd.load(import.meta.env.BASE_URL, (n, all) => ui.loading(`Memuat suara, ${n} dari ${all}`)), snd.daftarSuara(import.meta.env.BASE_URL), new Promise((r) => setTimeout(r, calm ? 0 : 2900))]);

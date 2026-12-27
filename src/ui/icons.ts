@@ -23,8 +23,8 @@ export function pusakaIcon(cv: HTMLCanvasElement, id: PusakaId, t = 0, siluet: s
 function lukisPusaka(cv: HTMLCanvasElement, id: PusakaId, t: number) {
   const c = cv.getContext('2d')!, w = cv.width, h = cv.height; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
   if (id === 'mahkota') { const k = Math.min(w / 170, h / 158); c.translate(w / 2, h / 2); c.scale(k, k); drawMahkota(c); return; }
-  const span = bertangkai(id) ? 330 : id === 'kujang' ? 150 : id === 'cakra' ? 68 : 158, s = Math.min(w / (span + 30), h / (id === 'kujang' ? 116 : id === 'pecut' ? 92 : id === 'cakra' ? 76 : 52)); c.translate(w / 2, h / 2); c.scale(s, s); c.rotate(bertangkai(id) ? -0.06 : -0.12);
-  if (bertangkai(id)) c.translate(-44, 0); else if (id === 'kujang') c.translate(-50, -18); else c.translate(id === 'gada' ? -36 : id === 'cakra' ? -26 : -54, 0);
+  const span = bertangkai(id) ? 330 : id === 'kujang' ? 150 : id === 'cakra' ? 68 : 158, s = Math.min(w / (span + 30), h / (id === 'kujang' ? 116 : id === 'pecut' ? 92 : id === 'cakra' ? 76 : id === 'rencong' ? 66 : 52)); c.translate(w / 2, h / 2); c.scale(s, s); c.rotate(bertangkai(id) ? -0.06 : -0.12);
+  if (bertangkai(id)) c.translate(-44, 0); else if (id === 'kujang') c.translate(-50, -18); else c.translate(id === 'gada' ? -36 : id === 'cakra' ? -26 : -54, id === 'rencong' ? -7 : 0);
   if (id === 'palapa') { c.save(); c.translate(6, 0); c.scale(0.72, 0.72); drawPerisai(c); c.restore(); } // perisainya ikut, di tengah landean
   if (id !== 'kujang') { drawPusaka(c, id, t, 0.4); return; } drawKujang(c, false, t, 0.4); c.translate(4, 38); drawKujang(c, true, t, 0.4); // sepasang: hitam di atas, putih di bawah
 }
@@ -46,6 +46,9 @@ function lambang(c: C2, id: AjianId, ink: string) {
   else if (id === 13) { for (const [x, y] of [[62, 22], [78, 50], [62, 78]] as const) { c.lineWidth = 7; c.beginPath(); c.moveTo(x - 52, y); c.lineTo(x, y); c.stroke(); c.beginPath(); c.moveTo(x - 3, y); c.quadraticCurveTo(x + 7, y - 14, x + 25, y); c.quadraticCurveTo(x + 7, y + 14, x - 3, y); c.fill(); c.lineWidth = 5; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x - 14, y + 12); c.moveTo(x - 4, y); c.lineTo(x - 14, y - 12); c.stroke(); } } // tiga tombak bala yang menerjang serentak
   else if (id === 14) { c.lineWidth = 7; c.beginPath(); c.moveTo(50, 6); c.lineTo(86, 20); c.quadraticCurveTo(86, 72, 50, 94); c.quadraticCurveTo(14, 72, 14, 20); c.closePath(); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(50 + Math.cos(i * Math.PI / 3 - Math.PI / 2) * 24, 46 + Math.sin(i * Math.PI / 3 - Math.PI / 2) * 24); c.closePath(); c.fill(); for (const [x, y] of [[27, 27], [73, 27], [50, 80]] as const) { c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); } } // perisai baja berpaku
   else if (id === 15) { c.lineWidth = 6.5; for (let i = -3; i <= 3; i++) { const a = i * 0.36, r = 44 - Math.abs(i) * 2, x = 50 + Math.sin(a) * r, y = 62 - Math.cos(a) * r; c.beginPath(); c.moveTo(50, 70); c.quadraticCurveTo(50 + Math.sin(a) * r * 0.3, 62 - Math.cos(a) * r * 0.7, x, y); c.stroke(); c.beginPath(); c.arc(x, y, 6.6, 0, 7); c.fill(); } c.beginPath(); c.roundRect(24, 70, 52, 22, 7); c.fill(); } // prasasti berpayung tujuh kepala naga
+  else if (id === 16) { // genta bergelang naga, dengan gaungnya di kedua sisi
+    c.lineWidth = 6; c.beginPath(); c.arc(50, 16, 8, Math.PI * 0.9, Math.PI * 2.1); c.stroke(); c.beginPath(); c.moveTo(22, 78); c.quadraticCurveTo(31, 66, 31, 48); c.quadraticCurveTo(32, 23, 50, 21); c.quadraticCurveTo(68, 23, 69, 48); c.quadraticCurveTo(69, 66, 78, 78); c.closePath(); c.moveTo(35, 52); c.lineTo(65, 52); c.lineTo(65.6, 58); c.lineTo(34.4, 58); c.closePath(); c.fill('evenodd'); c.beginPath(); c.arc(50, 84, 8, 0, Math.PI); c.fill();
+    c.lineWidth = 5.5; for (const [r, h] of [[33, 0.5], [45, 0.62]] as const) for (const a of [0, Math.PI]) { c.beginPath(); c.arc(50, 46, r, a - h, a + h); c.stroke(); } }
   else { c.beginPath(); c.moveTo(60, 8); c.lineTo(26, 54); c.lineTo(47, 54); c.lineTo(36, 92); c.lineTo(76, 40); c.lineTo(54, 40); c.closePath(); c.fill(); }
 }
 
