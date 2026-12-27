@@ -1,36 +1,49 @@
 import { clamp, easeOut } from '../core/math.ts';
-import { INK, setOverride } from '../gfx/ink.ts';
-import { drawPusaka, setPendar } from '../gfx/keris.ts';
+import { INK } from '../gfx/ink.ts';
 
 type C2 = CanvasRenderingContext2D;
 export const LOGO_W = 1080, LOGO_H = 484;
-const u = (p: number, a: number, b: number) => clamp((p - a) / (b - a), 0, 1);
-/** Batang huruf T. Palangnya adalah bilah keris, jadi hanya batang ini yang digambar sebagai huruf. */
-const BATANG = new Path2D('M216,120 L298,112 C288,190 290,276 312,340 C316,352 308,358 296,358 L222,362 C208,362 202,354 207,342 C228,280 228,196 216,120Z');
+const u = (p: number, a: number, b: number) => clamp((p - a) / (b - a), 0, 1), SOGA = '#8e2a22', PRADA = '#ffcf5a';
 const KELOPAK = new Path2D('M0,-2 Q-9,-11 0,-22 Q9,-11 0,-2Z');
 
-/** Satu huruf: tepi tinta, sisi yang menjorok ke bawah, lalu muka emas terbelah dua nada seperti logo gim laga. */
-function huruf(c: C2, bentuk: string | Path2D, x: number, y: number) {
-  const isi = (q: C2) => (typeof bentuk === 'string' ? q.fillText(bentuk, x, y) : q.fill(bentuk)), tepi = (q: C2) => (typeof bentuk === 'string' ? q.strokeText(bentuk, x, y) : q.stroke(bentuk));
-  c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 30; for (const d of [18, 9, 0]) { c.save(); c.translate(0, d); tepi(c); c.restore(); } c.strokeStyle = '#7a2018'; c.lineWidth = 9; c.fillStyle = '#7a2018'; for (let d = 14; d > 0; d -= 2) { c.save(); c.translate(0, d); isi(c); c.restore(); }
-  const s = c.getTransform(), o = document.createElement('canvas'); o.width = c.canvas.width; o.height = c.canvas.height; const q = o.getContext('2d')!; q.setTransform(s); q.font = c.font; const g = q.createLinearGradient(0, 118, 0, 362); g.addColorStop(0, '#fffbe2'); g.addColorStop(0.2, '#ffe48a'); g.addColorStop(0.5, '#ffc03e'); g.addColorStop(0.505, '#e8842a'); g.addColorStop(1, '#b8431f'); q.fillStyle = g; isi(q);
-  q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,214,120,.34)'; for (let j = 0; j < 4; j++) for (let i = 0; i < 26; i++) { q.save(); q.translate(200 + i * 40 + (j % 2) * 20, 262 + j * 34); for (let k = 0; k < 4; k++) { q.rotate(Math.PI / 2); q.save(); q.rotate(Math.PI / 4); q.scale(0.9, 0.9); q.fill(KELOPAK); q.restore(); } q.restore(); }
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(o, 0, 0); c.restore(); c.strokeStyle = '#fff3c0'; c.lineWidth = 2.6; tepi(c);
-}
-/** Sapuan kuas merah di belakang huruf, dengan serat kering di ujungnya. */
-function sapuan(c: C2, k: number) {
-  c.save(); c.beginPath(); c.rect(0, -14, LOGO_W * k, LOGO_H); c.clip(); c.fillStyle = '#a62a1e'; c.fill(new Path2D('M60,322 C190,250 420,196 660,170 C840,152 960,128 1056,72 C1032,160 970,232 860,282 C680,356 400,384 150,376 C200,364 232,356 250,348 C170,352 110,346 60,322Z'));
-  c.strokeStyle = '#a62a1e'; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { c.lineWidth = 7 - i * 0.6; c.beginPath(); c.moveTo(24 + i * 9, 300 + i * 11); c.quadraticCurveTo(360, 250 + i * 14, 700 + (i * 53) % 190, 262 - i * 6 + (i % 3) * 22); c.stroke(); } c.restore();
+// ───────────── keris mendatar: titik nol di pangkal bilah, ujungnya ke kanan
+const PANJANG = 872, tengah = (v: number) => Math.sin(v * Math.PI * 9) * 11 * Math.min(1, v * 6) * (1 - v * 0.5), tebal = (v: number) => (v < 0.06 ? 50 - v * 230 : 36 * (1 - ((v - 0.06) / 0.94) ** 2.2));
+function tepiBilah(p: Path2D, k: number, balik = false) { for (let i = 0; i <= 120; i++) { const v = (balik ? 120 - i : i) / 120; p.lineTo(v * PANJANG, tengah(v) + k * tebal(v)); } }
+const BILAH = new Path2D(), GELAP = new Path2D(), RUSUK = new Path2D(), PAMOR = new Path2D();
+tepiBilah(BILAH, -1); tepiBilah(BILAH, 1, true); BILAH.closePath(); tepiBilah(GELAP, 0); tepiBilah(GELAP, 1, true); GELAP.closePath(); tepiBilah(RUSUK, 0);
+for (const k of [-0.6, 0.55]) { const q = new Path2D(); for (let i = 5; i <= 104; i++) { const v = i / 120; q[i === 5 ? 'moveTo' : 'lineTo'](v * PANJANG, tengah(v) + k * tebal(v) + Math.sin(v * 80) * 2); } PAMOR.addPath(q); }
+const GANJA = new Path2D('M-20,-74 C-6,-84 10,-76 12,-58 C14,-40 8,-22 10,0 C12,30 16,48 28,72 C6,72 -14,60 -20,36 C-24,18 -22,-52 -20,-74Z');
+const HULU = new Path2D('M-34,-17 C-58,-27 -84,-24 -104,-6 C-122,10 -138,40 -134,62 C-130,80 -108,82 -98,68 C-90,56 -92,46 -80,36 C-66,26 -50,24 -34,17Z');
+
+export function keris(c: C2) {
+  c.lineJoin = c.lineCap = 'round'; c.strokeStyle = c.fillStyle = INK; c.lineWidth = 24; for (const d of [12, 6, 0]) { c.save(); c.translate(d * 0.6, d); for (const q of [BILAH, GANJA, HULU]) { c.stroke(q); c.fill(q); } c.restore(); }
+  const g = c.createLinearGradient(0, 0, PANJANG, 0); g.addColorStop(0, '#cdd6ee'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.fill(BILAH); const d = c.createLinearGradient(0, 0, PANJANG, 0); d.addColorStop(0, '#46507c'); d.addColorStop(1, '#a4aed2'); c.fillStyle = d; c.fill(GELAP);
+  c.strokeStyle = 'rgba(40,46,88,.36)'; c.lineWidth = 2.6; c.stroke(PAMOR); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(RUSUK); c.lineWidth = 2; c.stroke(BILAH);
+  const h = c.createLinearGradient(0, -24, 0, 80); h.addColorStop(0, '#c9773a'); h.addColorStop(0.5, '#96491f'); h.addColorStop(1, '#5a2512'); c.fillStyle = h; c.fill(HULU); c.strokeStyle = '#f0b478'; c.lineWidth = 5; c.beginPath(); c.moveTo(-46, -12); c.bezierCurveTo(-80, -20, -104, 2, -120, 36); c.stroke();
+  const e = c.createLinearGradient(0, -78, 0, 72); e.addColorStop(0, '#fffbe6'); e.addColorStop(0.45, '#ffc23c'); e.addColorStop(1, '#d8641e'); c.fillStyle = e; c.fill(GANJA); c.strokeStyle = '#fff3c0'; c.lineWidth = 2.4; c.stroke(GANJA);
+  c.fillStyle = INK; c.beginPath(); c.roundRect(-46, -25, 28, 50, 9); c.fill(); c.fillStyle = '#ffc94a'; c.beginPath(); c.roundRect(-42, -21, 20, 42, 6); c.fill(); for (const y of [-11, 0, 11]) { c.fillStyle = '#c4202a'; c.beginPath(); c.arc(-32, y, 4.4, 0, 7); c.fill(); }
 }
 
-/** Logo gim. `p` 0 sampai 1 menjalankan kedatangannya: keris menghunjam, huruf menyusul, cap aksara ditempel. */
+// ───────────── huruf: keempatnya satu gaya dengan nama jurus dan nama penjaga, hanya lebih tebal
+const TEBAL = 20;
+export function huruf(c: C2, h: string, z: number) {
+  c.font = `400 ${z}px "Reggae One"`; c.lineJoin = 'round'; const gambar = (q: C2, w: number, warna: string | CanvasGradient) => { q.strokeStyle = q.fillStyle = warna; q.lineWidth = w; q.strokeText(h, 0, 0); q.fillText(h, 0, 0); };
+  for (const d of [18, 9, 0]) { c.save(); c.translate(d * 0.6, d); gambar(c, TEBAL + 38, INK); c.restore(); } gambar(c, TEBAL + 15, '#fff1c6'); gambar(c, TEBAL + 5, '#7a1f18');
+  const o = document.createElement('canvas'); o.width = c.canvas.width; o.height = c.canvas.height; const q = o.getContext('2d')!; q.setTransform(c.getTransform()); q.font = c.font; q.textAlign = c.textAlign; q.lineJoin = 'round'; const A = -z * 0.8, g = q.createLinearGradient(0, A, 0, 10); g.addColorStop(0, '#ffffff'); g.addColorStop(0.36, '#fff3cc'); g.addColorStop(0.56, '#ffcb4a'); g.addColorStop(0.8, '#f58a24'); g.addColorStop(1, '#d9481c'); gambar(q, TEBAL - 4, g);
+  q.globalCompositeOperation = 'source-atop'; for (let j = 0; j < 3; j++) for (let i = -5; i < 6; i++) { q.save(); q.translate(i * 38 + (j % 2) * 19, -8 - j * 34); q.fillStyle = `rgba(255,232,150,${0.5 - j * 0.15})`; for (let k = 0; k < 4; k++) { q.rotate(Math.PI / 2); q.save(); q.rotate(Math.PI / 4); q.scale(0.88, 0.88); q.fill(KELOPAK); q.restore(); } q.restore(); }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(o, 0, 0); c.restore();
+}
+/** Logo gim. `p` 0 sampai 1 menjalankan kedatangannya: huruf menghentak satu per satu, keris melesat, cap aksara ditempel. */
 export function lukisLogo(cv: HTMLCanvasElement, p = 1) {
-  const c = cv.getContext('2d')!, z = cv.width / LOGO_W; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (p <= 0) return; c.scale(z, z); c.translate(0, 14); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  const datang = easeOut(u(p, 0, 0.3)); sapuan(c, easeOut(u(p, 0.12, 0.5)));
-  const masuk = (a: number, cx: number, cy: number, f: () => void) => { const k = u(p, a, a + 0.16); if (k <= 0) return; const e = easeOut(k), s = 1 + (1 - e) * 0.9; c.save(); c.globalAlpha = Math.min(1, k * 2.2); c.translate(cx, cy); c.scale(s, s); c.translate(-cx, -cy); f(); c.restore(); };
-  masuk(0.26, 338, 240, () => { c.translate(76, 0); huruf(c, BATANG, 0, 0); });
-  c.save(); c.translate(162 - (1 - datang) * 1200, 134); c.rotate(-0.05); c.scale(6.6, 6.6); setPendar(false); setOverride(INK); for (const [x, y] of [[0, 2.6], [0, -0.8], [1.2, 0.8], [-0.9, 0.8]] as const) { c.save(); c.translate(x, y); drawPusaka(c, 'kober', 0); c.restore(); } setOverride(null); drawPusaka(c, 'kober', 0); setPendar(true); c.restore();
-  c.font = '400 318px "Reggae One"'; let x = 400; for (const [i, h] of [...'uah'].entries()) { const w = c.measureText(h).width, x0 = x; masuk(0.38 + i * 0.09, x0 + w / 2, 250, () => huruf(c, h, x0, 358)); x += w - 4; }
-  masuk(0.8, 1008, 330, () => { c.save(); c.translate(1014, 338); c.rotate(-0.07); c.fillStyle = INK; c.beginPath(); c.roundRect(-50, -46, 100, 92, 9); c.fill(); c.fillStyle = '#8e2a22'; c.beginPath(); c.roundRect(-44, -40, 88, 80, 6); c.fill(); c.strokeStyle = '#f3dfb4'; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-38, -34, 76, 68, 4); c.stroke(); c.fillStyle = '#fff6dc'; c.textAlign = 'center'; c.font = '600 25px "Noto Sans Javanese"'; c.fillText('ꦠꦸꦮꦃ', 0, 4); c.restore(); });
-  const s = u(p, 0.78, 0.96); if (s > 0) { c.save(); c.globalAlpha *= s; c.font = '400 58px "Reggae One"'; c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 16; c.strokeText('Pusaka Nusantara', 610, 444); c.fillStyle = '#fff1c6'; c.fillText('Pusaka Nusantara', 610, 444); c.restore(); }
+  const c = cv.getContext('2d')!, z = cv.width / LOGO_W; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (p <= 0) return; c.scale(z, z); c.textBaseline = 'alphabetic';
+  const datang = easeOut(u(p, 0.3, 0.56));
+  c.save(); c.translate(540, 240); c.rotate(-0.055); c.translate(-540, -240);
+  c.save(); c.translate(168 - (1 - datang) * 1300, 360); keris(c); c.restore();
+  c.textAlign = 'center'; const ls = [...'TUAH'], zs = ls.map((_, i) => (i ? 274 : 316)), ws = ls.map((h, i) => { c.font = `400 ${zs[i]}px "Reggae One"`; return c.measureText(h).width + TEBAL + 6; }), all = ws.reduce((a, w) => a + w, 0); let x = 584 - all / 2;
+  ls.forEach((h, i) => { const k = u(p, 0.06 + i * 0.09, 0.22 + i * 0.09), X = x + ws[i]! / 2; x += ws[i]!; if (k <= 0) return; const s = 1 + (1 - easeOut(k)) * 1.1; c.save(); c.globalAlpha = Math.min(1, k * 2.2); c.translate(X, 316); c.scale(s, s); c.transform(1, 0, -0.12, 1, 0, 0); huruf(c, h, zs[i]!); c.restore(); });
+  const s = u(p, 0.72, 0.92); if (s > 0) { c.save(); c.globalAlpha *= s; c.font = '400 60px "Reggae One"'; c.textAlign = 'left'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 18; c.strokeText('Pusaka Nusantara', 300, 462); c.fillStyle = '#fff1c6'; c.fillText('Pusaka Nusantara', 300, 462); c.restore(); }
+  const t = u(p, 0.82, 0.96); if (t > 0) { // cap aksara di ujung anak judul
+    c.save(); const e = 1 + (1 - easeOut(t)) * 0.9; c.globalAlpha *= Math.min(1, t * 2.2); c.translate(978, 441); c.rotate(-0.05); c.scale(e, e); c.fillStyle = INK; c.beginPath(); c.roundRect(-55, -38, 110, 76, 9); c.fill(); c.fillStyle = SOGA; c.beginPath(); c.roundRect(-49, -32, 98, 64, 6); c.fill(); c.strokeStyle = PRADA; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-43, -26, 86, 52, 4); c.stroke(); c.fillStyle = '#fff6dc'; c.textAlign = 'center'; c.font = '600 29px "Noto Sans Javanese"'; c.fillText('ꦠꦸꦮꦃ', 0, 5); c.restore();
+  }
+  c.restore();
 }
