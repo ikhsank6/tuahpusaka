@@ -51,6 +51,12 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Angin (Bayu) | Dewa angin | Bayu Bajra: pusaran yang mengangkat musuh |
 | Stupa, rumah limas, rumah rakit | Sriwijaya bandar sungai dan pusat ajaran Buddha | Latar Tepi Musi: stupa di bukit seberang, kampung air di tepi Musi |
 | Prasasti Telaga Batu: tujuh kepala ular | Sumpah setia yang diairi | Ajian Telaga Batu: tujuh naga air menyembur, lalu gelang air mengikat lawan |
+| Masjid beratap tumpang tiga | Bentuk masjid tua di Nusantara | Siluet utama bandar Samudra Pasai. Tanpa lambang dan tanpa tulisan suci |
+| Rumah bertiang Aceh (rumoh Aceh), kebun dan karung lada | Rumah panggung dan dagangan utama bandar | Kampung di tepi laut dan muatan di sepanjang jalan Pasai |
+| Batu nisan Pasai bersayap | Nisan berukir dari makam para sultan | Penanda di jalan dan halaman Tun Beraim Bapa di Kitab |
+| Kupiah meukeutop | Penutup kepala adat Aceh, tinggi dan bersusun warna | Mahkota Tun Beraim Bapa |
+| Rencong | Senjata tikam Aceh berhulu melengkung | Pusaka dari Nahrasiyah: menembus perisai dan ilmu kebal |
+| Lonceng Cakra Donya | Lonceng hadiah dari Tiongkok, kini di Banda Aceh | Ajian Genta Donya dan bale genta di gelanggang Pasai |
 | Armada Chola, Yuan, kapal Portugis, meriam, bedil | Lawan yang datang dari laut | Latar dan serangan jarak jauh di Tepi Musi, Singhasari, dan Sunda Kelapa. Layar Chola berlambang harimau. Meriam di tepi jalan bisa dipakai penjaga |
 | Naga berkepala mahkota | Penjaga, terukir di bilah keris Nagasasra | Wujud serangan Keris Nagasasra |
 
