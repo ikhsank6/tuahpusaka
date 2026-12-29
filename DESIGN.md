@@ -12,7 +12,7 @@ Benda Nusantara dipakai sebagai struktur, bukan hiasan. Tiap benda mengerjakan t
 | Lontar: lembar berlubang, tali, papan penjepit, uang kepeng | Menyimpan cerita yang dibaca lembar demi lembar | Daftar pilihan di semua menu. Lembar terpilih ditarik keluar dari ikatan |
 | Lontar gulung: bilah dijahit bersambung, dililit pada dua poros kayu (mengikuti lontar gulung Bugis) | Naskah dan surat yang dibuka saat dibaca | Percakapan, catatan di tengah permainan, halaman Kitab Pusaka, pusaka hadiah, pengaturan. Terbuka dari tengah, tertutup lagi saat selesai |
 | Gerbang kerajaan (paduraksa, candi bentar) | Batas yang dilewati sebelum masuk keraton | Layar pembuka: pintunya tertutup selama gim dimuat, dan terbuka saat gim siap dimainkan |
-| Kipas dengan kayon di tengahnya | Kayon menandai pergantian adegan. Kipas dibuka dan dilipat dengan satu gerakan tangan | Peralihan antar layar dan masuk babak: kipas terbuka menutup layar, lalu melipat ke samping dan hilang |
+| Kipas dengan kayon di tengahnya | Kayon menandai pergantian adegan. Kipas dibuka dan dilipat dengan satu gerakan tangan | Layar loading gelap memenuhi tampilan saat berpindah adegan. Menu menerima input lagi sesudah kipas melipat |
 | Lontar dibuka seperti kipas pada satu poros | Lembar yang diikat satu tali bisa disebar untuk memilih | Menu judul. Lembar yang dipilih menonjol keluar dari kipasnya |
 | Gong pada gayor | Gong besar menutup satu putaran lagu gamelan | Layar kemenangan: gong besar memuat gelar, gong kecil memuat syarat yang terpenuhi atau belum |
 | Kota raja di balik hutan | Pusat tiap kisah | Latar judul, Tumapel, dan Jipang |
@@ -96,21 +96,22 @@ Pengecualiannya empat, masing-masing dengan alasan:
 ## Tata letak pertarungan
 
 ```
-[wajah] ====keris====>      VS      <====keris==== [wajah] [jeda]
-        tenaga                               nama
-        pusaka, nyawa   judul babak                     kombo
+[wajah] ====keris====>      VS      <====keris==== [wajah] [pacu] [jeda]
+        pancer, tenaga, nyawa       nama
+        pusaka
+ lontar catatan            judul babak                    kombo
 
 
                   penjaga         lawan
 
- kawung ajian            petunjuk                     pusaka
+ kawung ajian              petunjuk                       pusaka
 ```
 
 - Sepertiga atas untuk keadaan, tengah untuk pertarungan, bawah untuk pilihan. Teks tidak boleh menutupi tubuh tokoh.
 - Pengumuman tidak berpapan. Yang boleh melatari hanya gunungan tembus pandang (46%). Keterbacaan dijaga garis tepi jelaga pada huruf.
 - Satu keterangan tampil di satu tempat. Wajah dan nama lawan sudah ada di panelnya, jadi pengumuman tidak mengulangnya.
 - Garis miring (jajar genjang) adalah bentuk anime yang dipakai: sel tenaga, pita nama, garis judul. Wajik dipakai untuk tingkat kesaktian dan tombol jeda.
-- Layar sentuh: kawung pindah ke kanan atas, di atas tombol serang. Lebar sampai 740: wajah lawan disembunyikan supaya tidak bertabrakan dengan tombol jeda.
+- Di layar sentuh, empat kelopak tersusun dua baris di bawah tombol jeda. Serang ada di kanan bawah, lompat di atasnya, berguling di kirinya, dan ganti pusaka di atas berguling. Petunjuk mengisi ruang di antara tuas dan tombol aksi. Pada lebar arena sampai 740 px, ruang potret lawan dipakai untuk namanya.
 - Tanda VS menempati celah di antara ujung kedua keris selama lawan bernama hidup, jadi tidak memakan tempat baru. V emas milik penjaga, S merah milik lawan. Tanpa alas dan tanpa api.
 - Periksa dengan `(await import('/tools/uji.js')).lawan('demak')`, yang membekukan layar saat VS sudah tampil.
 

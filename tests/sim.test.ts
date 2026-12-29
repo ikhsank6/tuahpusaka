@@ -133,8 +133,42 @@ function keyboard() {
   const target = new EventTarget(), input = new Input(target as Window);
   input.live = true;
   const key = (code: string, down = true) => target.dispatchEvent(Object.assign(new Event(down ? 'keydown' : 'keyup'), { code }));
-  return { key, read: () => input.read() };
+  return { input, key, read: () => input.read() };
 }
+
+test('loading menahan papan ketik dan sentuhan tanpa memutar ulang perintah lama', () => {
+  const { input, key, read } = keyboard();
+  let jeda = 0; input.onPause = () => { jeda++; };
+  key('KeyJ');
+  input.kunci(true);
+  key('Escape'); key('KeyH'); input.press('a1'); input.press('dash'); input.stick(1, 0);
+  assert.deepEqual(read(), idleCmd());
+  assert.equal(jeda, 0);
+  input.kunci(false);
+  assert.deepEqual(read(), idleCmd());
+  key('KeyJ');
+  assert.equal(read().attack, true);
+});
+
+test('tombol gamepad yang ditahan saat loading tidak mengaktifkan menu sesudahnya', () => {
+  const { input } = keyboard(); input.live = false;
+  const buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: i === 0 || i === 2 }));
+  let pilih = 0; input.onMenu = () => { pilih++; input.kunci(true); };
+  const asal = Object.getOwnPropertyDescriptor(navigator, 'getGamepads');
+  try {
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ connected: true, buttons, axes: [] }] });
+    input.poll();
+    assert.equal(pilih, 1, 'tombol kedua ditekan setelah tombol pertama membuka loading');
+    input.kunci(false); input.poll();
+    assert.equal(pilih, 1);
+    buttons[0]!.pressed = buttons[2]!.pressed = false; input.poll();
+    buttons[2]!.pressed = true; input.poll();
+    assert.equal(pilih, 2);
+  } finally {
+    if (asal) Object.defineProperty(navigator, 'getGamepads', asal);
+    else Reflect.deleteProperty(navigator, 'getGamepads');
+  }
+});
 
 test('H dan W + J mengangkat musuh tanpa membuat pemain melompat', () => {
   for (const modifier of ['KeyW', 'ArrowUp', '']) {

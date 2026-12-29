@@ -168,7 +168,7 @@ function hint(): string {
 
 input.onPause = () => { if (mode === 'play' && !w.over) { go('pause'); ui.set('jeda'); } else if (mode === 'talk') host.skip(); else if (ui.top === 'peti') ui.terusPeti(); else if (ui.top === 'penobatan') ui.terusNobat(); else if (ui.back()) { /* kembali satu layar */ } else if (mode === 'pause') go('play'); };
 input.onMute = () => { store.settings.muted = !store.settings.muted; apply(); persist(); const b = document.querySelector<HTMLInputElement>('#atur [name=muted]'); if (b) b.checked = store.settings.muted; };
-addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { input.device = 'touch'; if (mode === 'play') ui.play(true); } void snd.unlock(); }, { capture: true }); addEventListener('keydown', () => { void snd.unlock(); });
+addEventListener('pointerdown', (e) => { if (ui.beralih) return; if (e.pointerType === 'touch') { input.device = 'touch'; if (mode === 'play') ui.play(true); } void snd.unlock(); }, { capture: true }); addEventListener('keydown', () => { void snd.unlock(); });
 addEventListener('pointerup', e => { if (e.pointerType === 'touch') void snd.unlock(); });
 document.addEventListener('visibilitychange', () => { snd.sleep(document.hidden); if (document.hidden && mode === 'play') input.onPause(); });
 
@@ -177,14 +177,14 @@ function layout() {
   ukur(); if (layar.pembuka) return; const { W, H } = layar; let x = 0, cw = W; if (W / H > 2.6) { cw = Math.round(H * 2.6); x = (W - cw) >> 1; } // hanya monitor sangat lebar yang disisakan tepinya
   Object.assign(canvas.style, { left: `${x}px`, top: '0', width: `${cw}px`, height: `${H}px` }); ui.layout(x, 0, cw, H); R.view = Math.min(1, cw / (H * VW / VH)); if (R.resize(Math.max(cw, H * VW / VH) * Math.min(devicePixelRatio, 2) * quality)) R.rebuild(w);
 }
-let rt = 0; addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) void layarPenuh(!penuh()); }); document.addEventListener('fullscreenchange', () => { const b = document.querySelector<HTMLInputElement>('#atur [name=penuh]'); if (b) b.checked = penuh(); layout(); });
+let rt = 0; addEventListener('keydown', (e) => { if (!ui.beralih && !layar.pembuka && e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) void layarPenuh(!penuh()); }); document.addEventListener('fullscreenchange', () => { const b = document.querySelector<HTMLInputElement>('#atur [name=penuh]'); if (b) b.checked = penuh(); layout(); });
 addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(layout, 120); });
 
 let prev = 0, slowN = 0;
 function frame(now: number) {
   requestAnimationFrame(frame); const raw = (now - prev) / 1000, dt = Math.min(0.05, raw); prev = now; input.poll();
   if (raw < 0.2) slowN = raw > 0.024 ? slowN + 1 : Math.max(0, slowN - 0.5); if (slowN > 90 && quality > 0.6) { slowN = 0; quality -= 0.2; layout(); }
-  if (mode === 'play') {
+  if (mode === 'play' && !ui.beralih) {
     acc += dt;
     // Baca tombol sekali per langkah agar ketukan tidak hilang pada layar di atas 120 Hz.
     while (acc >= 1 / 120 && mode === 'play') {
@@ -199,7 +199,7 @@ function frame(now: number) {
 
 /** Pembuka: gerbang kerajaan tertutup selama memuat, terbuka ketika siap, lalu menunggu sentuhan atau tombol apa pun. */
 async function boot() {
-  layar.pembuka = true; kunciZoom(); ukur(); if (SENTUH) input.device = 'touch'; ui.set('muat'); apply(); let siap = false, masuk = () => {}; const ditekan = new Promise<void>((r) => { masuk = r; }), lompat = () => { if (!siap) return; void snd.unlock(); if (SENTUH) void layarPenuh(); masuk(); };
+  layar.pembuka = true; input.kunci(true); kunciZoom(); ukur(); if (SENTUH) input.device = 'touch'; ui.set('muat'); apply(); let siap = false, masuk = () => {}; const ditekan = new Promise<void>((r) => { masuk = r; }), lompat = (e: Event) => { if (!siap || (e instanceof KeyboardEvent && e.repeat)) return; void snd.unlock(); if (SENTUH) void layarPenuh(); masuk(); };
   addEventListener('pointerup', lompat); addEventListener('keydown', lompat); await Promise.all([document.fonts.load('40px "Reggae One"', 'Tuah'), document.fonts.load('600 40px "Noto Sans Javanese"', 'ꦠꦸꦮꦃ'), document.fonts.load('700 20px "Alegreya Sans"')]);
   const mulai = performance.now(), gambar = () => { if (ui.top !== 'muat') return; const t = calm ? 9 : (performance.now() - mulai) / 1000; ui.pembuka(t, siap); ui.logo(Math.min(1, Math.max(0, (t - 1.1) / 1.7))); requestAnimationFrame(gambar); }; gambar();
   await Promise.all([document.fonts.load('20px "Alegreya Sans"'), document.fonts.load('500 20px "Alegreya"'), document.fonts.load('italic 500 20px "Alegreya"'), document.fonts.load('15px "Noto Sans Kawi"', String.fromCodePoint(0x11f31)), snd.load(import.meta.env.BASE_URL, (n, all) => ui.loading(`Memuat suara, ${n} dari ${all}`)), snd.daftarSuara(import.meta.env.BASE_URL), new Promise((r) => setTimeout(r, calm ? 0 : 2900))]);
