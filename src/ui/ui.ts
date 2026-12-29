@@ -156,7 +156,7 @@ export class UI {
       <nav class="indeksKitab" aria-label="Daftar isi Kitab Pusaka">
         <header class="judulKitab">
           <h2>Kitab Pusaka</h2>
-          <button class="balik" data-a="kembali"><i aria-hidden="true"></i>Kembali</button>
+          <button class="balik" data-a="kembali">Kembali</button>
         </header>
         <div class="pilah" role="group" aria-label="Bagian kitab">
           ${BAGIAN.map((b) => `<button data-a="pilah" data-id="${b}" aria-controls="daftarKitab">${b}</button>`).join('')}

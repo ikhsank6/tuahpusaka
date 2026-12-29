@@ -92,6 +92,11 @@ input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
 .dalam > .cakep { width: 100%; align-self: center; } .dalam > .serat { margin: 15px 18px 15px 0; } .dalam.satu > .serat { margin-right: 0; }
 .papan:has(.balik) { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-right: 16px; }
 .balik { flex: none; min-height: 50px; padding: 4px 20px; font-size: 19px; font-weight: 700; color: var(--jelaga); background: var(--lontar2); border: 2px solid var(--jelaga); border-radius: 2px 5px 4px 2px; } .balik:hover, .balik:focus-visible { background: var(--lontar); }
+/* Semua tombol Kembali berbentuk sama dengan yang di layar pilih (.kaki .lempir): papan berujung runcing ke arah pulang. */
+.balik[data-a=kembali] { --ujung: polygon(0 50%, 26px 0, 100% 0, 100% 100%, 26px 100%); position: relative; isolation: isolate; min-height: 48px; padding: 4px 14px 4px 34px; font: 400 20px/1 var(--judul); text-align: center; white-space: nowrap; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.balik[data-a=kembali]::before, .balik[data-a=kembali]::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--ujung); }
+.balik[data-a=kembali]::before { inset: -3px -4px; background: var(--tepiTombol, var(--jelaga)); } .balik[data-a=kembali]::after { background: repeating-linear-gradient(0deg, transparent 0 5px, rgba(90,52,19,.13) 5px 6px), var(--lontar2); }
+.balik[data-a=kembali]:is(:hover, :focus-visible) { --tepiTombol: #fff6dc; background: none; outline: 0; transform: translateX(-6px); } .balik[data-a=kembali]:active { transform: scale(.96); }
 .lembaran .lempir[aria-current=true] { box-shadow: inset 0 0 0 3px var(--soga); }
 .helai > .halaman { width: 100%; } .halaman p { max-width: 62ch; font: 500 20px/1.36 "Alegreya", serif; } .halaman p + p { margin-top: 12px; } .halaman b { color: var(--soga); } .halaman .sumber { font-size: 17px; font-style: italic; color: var(--serat); } .halaman h3 { font-size: clamp(28px, 4.4vmin, 42px); } .dasar { display: block; font-weight: 700; color: var(--serat); }
 
@@ -117,8 +122,6 @@ input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
 }
 .judulKitab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 13px; border-bottom: 1px solid #b888515e; }
 .judulKitab h2 { color: #ffdf90; font-size: clamp(24px, calc(var(--lw) * 2.65), 41px); text-wrap: initial; }
-#kitab .balik { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 10px; color: #f6ddb2; background: #27151b70; border: 1px solid #b78956; border-radius: 4px; box-shadow: none; font-size: 15px; line-height: 1; }
-#kitab .balik:is(:hover, :focus-visible) { background: #6b302c; }
 #kitab button i { width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; }
 .pilah { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 14px 0 12px; padding: 4px; border: 1px solid #9e6a474f; border-radius: 5px; background: #1c111ac0; }
 .pilah button { min-height: 40px; padding: 2px 4px; color: #ead0a1; border-radius: 3px; text-align: center; font-size: 17px; font-weight: 700; }
@@ -155,7 +158,7 @@ input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
   border-color: #e8b965;
   box-shadow: inset 3px 0 #ffce74;
 }
-#kitab button:focus-visible { outline: 2px solid #fff2ca; outline-offset: 1px; z-index: 1; }
+#kitab button:focus-visible:not([data-a=kembali]) { outline: 2px solid #fff2ca; outline-offset: 1px; z-index: 1; }
 .navigasiKitab { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: auto; padding-top: 13px; color: #e4c495; }
 .navigasiKitab button { display: grid; place-items: center; width: 44px; height: 42px; border: 1px solid #a87345; border-radius: 4px; }
 .navigasiKitab button[aria-disabled=true] { opacity: .43; cursor: default; }
@@ -207,7 +210,6 @@ input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
 :where(.pendek, .mungil) #kitab .indeksKitab { padding: 8px 10px; }
 :where(.pendek, .mungil) .judulKitab { padding-bottom: 5px; }
 :where(.pendek, .mungil) .judulKitab h2 { font-size: clamp(17px, calc(var(--lw) * 2.9), 27px); }
-:where(.pendek, .mungil) #kitab .balik { min-height: 40px; padding-inline: 6px; font-size: 13px; }
 :where(.pendek, .mungil) .pilah { margin: 5px 0; padding: 2px; }
 :where(.pendek, .mungil) .pilah button { font-size: 14px; }
 :where(.pendek, .mungil) #kitab .daftar .lempir { padding: 2px 7px; font-size: 14px; }
@@ -468,6 +470,7 @@ kbd { display: inline-block; min-width: 30px; padding: 4px 8px; font: 700 17px/1
   #dialog canvas { --w: calc(var(--u) * 404); }
   #akhir { --px: calc(var(--wira) + var(--g) * 212); --py: 45%; padding-top: calc(var(--g) * 108); } #akhir .ageng { width: calc(var(--g) * 350); height: calc(var(--g) * 350); } #akhir .gelar { left: calc(var(--wira) + var(--g) * 218); width: calc(var(--g) * 372); height: calc(var(--g) * 180); } #akhir .ket { left: 34%; width: calc(var(--lw) * 20.6); line-height: 1.16; } .hasil { width: calc(var(--lw) * 50); gap: calc(var(--g) * 14); }
   .kempul .gong { width: calc(var(--g) * 112); margin-bottom: 0; } .kempul dd { height: calc(var(--g) * 112); }
+  .balik[data-a=kembali] { --ujung: polygon(0 50%, 18px 0, 100% 0, 100% 100%, 18px 100%); min-height: 46px; font-size: 18px; padding: 4px 10px 4px 26px; }
 }
 /* ponsel terkecil, sekelas 667 x 375 */
 :where(.mungil) {
@@ -476,6 +479,7 @@ kbd { display: inline-block; min-width: 30px; padding: 4px 8px; font: 700 17px/1
   .halaman :is(p, li) { font-size: 14.5px; line-height: 1.22; } .halaman .sumber { font-size: 13.5px; } .halaman h3 { font-size: 20px; } .helai { padding: 8px 36px 10px 22px; }
   .gerak { gap: 0 12px; } .gerak > div { min-height: 40px; } .gerak :is(dt, dd) { font-size: 14px; } .gerak .ik { width: 28px; height: 28px; }
   #pilih h2 { font-size: 20px; left: 20px; } #pilih .kanan { width: max(calc(var(--lw) * 44), 296px); right: max(16px, var(--aman-right)); } #pilih .panggung span { font-size: 20px; } #pilih .panggung label:has(:focus-visible) span { padding: 7px 4px 9px; margin-bottom: -9px; } #pilih .babak .jawa { font-size: 18px; } #pilih .babak em { margin-top: 3px; } #pilih .babak em canvas { width: 50px; height: 19px; } #pilih .panggung label { width: 13%; } #pilih .panggung label:nth-of-type(1) { left: 1.5%; } #pilih .panggung label:nth-of-type(2) { left: 14.5%; } #pilih .panggung label:nth-of-type(3) { left: 27.5%; }
+  .balik[data-a=kembali] { --ujung: polygon(0 50%, 16px 0, 100% 0, 100% 100%, 16px 100%); font-size: 16px; padding: 4px 8px 4px 20px; }
 }
 /* Ponsel ceper: kombo dan judul babak berhenti di atas tombol serang; dada tokoh turun ke balik lontar supaya mahkotanya utuh. */
 .ceper .pakai-sentuh .kombo { top: 68px; width: auto; display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; column-gap: 2px; } .ceper .pakai-sentuh .kombo[hidden] { display: none; }
