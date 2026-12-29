@@ -36,7 +36,7 @@ button.lempir:hover, .lempir:focus-visible, .lempir:has(input[type=radio]:checke
 .kepeng { position: absolute; left: calc(var(--lubang) - 20px); bottom: 0; width: 40px; height: 74px; }
 
 /* ── pembuka: pulau sebagai kulit wayang, kerajaan sebagai tatahan yang tembus cahaya ── */
-#muat { padding: 0; overflow: hidden; background: #100822; } #muat .adegan { position: absolute; inset: 0; width: 100%; height: 100%; }
+#muat { --g: min(calc(var(--lw) * .078125), calc(var(--lh) * .13889)); padding: 0; overflow: hidden; background: #100822; } #muat .adegan { position: absolute; inset: 0; width: 100%; height: 100%; }
 #muat .logo { position: absolute; left: 50%; top: calc(var(--lh) * 2.4 + var(--aman-top)); translate: -50% 0; width: min(calc(var(--lh) * 76), calc(var(--lw) * 60)); aspect-ratio: 1080 / 484; } .tegak #muat .logo { top: calc(var(--lh) * 5 + var(--aman-top)); width: calc(var(--lw) * 94); }
 #muat p { position: absolute; inset: auto 0 calc(var(--lh) * 4.4 + var(--aman-bottom)); text-align: center; font-size: max(17px, calc(var(--lh) * 2.7)); line-height: 1.2; color: #f3dfb4; -webkit-text-stroke: 7px var(--jelaga); paint-order: stroke fill; } #muat p.siap { font-family: var(--judul); font-size: max(20px, calc(var(--lh) * 3.6)); color: #fff1c6; } .tegak #muat p { font-size: 17px; } .tegak #muat p.siap { font-size: 23px; }
 .kelir { background: radial-gradient(ellipse 74% 82% at 50% 40%, #f7d588 0, #e3a24c 42%, #a4582a 78%, #5c2a1c 100%); }
@@ -68,7 +68,7 @@ button.lempir:hover, .lempir:focus-visible, .lempir:has(input[type=radio]:checke
 .versi { position: absolute; right: max(calc(var(--g) * 26), var(--aman-right)); top: max(calc(var(--g) * 20), var(--aman-top)); margin: 0; font: 600 max(14px, calc(var(--g) * 19))/1 var(--teks); font-variant-numeric: tabular-nums; pointer-events: none; }
 @keyframes kipas { from { rotate: 0deg; opacity: 0; } }
 /* Di layar yang ceper menu memenuhi tinggi kolom kiri, jadi judulnya pindah ke langit di kanan atas. */
-.ceper .namaWira { width: calc(var(--g) * 350); bottom: max(12px, var(--aman-bottom)); } .ceper #judul h1 { left: auto; right: max(14px, var(--aman-right)); } .ceper #judul { --lebarLogo: min(250px, calc(var(--lh) * 72), calc(var(--lw) * 40)); } .ceper #judul .logo { width: var(--lebarLogo); } .ceper .versi { right: max(20px, calc(var(--aman-right) + 6px)); top: calc(max(calc(var(--g) * 22), var(--aman-top)) + var(--lebarLogo) * .448 + 4px); }
+.ceper .namaWira { width: calc(var(--g) * 350); bottom: max(12px, var(--aman-bottom)); } .ceper #judul h1 { left: auto; right: max(14px, var(--aman-right)); } .ceper #judul { --lebarLogo: min(250px, calc(var(--lh) * 72), calc(var(--lw) * 40)); } .ceper #judul .logo { width: var(--lebarLogo); } .ceper #judul .versi { right: max(20px, calc(var(--aman-right) + 6px)); top: calc(max(calc(var(--g) * 22), var(--aman-top)) + var(--lebarLogo) * .448 + 4px); }
 
 /* ── pilih: panggung kelir ── */
 #pilih { padding: 0; overflow: hidden; background: #5c2a1c; }
