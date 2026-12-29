@@ -294,6 +294,25 @@ export function headPenangsang(ctx: C2, o: HeadOpts) {
 }
 
 
+/** Prabu Arga Wisesa, tokoh karangan: raja tua berkumis dan berjanggut kelabu, berikat kepala nila tinggi dengan daun lontar emas. */
+export function headArga(ctx: C2, o: HeadOpts) {
+  const skin = mat('#d3a07a', '#8a574a'), hair = mat('#b9b6c8', '#6a6684'), kain = mat('#4a52a8', '#1e2154'), gold = mat('#ffe08a', '#b3701f');
+  cel(ctx, P('M-30,-30 C-52,-18 -54,18 -44,40 C-40,56 -48,68 -60,76 C-34,80 -20,62 -20,40 L-14,-20Z'), hair, 2.8, -5, -5);
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 8, 2, 9.4, 6, '#6a78e0', o, true, 0.85); eye(ctx, 33, 1, 6.4, 5.8, '#6a78e0', o, false, 0.85);
+  brow(ctx, -8, -12, 18, -6, 5.6, '#8f8ba6'); brow(ctx, 25, -6, 44, -12, 5.2, '#8f8ba6');
+  mouth(ctx, 26, 35, o, 7);
+  // kumis menjuntai dan janggut runcing
+  cel(ctx, P('M27,24 C18,18 6,22 0,36 C2,48 -2,54 -6,56 C6,52 12,44 14,34 C18,30 23,29 27,29 C34,30 40,31 44,36 C46,44 50,50 56,52 C52,46 52,38 49,32 C44,22 34,18 27,24Z'), hair, 2, -2, -2);
+  cel(ctx, P('M12,42 C20,40 34,40 42,42 C42,56 36,72 27,84 C18,72 12,56 12,42Z'), hair, 2.4, -3, -3);
+  // ikat kepala nila berlipat, dengan bilah lontar emas berdiri di depannya
+  cel(ctx, P('M-30,-30 C-36,-66 -8,-84 16,-82 C40,-78 50,-56 47,-30 C24,-42 -6,-42 -30,-30Z'), kain, 2.8, -7, -5);
+  cel(ctx, P('M-24,-60 C-34,-78 -44,-84 -56,-84 C-50,-70 -42,-58 -28,-50Z'), kain, 2.4, -3, -3);
+  for (const [x, a] of [[-6, -0.34], [8, 0], [22, 0.34]] as const) { ctx.save(); ctx.translate(x, -66); ctx.rotate(a); cel(ctx, P('M-5,0 L-5,-30 Q0,-40 5,-30 L5,0Z'), gold, 2, -2, -2); ctx.restore(); }
+  cel(ctx, P('M-34,-30 C-10,-48 26,-48 49,-32 L47,-20 C24,-34 -10,-34 -32,-18Z'), gold, 2.6, -5, -4);
+  if (!isOverride()) { ctx.fillStyle = '#2b2f6e'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(-16 + i * 13, -34 - Math.sin(i / 4 * Math.PI) * 5, 2.2, 0, TAU); ctx.fill(); } }
+}
+
 /** Prabu Siliwangi: mahkota emas bersusun dengan sayap di kedua sisi, terinspirasi mahkota Binokasih. */
 export function headSiliwangi(ctx: C2, o: HeadOpts) {
   const skin = mat('#d9a271', '#8f5a48'), hair = mat('#3a3542', '#121019'), gold = mat('#ffe08a', '#b3701f'), jade = mat('#5fd0a8', '#1c6a5a');

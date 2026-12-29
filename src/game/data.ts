@@ -5,11 +5,11 @@ export const PENJAGA = { panji: 'Panji', anjani: 'Anjani', jaka: 'Jaka' } as con
 export type HeroId = keyof typeof PENJAGA;
 export const HEROES = Object.keys(PENJAGA) as HeroId[];
 
-export type AjianId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
+export type AjianId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
 export type EnemyKind = 'begal' | 'begal2' | 'pamor' | 'turangga' | 'prajurit' | 'banaspati' | 'rontek' | 'maung' | 'bhayangkara' | 'buaya' | 'tartar' | 'pemanah' | 'pengging' | 'jin' | 'serdadu' | 'bedil' | 'prajuritchola' | 'pemanahchola' | 'hulubalang' | 'semut' | 'prajuritdaha' | Bos;
-export type Bos = 'bandung' | 'chola' | 'arok' | 'kertajaya' | 'ikemese' | 'beraim' | 'gajahmada' | 'siliwangi' | 'kiansantang' | 'kapitan' | 'bledheg' | 'penangsang' | 'sutawijaya' | 'lampir' | 'cengkar';
+export type Bos = 'bandung' | 'chola' | 'arok' | 'kertajaya' | 'ikemese' | 'beraim' | 'gajahmada' | 'siliwangi' | 'kiansantang' | 'arga' | 'kapitan' | 'bledheg' | 'penangsang' | 'sutawijaya' | 'lampir' | 'cengkar';
 /** Pusaka yang direbut dari tiap tokoh. */
-export const HADIAH: Record<Bos, PusakaId> = { bandung: 'gada', chola: 'cakra', arok: 'gandring', kertajaya: 'candrasa', ikemese: 'trisula', beraim: 'rencong', gajahmada: 'palapa', siliwangi: 'kujang', kiansantang: 'kaboa', kapitan: 'nagasasra', bledheg: 'bende', penangsang: 'kober', sutawijaya: 'plered', lampir: 'pecut', cengkar: 'mahkota' };
+export const HADIAH: Record<Bos, PusakaId> = { bandung: 'gada', chola: 'cakra', arok: 'gandring', kertajaya: 'candrasa', ikemese: 'trisula', beraim: 'rencong', gajahmada: 'palapa', siliwangi: 'kujang', kiansantang: 'kaboa', arga: 'sabdawesi', kapitan: 'nagasasra', bledheg: 'bende', penangsang: 'kober', sutawijaya: 'plered', lampir: 'pecut', cengkar: 'mahkota' };
 /** Pusaka yang dikenakan, bukan digenggam: tidak ikut urutan ganti senjata. */
 export const DIKENAKAN: ReadonlySet<PusakaId> = new Set<PusakaId>(['mahkota']);
 /** Gelar bagi yang mengalahkan Prabu Dewata Cengkar. */
@@ -17,7 +17,7 @@ export const GELAR = 'Sakti Mandraguna';
 /** Pusaka terakhir yang bisa digenggam. */
 export const genggaman = (punya: readonly PusakaId[]): PusakaId => punya.filter((q) => !DIKENAKAN.has(q)).at(-1) ?? 'lurus';
 /** Ajian yang ikut berpindah tangan: ajian yang tadi dipakai tokoh itu melawanmu. Prabu Dewata Cengkar tidak punya ilmu, hanya lapar. */
-export const WARISAN: Partial<Record<Bos, AjianId>> = { bandung: 13, chola: 15, arok: 5, ikemese: 12, beraim: 16, gajahmada: 4, siliwangi: 6, kapitan: 14, bledheg: 17, penangsang: 9, sutawijaya: 11 };
+export const WARISAN: Partial<Record<Bos, AjianId>> = { bandung: 13, chola: 15, arok: 5, ikemese: 12, beraim: 16, gajahmada: 4, siliwangi: 6, kiansantang: 18, arga: 19, kapitan: 14, bledheg: 17, penangsang: 9, sutawijaya: 11 };
 /** Semua tokoh, menurut urutan ceritanya. */
 export const TOKOH = Object.keys(HADIAH) as Bos[];
 /** Punggawa: lawan bernama di tengah babak. Lebih liat, tidak mudah goyah, lebih rapat menyerang, dan menjaga satu ajian. */
@@ -65,14 +65,23 @@ export const WAJA = { sisa: 0.25, balas: 14 };
 /** Ajian Balasewu: tiga barisan prajurit bayangan yang menerjang beruntun. */
 /** Bledek Sewu: tiap gelombang, `n` petir menjalar ke kanan dan kiri. Gelombang kedua mengisi celah yang pertama. Satu lawan kena sekali per gelombang. */
 export const BLEDEKSEWU = { gelombang: 2, n: 6, awal: 80, langkah: 130, jeda: 0.08, selang: 0.34, dmg: 22, jari: 85 };
+/** Petir Siliwangi: `sambaran` loncatan beruntun. Yang pertama mencari sejauh `awal`, berikutnya sejauh `loncat` dari lawan terakhir.
+ *  Tiap loncatan melemah `luruh`, dan satu lawan paling banyak kena `ulang` kali. */
+export const PETIRSILI = { sambaran: 5, jeda: 0.15, awal: 620, loncat: 470, dmg: 40, luruh: 3, ulang: 2 };
+/** Sabda Aksara: pusaran sejauh `jauh` di depan menyeret lawan biasa dalam `jari` sebanyak `tarikan` kali, lalu meledak. */
+export const SABDA = { jauh: 250, jari: 340, tarikan: 18, selang: 0.05, seret: 26, luka: 4, dmg: 38 };
+/** Sabda Aksara milik Prabu Arga Wisesa: berpusar `lama` detik, menyeret pemain secepat `tarik`, lalu meledak selebar `ledak`. */
+export const SABDABOS = { ancang: 0.45, lama: 1.05, jari: 400, tarik: 120, ledak: 140, dmg: 16 };
+/** Pedang Sabdawesi: aksara yang ditorehkan tebasan berat meledak sesudah `tunda` detik. */
+export const TOREH = { tunda: 0.6, dmg: 16 };
 export const BALASEWU = { barisan: 3, jeda: 0.3, laju: 640, dmg: 18, lebar: 130 };
-/** Musuh menguat tiap babak, seiring naiknya kesaktian pemain. */
-export const TANGGUH = { hp: 0.11, dmg: 0.12, sigap: 0.06 };
+/** Kenaikan per babak, mengikuti kesaktian yang diraih sepanjang cerita. */
+export const TANGGUH = { hp: 0.09, hpTokoh: 0.012, dmg: 0.105, sigap: 0.024, napasTokoh: 0.016, poiseTokoh: 0.042 };
 /** Negeri yang disebut dalam sumpah Gajah Mada menurut Pararaton; tiap nama satu tombak. */
 export const NEGERI = ['Gurun', 'Seran', 'Tanjungpura', 'Haru', 'Pahang', 'Dompo', 'Bali', 'Sunda', 'Palembang', 'Tumasik'] as const;
-/** Tokoh yang ditebas beruntun akan menangkis lalu membalas. `kesal`: jumlah tebasan sebelum ia menangkis, di atas dan di bawah separuh nyawa.
+/** Tokoh yang ditebas beruntun akan menangkis lalu membalas. `kesal`: ambang tebasan sebelum dan sesudah berganti fase.
  *  `tegar`: tambahan keseimbangannya tiap kali pernah dipatahkan. */
-export const TANGKIS = { kesal: [7, 5], lama: 0.8, balas: 0.22, tegar: 0.35 } as const;
+export const TANGKIS = { kesal: [7, 5], sigap: 0.16, reda: 0.65, lama: 0.8, balas: 0.26, dmg: 0.035, tegar: 0.35 } as const;
 /** [belakang, atas, depan, bawah] relatif kaki tokoh, x positif = arah hadap */
 export type Box = readonly [number, number, number, number];
 
@@ -113,6 +122,7 @@ export const PUSAKA: Record<PusakaId, { name: string; dmg: number; speed: number
   lurus: { name: 'Keris Tanpa Nama', dmg: 1, speed: 1, reach: 0.96, color: '#dfe8f2', core: '#ffffff', desc: 'Keris biasa tanpa riwayat. Cukup tajam untuk merebut pusaka pertamamu.' },
   kujang: { name: 'Kujang Kembar Siliwangi', dmg: 0.9, speed: 1.12, reach: 0.95, color: '#ffe2a0', core: '#ffffff', desc: 'Sepasang bilah putih dan hitam. Putih mengumpulkan tenaga, hitam melukai lebih dalam. Tebasan penutup memanggil maung bodas.' },
   kaboa: { name: 'Tongkat Kaboa', dmg: 1.02, speed: 0.96, reach: 1.28, color: '#9fd86a', core: '#f4ffe0', desc: 'Tongkat kayu kaboa dari Sancang. Tebasan beratnya menumbuhkan akar yang mengikat lawan.' },
+  sabdawesi: { name: 'Pedang Sabdawesi', dmg: 1.04, speed: 1.02, reach: 1.06, color: '#8f9dff', core: '#eef0ff', desc: 'Pedang lurus berukir aksara. Tebasan beratnya menorehkan satu huruf di tubuh lawan, yang meledak sesaat kemudian.' },
   bende: { name: 'Bende Kiai Becak', dmg: 1.06, speed: 0.94, reach: 0.96, color: '#ffc24a', core: '#fff6d0', desc: 'Bende peninggalan Ki Ageng Sela. Tebasan beratnya membunyikannya, dan gaungnya menyapu ke dua sisi.' },
   candrasa: { name: 'Candrasa Panjalu', dmg: 1.1, speed: 0.94, reach: 1.02, color: '#f08a5d', core: '#ffe9d8', desc: 'Kapak bulan sabit dari sanggar pemujaan Daha. Tebasan beratnya menggentarkan lawan di sekeliling sasaran.' },
   cakra: { name: 'Cakra Ratna', dmg: 1.04, speed: 1.04, reach: 0.95, color: '#ff4d6a', core: '#fff0d0', desc: 'Roda bermata delapan. Tiap tebasan berat melemparnya, dan ia pulang sambil melukai sekali lagi.' },
@@ -130,12 +140,14 @@ export const PACU = { name: 'Pacu Kuda', cost: 40, duration: 4, speed: 620 };
 /** Perisai Gajah Mada: berapa detik ia pulih sesudah menahan satu pukulan. */
 export const TAMENG = 8;
 export const SHIELD_DURATION = 5.5;
+/** Jeda bersama Lembu Sekilan, Dasendria, dan Tameng Waja setelah efeknya habis. */
+export const JEDA_PELINDUNG = 3;
 /** Berapa kali Pancasona membangkitkan dalam satu percobaan, dan nyawa yang kembali. */
 export const PANCASONA = { kali: 1, hp: 55 };
 /** Satu kendi ramuan menunggu di jalan menuju tokoh, `jarak` langkah sebelum gelanggangnya. */
 export const RAMUAN = { hp: 50, jarak: 330 };
 /** Kesaktian naik satu tingkat tiap tokoh yang baru dikalahkan. Angkanya berlaku per tingkat: nyawa penuh, tajam serangan, isi tenaga, dan lama ajian pelindung. */
-export const SAKTI = { nyawa: 10, tebasan: 0.06, tenaga: 0.15, lama: 0.12 };
+export const SAKTI = { nyawa: 10, tebasan: 0.06, tenaga: 0.15, lama: 0.08 };
 /** Nyawa penuh penjaga sebelum satu tokoh pun dikalahkan. */
 export const NYAWA = 100;
 export interface Kenaikan { nama: string; satuan: '' | '%'; tambah: number; dari: number; jadi: number; /** nilainya bila semua tokoh sudah dikalahkan */ puncak: number }
@@ -145,11 +157,12 @@ export const kenaikan = (tingkat: number): Kenaikan[] => ([['Nyawa', NYAWA, SAKT
 export interface Ajian {
   name: string; cost: number; color: string; clip: string; /** saat tenaga dilepas */ at: number; /** saat penjaga boleh bergerak lagi */ lama: number; hint: string;
   /** bisa dirapal di udara */ udara?: boolean; /** kecepatan pose terhadap rapalan */ tempo?: number; /** dunia berhenti untuk seruannya */ pamungkas?: boolean;
+  /** Berbagi jeda dengan ajian pelindung lain. */ pelindung?: true;
 }
 export const AJIAN: Record<AjianId, Ajian> = {
   1: { name: 'Segara Geni', cost: 25, color: '#ff771d', clip: 'castGround', at: 0.31, lama: 0.55, hint: 'Lautan api menjalar di tanah' },
   2: { name: 'Brajamusti', cost: 20, color: '#ffc02e', clip: 'castPalm', at: 0.29, lama: 0.5, hint: 'Hantaman telapak, meremukkan pertahanan' },
-  3: { name: 'Lembu Sekilan', cost: 30, color: '#ffd873', clip: 'castGuard', at: 0.3, lama: 0.5, udara: true, hint: 'Serangan berhenti sejengkal dari badan' },
+  3: { name: 'Lembu Sekilan', cost: 30, color: '#ffd873', clip: 'castGuard', at: 0.3, lama: 0.5, udara: true, pelindung: true, hint: 'Serangan berhenti sejengkal dari badan' },
   4: { name: 'Gelap Ngampar', cost: 100, color: '#80bfff', clip: 'castSky', at: 0.76, lama: 1.35, pamungkas: true, hint: 'Petir menyambar seluruh gelanggang' },
   5: { name: 'Rengkah Gunung', cost: 45, color: '#d98a4a', clip: 'castGround', at: 0.55, lama: 0.95, tempo: 0.56, hint: 'Tanah merekah ke depan. Buyar bila kau kena pukul' },
   6: { name: 'Halimun', cost: 35, color: '#b9d4dc', clip: 'castGuard', at: 0.3, lama: 0.45, udara: true, hint: 'Musuh kehilangan jejakmu. Tebasan pertama dari kabut lebih dalam' },
@@ -157,13 +170,15 @@ export const AJIAN: Record<AjianId, Ajian> = {
   8: { name: 'Lebur Saketi', cost: 60, color: '#ff5f8f', clip: 'castSky', at: 0.5, lama: 0.9, tempo: 1.54, hint: 'Ledakan ke segala arah, serangan musuh ikut lenyap' },
   9: { name: 'Ngrogoh Sukma', cost: 45, color: '#8fe6ff', clip: 'castGuard', at: 0.3, lama: 0.5, udara: true, hint: 'Sukma keluar dari raga dan mengulang tebasanmu' },
   10: { name: 'Aji Gineng', cost: 40, color: '#c8e06a', clip: 'castGround', at: 0.31, lama: 0.55, hint: 'Tiga maung menerjang, binatang musuh menjadi tenang' },
-  11: { name: 'Dasendria', cost: 100, color: '#e9b8ff', clip: 'castGuard', at: 0.3, lama: 0.5, pamungkas: true, hint: 'Sepuluh indra menyatu, dunia melambat untukmu' },
+  11: { name: 'Dasendria', cost: 100, color: '#e9b8ff', clip: 'castGuard', at: 0.3, lama: 0.5, pamungkas: true, pelindung: true, hint: 'Sepuluh indra menyatu, dunia melambat untukmu' },
   12: { name: 'Bayu Bajra', cost: 35, color: '#b4f4ea', clip: 'castPalm', at: 0.29, lama: 0.55, udara: true, hint: 'Pusaran angin mengangkat musuh dan membalikkan panah' },
   13: { name: 'Balasewu', cost: 60, color: '#ffc27a', clip: 'castSky', at: 0.5, lama: 0.9, tempo: 1.54, hint: 'Seribu bala bayangan menerjang dalam tiga barisan' },
-  14: { name: 'Tameng Waja', cost: 45, color: '#b9d8ff', clip: 'castGuard', at: 0.3, lama: 0.5, udara: true, hint: 'Badan sekeras baja: tak goyah, peluru mental, pemukulnya terluka' },
+  14: { name: 'Tameng Waja', cost: 45, color: '#b9d8ff', clip: 'castGuard', at: 0.3, lama: 0.5, udara: true, pelindung: true, hint: 'Badan sekeras baja: tak goyah, peluru mental, pemukulnya terluka' },
   15: { name: 'Telaga Batu', cost: 50, color: '#5ee0c8', clip: 'castGround', at: 0.4, lama: 0.8, hint: 'Tujuh naga menyembur, lawan yang basah terikat sumpah' },
   16: { name: 'Genta Donya', cost: 55, color: '#f2c14e', clip: 'castSky', at: 0.5, lama: 0.9, tempo: 1.54, hint: 'Genta raksasa jatuh dan berdentang tiga kali, lawan goyah' },
   17: { name: 'Bledek Sewu', cost: 65, color: '#d9c8ff', clip: 'castSky', at: 0.5, lama: 0.9, tempo: 1.54, hint: 'Petir berbaris menjalar ke kanan dan kiri, dua gelombang' },
+  18: { name: 'Petir Siliwangi', cost: 70, color: '#ffd23f', clip: 'castSky', at: 0.5, lama: 0.9, tempo: 1.54, hint: 'Maung petir meloncat dari satu lawan ke lawan berikutnya' },
+  19: { name: 'Sabda Aksara', cost: 60, color: '#8f9dff', clip: 'castPalm', at: 0.35, lama: 0.7, hint: 'Pusaran aksara menyedot lawan ke satu titik, lalu meledak' },
 };
 export const SEMUA_AJIAN = Object.keys(AJIAN).map(Number) as AjianId[];
 /** Berapa detik ajian penguat diri bertahan. */
@@ -248,6 +263,10 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
     { wind: 0.4, windClip: 'windB', clip: 'hitB', dur: 0.26, a0: 0.05, a1: 0.15, box: [20, -174, 292, -114], dmg: 15, kb: 190, lunge: 460 },
     { wind: 0.18, windClip: 'windA', clip: 'hitA', dur: 0.28, a0: 0.05, a1: 0.15, box: [-30, -232, 232, 0], dmg: 15, kb: 190, lunge: 340, arc: arcA(208, 48) },
     { wind: 0.34, windClip: 'windSlam', clip: 'hitSlam', dur: 0.6, a0: 0.09, a1: 0.22, box: [-60, -240, 240, 20], dmg: 21, kb: 470, lunge: 250, heavy: true, arc: { r: 206, from: 262, to: 50, w: 62, cx: 10, cy: -118 } }] },
+  arga: { name: 'Prabu Arga Wisesa', title: 'Raja Parangwesi', hp: 1200, w: 58, h: 232, speed: 222, range: 215, poise: 128, boss: true, rest: 0.68, strikes: [
+    { wind: 0.4, windClip: 'windA', clip: 'hitA', dur: 0.26, a0: 0.05, a1: 0.15, box: [-30, -232, 214, 0], dmg: 15, kb: 180, lunge: 420, arc: arcA(192, 46) },
+    { wind: 0.18, windClip: 'windB', clip: 'hitB', dur: 0.28, a0: 0.05, a1: 0.15, box: [0, -180, 232, -114], dmg: 15, kb: 180, lunge: 540 },
+    { wind: 0.34, windClip: 'windSlam', clip: 'hitSlam', dur: 0.6, a0: 0.09, a1: 0.22, box: [-60, -240, 224, 20], dmg: 21, kb: 460, lunge: 240, heavy: true, arc: { r: 196, from: 262, to: 50, w: 60, cx: 10, cy: -118 } }] },
   bledheg: { name: 'Sang Bledheg', title: 'Petir yang Menjelma', hp: 1440, w: 58, h: 236, speed: 236, range: 240, poise: 130, boss: true, rest: 0.54, strikes: [
     { wind: 0.4, windClip: 'windB', clip: 'hitB', dur: 0.26, a0: 0.05, a1: 0.15, box: [20, -174, 280, -114], dmg: 15, kb: 190, lunge: 480 },
     { wind: 0.18, windClip: 'windA', clip: 'hitA', dur: 0.28, a0: 0.05, a1: 0.15, box: [-30, -232, 222, 0], dmg: 15, kb: 190, lunge: 360, arc: arcA(200, 46) },

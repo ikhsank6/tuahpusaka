@@ -261,13 +261,13 @@ test('tiap bos memberi pusaka miliknya, dan pusaka itu terbawa ke babak berikutn
     kalahkanBos(w); assert.equal(w.over, 'clear'); const h = w.events.find((e) => e.type === 'hadiah'); assert.ok(h && h.type === 'hadiah'); assert.equal(h.pusaka, HADIAH[s.boss.k]); assert.ok(!punya.includes(h.pusaka), `${h.pusaka} sudah dimiliki`);
     assert.ok(!w.keris.includes('lurus'), 'keris biasa disimpan sesudah punya pusaka'); punya = [...w.keris]; dapat.push(h.pusaka); assert.equal(w.keris.includes(h.pusaka), !DIKENAKAN.has(h.pusaka), 'mahkota dikenakan, bukan digenggam');
   }
-  assert.deepEqual(dapat, ['gada', 'cakra', 'gandring', 'candrasa', 'trisula', 'rencong', 'palapa', 'kujang', 'kaboa', 'nagasasra', 'bende', 'kober', 'plered', 'pecut', 'mahkota']); const tamat = new World('gelanggang', undefined, 1, dapat); assert.deepEqual(tamat.keris, punya); assert.equal(tamat.tingkat, TOKOH.length); assert.equal(tamat.p.keris, 'pecut');
+  assert.deepEqual(dapat, ['gada', 'cakra', 'gandring', 'candrasa', 'trisula', 'rencong', 'palapa', 'kujang', 'kaboa', 'sabdawesi', 'nagasasra', 'bende', 'kober', 'plered', 'pecut', 'mahkota']); const tamat = new World('gelanggang', undefined, 1, dapat); assert.deepEqual(tamat.keris, punya); assert.equal(tamat.tingkat, TOKOH.length); assert.equal(tamat.p.keris, 'pecut');
 });
 
 test('tiap tokoh yang baru dikalahkan menaikkan kesaktian, dan kenaikannya terbawa', () => {
   const w = new World('mataram'); assert.equal(w.tingkat, 0); assert.equal(w.p.maxHp, 100); kalahkanBos(w);
   assert.equal(w.tingkat, 1); assert.equal(w.p.maxHp, 100 + SAKTI.nyawa); assert.equal(w.p.keris, 'lurus', 'pusaka baru dipegang sesudah petinya dibuka');
-  assert.deepEqual(kenaikan(1).map((r) => [r.nama, r.dari, r.jadi, r.tambah]), [['Nyawa', 100, 110, 10], ['Serangan', 100, 106, 6], ['Isi tenaga', 100, 115, 15], ['Ajian pelindung', 100, 112, 12]]);
+  assert.deepEqual(kenaikan(1).map((r) => [r.nama, r.dari, r.jadi, r.tambah]), [['Nyawa', 100, 110, 10], ['Serangan', 100, 106, 6], ['Isi tenaga', 100, 115, 15], ['Ajian pelindung', 100, 108, 8]]);
   for (const r of kenaikan(TOKOH.length)) assert.equal(r.jadi, r.puncak);
   const lanjut = new World('sancang', undefined, 1, w.keris); assert.equal(lanjut.tingkat, 1); assert.equal(lanjut.p.hp, 100 + SAKTI.nyawa);
   const ulang = new World('mataram', undefined, 1, w.keris); kalahkanBos(ulang); assert.equal(ulang.tingkat, 1, 'tokoh yang sama tidak menaikkannya dua kali');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Input } from '../src/core/input.ts';
-import { AJIAN, LAMA, MOVES, type AjianId, type EnemyKind } from '../src/game/data.ts';
+import { AJIAN, JEDA_PELINDUNG, LAMA, MOVES, type AjianId, type EnemyKind } from '../src/game/data.ts';
 import { World, idleCmd, type Cmd } from '../src/game/world.ts';
 
 const DT = 1 / 120, diam = idleCmd();
@@ -58,6 +58,25 @@ test('Dasendria memperlambat dunia, bukan pemiliknya', () => {
   const jarak = (dasa: number) => { const w = lapangan(); w.p.dasa = dasa; w.shoot('ember', 300, -500, 400, 0, 9, true, 0); const x = w.p.x; jalan(w, 0.5, () => ({ mx: 1 })); return [w.shots[0]!.x - 300, w.p.x - x] as const; };
   const [a, p] = jarak(0), [b, q] = jarak(LAMA.dasa); assert.ok(b < a * 0.45, 'musuh melambat'); assert.ok(q > p * 0.95, 'pemain tidak');
   const w = lapangan(); w.step(DT, { ...diam, ajian: 11 }); assert.ok(w.cutin > 0); jalan(w, 2.2); assert.ok(w.p.dasa > 0);
+});
+
+test('ajian pelindung berbagi jeda sampai tiga detik setelah efek habis', () => {
+  const w = lapangan();
+  rapal(w, 3, 1);
+  assert.ok(w.p.shield > 0);
+  w.p.energy = 100;
+  rapal(w, 14);
+  assert.equal(w.p.waja, 0);
+  assert.equal(w.p.energy, 100);
+  jalan(w, w.p.shield + JEDA_PELINDUNG - 0.5);
+  assert.equal(w.p.shield, 0);
+  rapal(w, 11);
+  assert.equal(w.cutin, 0);
+  assert.equal(w.p.energy, 100);
+  jalan(w, w.jedaPelindung + DT);
+  rapal(w, 11, 2);
+  assert.ok(w.p.dasa > 0);
+  assert.ok(w.jedaPelindung > w.p.dasa);
 });
 
 test('ajian penguat diri bisa dirapal di udara, yang bertumpu di tanah tidak', () => {

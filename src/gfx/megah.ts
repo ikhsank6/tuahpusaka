@@ -5,6 +5,7 @@ import { arc, kilau, lembu, retak, tanduk } from './ajian.ts';
 import { lempeng } from './ajianSakti.ts';
 import { API_GENI, api } from './api.ts';
 import { glow, type Fx } from './fx.ts';
+import { cakraAksara } from './aksara.ts';
 
 type C2 = CanvasRenderingContext2D;
 type Lantai = (x: number) => number;
@@ -133,6 +134,12 @@ export function megah(fx: Fx, id: AjianId, x: number, y: number, dir: number, la
       bintang(fx, x, y - 10, '#7ff5e2', 1.1); tiang(fx, x, y, '#4fe0cc', 120, 640, 0, 0.8); rekah(fx, x, y, '#7ff5e2', 1.7);
       for (const d of [-1, 1]) fx.burst(22, () => ({ x: x + d * rr(80, 330), y: y - rr(20, 90), vx: d * rr(120, 460), vy: rr(-760, -260), g: 1200, color: R() < 0.5 ? '#ffffff' : '#8ff5e6', size: rr(6, 12), life: rr(0.5, 0.95) }));
       break;
+    case 18: // tanah retak diapit tiang emas; maungnya sendiri datang dari tiap loncatan petir
+      rekah(fx, x, y, '#ffc52e', 1.9); bintang(fx, x, y - 140, '#ffd23f', 1.6); fx.s.zoom = 0.05; for (const d of [-1, 1]) tiang(fx, x + d * 130, y, '#ffd23f', 34, 640, 0.04, 0.6);
+      percik(fx, x, y - 120, 24, '#ffe27a', 980, 220); break;
+    case 19: // cincin aksara berputar di balik punggung
+      rekah(fx, x, y, '#8f9dff', 1.5); bintang(fx, x + dir * 50, y - 120, '#8f9dff', 1.2);
+      sosok(fx, x, y - 130, '#8f9dff', 1.15, (c, _, u) => cakraAksara(c, u, u * 1.15)); percik(fx, x + dir * 60, y - 110, 18, '#c9d0ff', 760, 120); break;
     default: break;
   }
 }

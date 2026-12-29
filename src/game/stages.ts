@@ -1,9 +1,9 @@
 import { HADIAH, WARISAN, type AjianId, type Bos, type EnemyKind } from './data.ts';
 import type { PusakaId } from '../gfx/keris.ts';
 
-export type StageId = 'mataram' | 'sriwijaya' | 'tumapel' | 'kediri' | 'singhasari' | 'pasai' | 'majapahit' | 'sancang' | 'santang' | 'demak' | 'sela' | 'jipang' | 'mentaok' | 'merapi' | 'medang' | 'gelanggang';
+export type StageId = 'mataram' | 'sriwijaya' | 'tumapel' | 'kediri' | 'singhasari' | 'pasai' | 'majapahit' | 'sancang' | 'santang' | 'parangwesi' | 'demak' | 'sela' | 'jipang' | 'mentaok' | 'merapi' | 'medang' | 'gelanggang';
 /** Urutan cerita: tiap babak terbuka sesudah babak sebelumnya tamat. */
-export const URUT: StageId[] = ['mataram', 'sriwijaya', 'tumapel', 'kediri', 'singhasari', 'pasai', 'majapahit', 'sancang', 'santang', 'demak', 'sela', 'jipang', 'mentaok', 'merapi', 'medang', 'gelanggang'];
+export const URUT: StageId[] = ['mataram', 'sriwijaya', 'tumapel', 'kediri', 'singhasari', 'pasai', 'majapahit', 'sancang', 'santang', 'parangwesi', 'demak', 'sela', 'jipang', 'mentaok', 'merapi', 'medang', 'gelanggang'];
 /** `lore` adalah entri kitab yang terbaca saat punggawa itu rebah. Yang tanpa ajian sudah tidak menjaga apa-apa. */
 export interface Punggawa { nama: string; ajian?: AjianId; lore?: string; /** narasi yang terdengar sesudah ia rebah */ sesudah?: string }
 export interface Spawn { k: EnemyKind; dx: number; delay?: number; pun?: Punggawa }
@@ -158,8 +158,21 @@ export const STAGES: Record<StageId, Stage> = {
     rintang: [{ x0: 1800, x1: 2060, jenis: 'petir', tiap: 1.1 }, { x0: 3440, x1: 3560, jenis: 'cakar', tiap: 1 }, { x0: 5020, x1: 5320, jenis: 'petir', tiap: 0.9 }],
     boss: { k: 'kiansantang', nama: 'Raden Kian Santang', x: 5750, w: 1440, before: 'santangBefore', mid: 'santangMid', after: 'santangAfter' },
   },
+  parangwesi: {
+    id: 'parangwesi', no: 'Babak X', name: 'Parangwesi', sub: 'Negeri aksara, cerita karangan', length: 6600,
+    ground: hills(20, 9, 5300), intro: 'introParangwesi',
+    platforms: [{ x: 1430, y: -168, w: 230 }, { x: 2760, y: -168, w: 220 }, { x: 3100, y: -276, w: 190 }, { x: 4520, y: -168, w: 240 }],
+    stones: [{ x: 420, lore: 'parangwesi' }, { x: 3660, lore: 'lontar' }],
+    encounters: [
+      { x: 1120, w: 1320, waves: [[L('begal2', 440), L('begal', -460, 0.3)], [L('pamor', 440), L('begal2', -470, 0.4), L('banaspati', 540, 0.9)]] },
+      { x: 2780, w: 1360, waves: [[L('bhayangkara', 440), L('banaspati', -440, 0.5)], [A('pamor', 450, 'Penjaga Gerbang Aksara'), L('begal2', -490, 0.9)], [L('rontek', 430), L('banaspati', -420, 0.4), L('banaspati', 540, 0.9)]] },
+      { x: 4360, w: 1400, waves: [[L('bhayangkara', 440), L('pamor', -470, 0.4), L('begal2', 580, 0.9)], [L('rontek', 430), L('banaspati', -460, 0.4), L('bhayangkara', 560, 0.8)], [L('pamor', 440), L('pamor', -460, 0.3), L('banaspati', 540, 0.8), L('banaspati', -540, 1.2)]] },
+    ],
+    rintang: [{ x0: 1800, x1: 2060, jenis: 'tombak', tiap: 1.1 }, { x0: 3440, x1: 3560, jenis: 'petir', tiap: 1 }, { x0: 5040, x1: 5340, jenis: 'tombak', tiap: 0.9 }],
+    boss: { k: 'arga', nama: 'Prabu Arga Wisesa', x: 5850, w: 1440, before: 'argaBefore', mid: 'argaMid', after: 'argaAfter' },
+  },
   demak: {
-    id: 'demak', no: 'Babak X', name: 'Sunda Kelapa', sub: 'Demak, tahun 1527', length: 6900,
+    id: 'demak', no: 'Babak XI', name: 'Sunda Kelapa', sub: 'Demak, tahun 1527', length: 6900,
     ground: hills(9, 5, 5500), intro: 'introDemak',
     platforms: [{ x: 1430, y: -168, w: 220 }, { x: 3080, y: -170, w: 230 }, { x: 3400, y: -272, w: 180 }, { x: 4940, y: -168, w: 230 }],
     stones: [{ x: 420, lore: 'demak' }, { x: 3680, lore: 'sundakelapa' }], temu: [{ x: 1990, who: 'fatahillah', dialog: 'fatahillahTemu', beri: 'nagasasra' }],
@@ -173,7 +186,7 @@ export const STAGES: Record<StageId, Stage> = {
     boss: { k: 'kapitan', nama: 'Kapitan Portugis', x: 5980, w: 1440, before: 'kapitanBefore', mid: 'kapitanMid', after: 'kapitanAfter' },
   },
   sela: {
-    id: 'sela', no: 'Babak XI', name: 'Lawang Bledheg', sub: 'Sela, tutur zaman Demak', length: 6600,
+    id: 'sela', no: 'Babak XII', name: 'Lawang Bledheg', sub: 'Sela, tutur zaman Demak', length: 6600,
     ground: hills(8, 4, 5300), intro: 'introSela',
     platforms: [{ x: 1430, y: -168, w: 230 }, { x: 3080, y: -168, w: 220 }, { x: 3420, y: -274, w: 190 }, { x: 4640, y: -168, w: 240 }],
     stones: [{ x: 420, lore: 'sela' }, { x: 3660, lore: 'lawangbledheg' }], temu: [{ x: 1990, who: 'sela', dialog: 'selaTemu' }],
@@ -186,7 +199,7 @@ export const STAGES: Record<StageId, Stage> = {
     boss: { k: 'bledheg', nama: 'Sang Bledheg', x: 5850, w: 1440, before: 'bledhegBefore', mid: 'bledhegMid', after: 'bledhegAfter' },
   },
   jipang: {
-    id: 'jipang', no: 'Babak XII', name: 'Sungai Merah Jipang', sub: 'Tepi Bengawan, abad ke-16', length: 6600,
+    id: 'jipang', no: 'Babak XIII', name: 'Sungai Merah Jipang', sub: 'Tepi Bengawan, abad ke-16', length: 6600,
     ground: hills(12, 6, 5300), intro: 'introJipang',
     platforms: [{ x: 1360, y: -165, w: 230 }, { x: 1720, y: -275, w: 200 }, { x: 3300, y: -170, w: 240 }, { x: 4560, y: -165, w: 230 }],
     stones: [{ x: 420, lore: 'kober' }, { x: 3600, lore: 'pancasona' }],
@@ -199,7 +212,7 @@ export const STAGES: Record<StageId, Stage> = {
     boss: { k: 'penangsang', nama: 'Arya Penangsang', x: 5850, w: 1440, before: 'penBefore', mid: 'penMid', after: 'penAfter' },
   },
   mentaok: {
-    id: 'mentaok', no: 'Babak XIII', name: 'Alas Mentaok', sub: 'Cikal bakal Mataram, abad ke-16', length: 6500,
+    id: 'mentaok', no: 'Babak XIV', name: 'Alas Mentaok', sub: 'Cikal bakal Mataram, abad ke-16', length: 6500,
     ground: hills(16, 8, 5200), intro: 'introMentaok',
     platforms: [{ x: 1300, y: -168, w: 230 }, { x: 2560, y: -165, w: 220 }, { x: 2900, y: -275, w: 200 }, { x: 4300, y: -168, w: 240 }],
     stones: [{ x: 420, lore: 'plered' }, { x: 2060, lore: 'mentaok' }],
@@ -212,7 +225,7 @@ export const STAGES: Record<StageId, Stage> = {
     boss: { k: 'sutawijaya', nama: 'Danang Sutawijaya', x: 5750, w: 1440, before: 'sutaBefore', mid: 'sutaMid', after: 'sutaAfter' },
   },
   merapi: {
-    id: 'merapi', no: 'Babak XIV', name: 'Kerajaan Merapi', sub: 'Lereng Merapi, cerita rakyat', length: 7000,
+    id: 'merapi', no: 'Babak XV', name: 'Kerajaan Merapi', sub: 'Lereng Merapi, cerita rakyat', length: 7000,
     ground: hills(28, 13, 5700), intro: 'introMerapi', bangkit: true,
     platforms: [{ x: 1500, y: -168, w: 220 }, { x: 2900, y: -168, w: 230 }, { x: 3240, y: -278, w: 190 }, { x: 4700, y: -168, w: 240 }],
     stones: [{ x: 420, lore: 'lampir' }, { x: 3880, lore: 'pecut' }], temu: [{ x: 2190, who: 'datuk', dialog: 'datukTemu', beri: 'pecut' }, { x: 700, who: 'ajar', dialog: 'ajarTemu' }],
@@ -225,7 +238,7 @@ export const STAGES: Record<StageId, Stage> = {
     boss: { k: 'lampir', nama: 'Mak Lampir', x: 6250, w: 1440, before: 'lampirBefore', mid: 'lampirMid', after: 'lampirAfter' },
   },
   medang: {
-    id: 'medang', no: 'Babak XV', name: 'Medang Kamulan', sub: 'Pesisir selatan, dongeng Aji Saka', length: 7100,
+    id: 'medang', no: 'Babak XVI', name: 'Medang Kamulan', sub: 'Pesisir selatan, dongeng Aji Saka', length: 7100,
     ground: hills(14, 7, 5800), intro: 'introMedang',
     platforms: [{ x: 1440, y: -168, w: 230 }, { x: 2900, y: -168, w: 230 }, { x: 3240, y: -278, w: 200 }, { x: 4700, y: -168, w: 240 }],
     stones: [{ x: 420, lore: 'cengkar' }, { x: 3880, lore: 'aksara' }], temu: [{ x: 2190, who: 'ajisaka', dialog: 'sakaTemu' }],

@@ -4,7 +4,7 @@ import type { PusakaId } from '../gfx/keris.ts';
 export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | 'nakhoda' | 'nahrasiyah' | 'sela' | 'ajar' | 'brahmana' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', sela: 'Ki Ageng Sela', brahmana: 'Brahmana Daha', kertajaya: 'Prabu Dandang Gendis', ajar: 'Ki Ajar Wilis', bledheg: 'Sang Bledheg', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', kiansantang: 'Bayangan Raden Kian Santang', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', nahrasiyah: 'Bayangan Sultanah Nahrasiyah', beraim: 'Bayangan Tun Beraim Bapa', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', sela: 'Ki Ageng Sela', brahmana: 'Brahmana Daha', kertajaya: 'Prabu Dandang Gendis', ajar: 'Ki Ajar Wilis', bledheg: 'Sang Bledheg', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', kiansantang: 'Bayangan Raden Kian Santang', arga: 'Prabu Arga Wisesa', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', nahrasiyah: 'Bayangan Sultanah Nahrasiyah', beraim: 'Bayangan Tun Beraim Bapa', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
@@ -185,7 +185,24 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'kiansantang', text: 'Kukerahkan semua kesaktianku, dan tongkat itu tidak bergerak. Hari itu yang kalah bukan tenagaku, melainkan sombongku.', mood: 'calm', dir: 'quiet' },
     { who: 'hero', text: 'Lalu Gusti Prabu?', mood: 'calm' },
     { who: 'kiansantang', text: 'Aku ingin Ayah menempuh jalanku. Ia memilih jalannya sendiri. Bawalah tongkat yang ditinggalkannya di Sancang.', mood: 'calm', dir: 'wistful' },
+    { who: 'kiansantang', text: 'Satu lagi. Petir ini titipan Ayah untuk orang yang tahu kapan berhenti. Terimalah Petir Siliwangi.', mood: 'calm', dir: 'solemn' },
     { who: 'narator', text: 'Menurut tutur, Kian Santang berdakwah di tanah Sunda dan dimakamkan di Godog. Ceritanya berbeda dari satu sumber ke sumber lain.', dir: 'hushed' },
+  ],
+  introParangwesi: [
+    { who: 'narator', text: 'Parangwesi. Negeri karangan di lereng yang anginnya membawa huruf. Rajanya, Arga Wisesa, menyimpan ilmu di dalam aksara.', dir: 'hushed' },
+    { who: 'hero', text: 'Huruf-huruf itu bergerak. Ada yang sedang menulis di udara.', mood: 'calm' },
+  ],
+  argaBefore: [
+    { who: 'arga', text: 'Berhenti, anak muda. Di negeriku ilmu tidak disimpan di bilah, melainkan di aksara.', mood: 'calm', dir: 'regal' },
+    { who: 'hero', text: 'Sudah banyak raja yang menguji hamba, Gusti. Ajarkan yang satu ini.', mood: 'calm' },
+    { who: 'arga', text: 'Ilmu tidak diminta. Ia dibaca dengan seluruh badan. Bacalah ini!', mood: 'shout', dir: 'commanding' },
+  ],
+  argaMid: [{ who: 'arga', text: 'Lewatkan satu huruf saja, dan seluruh kalimat menimpamu!', mood: 'shout', dir: 'shouting' }],
+  argaAfter: [
+    { who: 'arga', text: 'Cukup. Kau membaca sampai huruf terakhir, dan tidak memaksa.', mood: 'hurt', dir: 'humbled' },
+    { who: 'arga', text: 'Dahulu aku menulis supaya menang. Makin panjang mantraku, makin sedikit orang yang berani bicara kepadaku.', mood: 'calm', dir: 'quiet' },
+    { who: 'hero', text: 'Lalu untuk apa aksara itu sekarang?', mood: 'calm' },
+    { who: 'arga', text: 'Untuk diwariskan. Bawalah Sabda Aksara beserta pedangku, dan ucapkan seperlunya saja.', mood: 'calm', dir: 'warm' },
   ],
   introDemak: [
     { who: 'narator', text: 'Sunda Kelapa, tahun 1527. Pasukan Demak baru menguasai bandar ini ketika layar Portugis muncul di cakrawala.', dir: 'hushed' },
@@ -423,6 +440,26 @@ export const KITAB: Entry[] = [
     text: 'Bledek adalah kata Jawa untuk petir, dan sewu berarti seribu. Ajian ini karangan kami, diilhami tutur Ki Ageng Sela yang menangkap petir. Kami tidak menemukan sumber yang menyebut ilmu bernama Bledek Sewu.',
     singkat: 'Seribu kilat, ilmu karangan kami.',
     play: 'Petir menjalar dua gelombang ke kanan dan kiri. Rapalkan saat lawan berjajar atau mengepung.', source: 'Karangan kami' },
+  { id: 'petirsiliwangi', name: 'Petir Siliwangi', basis: 'Karangan kami', ajian: 18,
+    text: 'Tutur Sunda mengaitkan Prabu Siliwangi dengan maung, bukan dengan petir. Ajian ini karangan kami, begitu pula penyerahannya lewat Raden Kian Santang.',
+    singkat: 'Petir berwujud maung, ilmu karangan kami.',
+    play: 'Petir meloncat dari satu lawan ke lawan lain, sampai lima kali. Paling berguna saat lawan tersebar.', source: 'Karangan kami' },
+  { id: 'parangwesi', name: 'Negeri Parangwesi', basis: 'Karangan kami',
+    text: 'Parangwesi dan rajanya, Prabu Arga Wisesa, tidak ada dalam sejarah maupun tutur mana pun. Babak ini karangan kami: kisah seorang raja yang menyimpan ilmunya di dalam aksara.',
+    singkat: 'Negeri karangan, tempat ilmu disimpan di dalam aksara.',
+    play: 'Sang raja memutar aksara di tempatmu berdiri. Lari keluar, atau hindari tepat sebelum meledak.', source: 'Karangan kami' },
+  { id: 'lontar', name: 'Surat di Daun Lontar', basis: 'Naskah',
+    text: 'Sebelum kertas lazim, banyak naskah Nusantara digoreskan pada daun lontar dengan pisau kecil, lalu goresannya dihitamkan. Di Bali cara menulis ini masih dipraktikkan.',
+    singkat: 'Aksara digoreskan di daun lontar, lalu dihitamkan.',
+    play: 'Pusaran aksara berwarna jingga milik lawan, yang nila milikmu.', source: 'Wikipedia: Palm-leaf manuscript' },
+  { id: 'sabdawesi', name: 'Pedang Sabdawesi', basis: 'Karangan kami', pusaka: 'sabdawesi',
+    text: 'Sabda berarti ucapan, wesi berarti besi. Pedang berukir aksara ini karangan kami.',
+    singkat: 'Pedang berukir aksara. Torehannya meledak belakangan.',
+    play: 'Tebasan berat menorehkan satu aksara yang meledak sesaat kemudian.', source: 'Karangan kami' },
+  { id: 'sabdaaksara', name: 'Sabda Aksara', basis: 'Karangan kami', ajian: 19,
+    text: 'Ajian yang menjadikan huruf sebagai pusaran. Ilmu ini karangan kami.',
+    singkat: 'Ucapan yang menjadi pusaran huruf.',
+    play: 'Lawan biasa terseret ke satu titik lalu terlempar. Rapalkan saat mereka tercerai.', source: 'Karangan kami' },
   { id: 'kediri', name: 'Kerajaan Kediri', basis: 'Naskah',
     text: 'Kediri, atau Panjalu, berpusat di Daha. Pada masa Raja Jayabaya, Prasasti Hantang tahun 1135 memuat seruan Panjalu Jayati, artinya Panjalu menang. Di masa itu pula Mpu Sedah dan Mpu Panuluh menggubah Kakawin Bharatayuddha, selesai 1157. Kerajaan ini runtuh pada 1222 sesudah kalah dari Ken Arok.',
     singkat: 'Panjalu, beribu kota di Daha, negeri Raja Jayabaya.',
@@ -571,4 +608,4 @@ export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
 /** Teriakan nama ajian, direkam untuk tiap penjaga. */
 /** Suara tokoh di tengah pertarungan, di luar percakapan. */
 export const SORAK: Record<string, Line> = { 'lampir-tawa': { who: 'lampir', text: 'Hihihihihi! Hahahahaha!', dir: 'wild witch cackle' } };
-export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!', aji15: 'Telaga... Batu!', aji16: 'Genta... Donya!', aji17: 'Bledek... Sewu!' };
+export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!', aji15: 'Telaga... Batu!', aji16: 'Genta... Donya!', aji17: 'Bledek... Sewu!', aji18: 'Petir... Siliwangi!', aji19: 'Sabda... Aksara!' };

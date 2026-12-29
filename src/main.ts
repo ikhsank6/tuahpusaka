@@ -10,7 +10,7 @@ import '@fontsource/noto-sans-kawi/kawi-400.css';
 import { Sound } from './core/audio.ts';
 import { Input } from './core/input.ts';
 import { SENTUH, kunciZoom, layar, layarPenuh, penuh, ukur } from './core/layar.ts';
-import { AJIAN, BAJUL, GELAR, HADIAH, PENJAGA, PUSAKA, SEMUA_AJIAN, SUSUN_AWAL, genggaman, pasang, tempati, type AjianId } from './game/data.ts';
+import { AJIAN, BAJUL, GELAR, HADIAH, PENJAGA, PUSAKA, SEMUA_AJIAN, SUSUN_AWAL, WARISAN, genggaman, pasang, tempati, type AjianId } from './game/data.ts';
 import { DIALOG, SORAK, SPEAKER, entry } from './game/lore.ts';
 import { STAGES, URUT, ajianBabak, type StageId } from './game/stages.ts';
 import { World, type Ev, type Save } from './game/world.ts';
@@ -26,7 +26,9 @@ interface Store { settings: Settings; hero: HeroId; stage: StageId; records: Par
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, KEY = 'tuah.v1', BUKA = new URLSearchParams(location.search).has('buka');
 const store: Store = { settings: { vol: { music: 0.6, sfx: 0.8, voice: 1 }, shake: !calm, flash: !calm, muted: false }, hero: 'panji', stage: 'mataram', records: {}, pusaka: [], ajian: [1], susun: [...SUSUN_AWAL], coba: null, best: 0, seen: false, cont: null };
 // Anjani dulu bernama Ratri; simpanan lama masih memakai nama itu.
-try { const s = JSON.parse((localStorage.getItem(KEY) ?? 'null').replace('"hero":"ratri"', '"hero":"anjani"')) as Partial<Store> | null; if (s) { Object.assign(store, s, { settings: { ...store.settings, ...s.settings, vol: { ...store.settings.vol, ...s.settings?.vol } } }); if (!s.pusaka) store.pusaka = URUT.flatMap((id) => { const b = STAGES[id].boss; return b && store.records[id] ? [HADIAH[b.k]] : []; }); if (!s.ajian) store.ajian = [...new Set<AjianId>([1, ...URUT.flatMap((id) => (store.records[id] ? ajianBabak(id) : []))])]; if (store.cont && !STAGES[store.cont.stage]) store.cont = null; } } catch { /* data rusak: mulai baru */ }
+try { const s = JSON.parse((localStorage.getItem(KEY) ?? 'null').replace('"hero":"ratri"', '"hero":"anjani"')) as Partial<Store> | null; if (s) { Object.assign(store, s, { settings: { ...store.settings, ...s.settings, vol: { ...store.settings.vol, ...s.settings?.vol } } }); if (!s.pusaka) store.pusaka = URUT.flatMap((id) => { const b = STAGES[id].boss; return b && store.records[id] ? [HADIAH[b.k]] : []; }); if (!s.ajian) store.ajian = [...new Set<AjianId>([1, ...URUT.flatMap((id) => (store.records[id] ? ajianBabak(id) : []))])]; if (store.cont && !STAGES[store.cont.stage]) store.cont = null;
+  // Ajian yang baru ditambahkan pada babak yang sudah ditamatkan ikut diberikan.
+  for (const id of URUT) { const b = STAGES[id].boss, a = b && WARISAN[b.k]; if (a && store.records[id] && !store.ajian.includes(a)) store.ajian.push(a); } } } catch { /* data rusak: mulai baru */ }
 /** Babak terbuka berurutan mengikuti cerita, dan yang pernah tamat tetap terbuka walau ada babak baru disisipkan sebelumnya. `?buka` di alamat membuka semuanya untuk mencoba-coba. */
 const terbuka = (id: StageId) => { const i = URUT.indexOf(id); return i === 0 || BUKA || URUT.slice(i - 1).some((q) => store.records[q]); };
 if (!STAGES[store.stage] || !terbuka(store.stage)) store.stage = [...URUT].reverse().find(terbuka)!;
@@ -66,7 +68,7 @@ function naik() { R.angkat = mode === 'talk' ? (layar.H <= 560 ? 190 : 150) : 0;
 function title(opening = false) { w = new World('gelanggang'); w.stage = { ...w.stage, keraton: true, platforms: [], stones: [], length: 2400 }; w.started = true; w.p.x = 760; w.p.y = w.floor(760); w.p.keris = genggaman(store.pusaka); R.begin(w, store.hero, busana()); go('title'); R.cam.x = R.focus!.x; R.cam.z = R.focus!.z; R.cam.y = R.angkat - 20; ui.play(false); ui.set('judul'); if (!opening) snd.playMusic('lirih'); snd.ambience('hutan'); fade = 0; persist(); }
 function enter(id: StageId, from?: Save) {
   store.stage = id; w = new World(id, from, 7 + attempt++ * 31, store.pusaka, kuasa()); baru = rebut = null; snd.hush(); R.focus = null; R.begin(w, store.hero, w.stage.endless ? busana() : undefined); ui.reset(); overT = 0; idle = 0; fade = 0; acc = 0; queue = []; after = null;
-  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ mataram: 'malam', tumapel: 'hujan', kediri: 'hutan', singhasari: 'laut', majapahit: 'hutan', sancang: 'hutan', santang: 'hutan', sela: 'hutan', sriwijaya: 'laut', pasai: 'laut', demak: 'laut', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', medang: 'laut', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
+  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ mataram: 'malam', tumapel: 'hujan', kediri: 'hutan', singhasari: 'laut', majapahit: 'hutan', sancang: 'hutan', santang: 'hutan', parangwesi: 'malam', sela: 'hutan', sriwijaya: 'laut', pasai: 'laut', demak: 'laut', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', medang: 'laut', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
 }
 /** Ajian baru menempati kelopak yang masih kosong. Bila keempatnya terisi, pemain sendiri yang memilih apa yang ditukar. */
 function terima(id: AjianId) { if (store.ajian.includes(id)) return; const s = tempati(store.susun, new Set(store.ajian), id); store.ajian.push(id); store.coba = id; if (s) store.susun = input.susun = s; persist(); snd.siapkan(`${store.hero}-aji${id}`); }
@@ -127,6 +129,8 @@ function hint(): string {
     if (bos.anim === 'kneel') return `Buaya kehabisan napas. ${serang} sekarang!`;
     if (bos.anim === 'selam') return 'Buaya menyelam. Menjauh dari lingkaran merah.';
   }
+  if (bos?.st === 'cast' && bos.act === 'tangkis') return `Ia menangkis. Tahan tebasan atau gunakan ${hindar} untuk lewat ke belakang.`;
+  if (bos?.kind === 'arga' && bos.st === 'cast' && bos.act === 'sabda' && bos.hitDone) return 'Menjauh dari pusat pusaran sebelum meledak.';
   if (id === 'pasai' && bos && bos.kulit > 0 && w.p.keris !== 'rencong') {
     return w.keris.includes('rencong') ? `Kulitnya kebal. Pakai ${ganti} untuk beralih ke Rencong Pasai.` : 'Kulitnya kebal. Gunakan ajian atau tunggu kilau kulitnya padam.';
   }
@@ -136,7 +140,11 @@ function hint(): string {
   }
   if (!diminum && w.ramuan.length && w.p.hp < w.p.maxHp) return 'Lewati kendi ramuan untuk memulihkan nyawa. Hanya ada satu sebelum tiap tokoh.';
   const c = store.coba, i = c ? store.susun.indexOf(c) : -1;
-  if (c && w.foes.length && !w.foes.some((f) => f.st === 'rontek')) { if (i < 0) return `${AJIAN[c].name} belum kaubawa. Taruh lewat Jeda, lalu Ajian.`; if (w.p.energy >= AJIAN[c].cost) return `${tombolAjian(i)} untuk ${AJIAN[c].name}. ${AJIAN[c].hint}.`; }
+  if (c && w.foes.length && !w.foes.some((f) => f.st === 'rontek')) {
+    const a = AJIAN[c];
+    if (i < 0) return `${a.name} belum kaubawa. Taruh lewat Jeda, lalu Ajian.`;
+    if (w.p.energy >= a.cost && (!a.pelindung || !w.jedaPelindung)) return `${tombolAjian(i)} untuk ${a.name}. ${a.hint}.`;
+  }
   if (w.lawan || w.foes.some((f) => f.st === 'rontek')) return '';
   if (id === 'demak' && w.meriam.some((m) => m.cd <= 0 && m.sumbu <= 0 && Math.abs(m.x - w.p.x) < 420) && w.foes.some((f) => f.st !== 'dead')) return 'Tebas meriam dua kali. Pelurunya menyapu ke arah hadapmu.';
   if (id === 'demak' && w.enc <= 1 && w.foes.some((f) => f.kind === 'bedil' && f.st !== 'dead')) return `Peluru bedil lurus. ${bawah} untuk merunduk, atau lompati peluru.`;

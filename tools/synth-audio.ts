@@ -355,5 +355,13 @@ const charge = new Clip(0.62); // Bledek Sewu: derak listrik yang makin rapat da
 charge.noise(0, 0.56, 0.42, 900, 7600, 0.46, 0.2); charge.tone(0, 0.55, 140, 0.3, 520, 0.42, 0.3); charge.tone(0, 0.55, 211, 0.18, 780, 0.44, 0.3);
 for (let i = 0; i < 34; i++) charge.noise(0.56 * Math.sqrt(random()), 0.006 + random() * 0.014, 0.5 + random() * 0.8, 2800, 11000, 0.0004, 3);
 charge.save('tarik17', 0.56);
+// Petir Siliwangi: derak kilat yang menyatu dengan geraman maung.
+const tiger = new Clip(0.62);
+tiger.tone(0, 0.5, 70, 0.55, 150, 0.2, 0.3); tiger.tone(0.02, 0.46, 141, 0.28, 290, 0.2, 0.4); tiger.noise(0, 0.5, 0.5, 300, 3200, 0.3, 0.3); for (let i = 0; i < 22; i++) tiger.noise(0.5 * Math.sqrt(random()), 0.005 + random() * 0.012, 0.5 + random() * 0.7, 3200, 11000, 0.0004, 3);
+tiger.save('tarik18', 0.56);
+// Sabda Aksara: bisikan yang berputar, dipertegas tiga genta kecil yang makin tinggi.
+const script = new Clip(0.56);
+script.add(0, 0.44, 0.4, (t, u) => (0.6 + 0.4 * sin(TAU * (5 + 14 * u) * t)) * (sin(TAU * 196 * t) + 0.5 * sin(TAU * 294 * t)), 0.26, 0.3); script.noise(0, 0.44, 0.5, 900, 5200, 0.3, 0.3); for (const [t, f] of [[0.03, 587], [0.15, 698], [0.27, 880]]) script.bronze(t!, 0.26, f!, 0.24);
+script.save('tarik19', 0.52);
 const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

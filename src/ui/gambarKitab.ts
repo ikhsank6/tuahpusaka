@@ -10,6 +10,7 @@ import { maung } from '../gfx/satwa.ts';
 import { masjid, nisan, panjiPasai } from '../gfx/pasai.ts';
 import { semut } from '../gfx/semut.ts';
 import { ajianIcon, pusakaIcon } from './icons.ts';
+import { batuTulis } from '../gfx/aksara.ts';
 import { jung } from '../gfx/armada.ts';
 import { candiRatna, lesung } from '../gfx/candi.ts';
 import { FAJAR, tumpang, paduraksa } from '../gfx/bangunan.ts';
@@ -20,7 +21,7 @@ const TAMPANG = { keris: 'lurus', mood: 'angry', power: 0, seam: 0 } as const;
 
 /** Gambar pembuka tiap halaman Kitab Pusaka. Semuanya dilukis dari bentuk yang sama dengan yang ada di dalam babak. */
 export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
-  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' || e.id === 'chola' || e.id === 'sriwijaya' ? 560 : e.id === 'pasai' ? 640 : e.id === 'beraim' ? 460 : e.id === 'tartar' ? 520 : e.id === 'kertanagara' ? 300 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : e.id === 'lampir' ? 480 : e.id === 'cengkar' ? 640 : e.id === 'aksara' ? 560 : e.id === 'siwagrha' ? 480 : e.id === 'jonggrang' ? 460 : e.id === 'demak' || e.id === 'sundakelapa' ? 520 : 360; cv.height = 256;
+  cv.width = bertangkai(e.pusaka) ? 900 : e.pusaka ? 640 : e.id === 'maung' || e.id === 'chola' || e.id === 'sriwijaya' ? 560 : e.id === 'pasai' ? 640 : e.id === 'beraim' ? 460 : e.id === 'tartar' ? 520 : e.id === 'kertanagara' ? 300 : e.id === 'bubat' ? 480 : e.id === 'mentaok' ? 520 : e.id === 'lampir' ? 480 : e.id === 'cengkar' ? 640 : e.id === 'aksara' || e.id === 'lontar' ? 560 : e.id === 'parangwesi' ? 480 : e.id === 'siwagrha' ? 480 : e.id === 'jonggrang' ? 460 : e.id === 'demak' || e.id === 'sundakelapa' ? 520 : 360; cv.height = 256;
   if (e.pusaka) { pusakaIcon(cv, e.pusaka); return; }
   if (e.ajian) { cv.width = 256; ajianIcon(cv, e.ajian, INK); return; }
   const c = cv.getContext('2d')!; c.lineJoin = c.lineCap = 'round';
@@ -56,6 +57,12 @@ export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
   }
   else if (e.id === 'aksara') { // lima aksara tiap baris, seperti urutan dongengnya
     c.fillStyle = '#6b201b'; c.font = '46px "Noto Sans Javanese"'; c.textAlign = 'center'; HANACARAKA.forEach((h, i) => c.fillText(h, 62 + (i % 5) * 109, 58 + Math.floor(i / 5) * 60)); c.strokeStyle = '#b9914f'; c.lineWidth = 3; for (const y of [6, 250]) { c.beginPath(); c.moveTo(10, y); c.lineTo(550, y); c.stroke(); }
+  }
+  else if (e.id === 'parangwesi') { c.save(); c.translate(180, 246); c.scale(0.56, 0.56); batuTulis(c); c.restore(); const a = new Actor('arga'); for (let i = 0; i < 40; i++) a.update('idle', 0.4, 0, 0, -1, 1 / 40, 0); c.translate(366, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, -1, { keris: 'lurus', mood: 'calm', power: 0.4, seam: 0 }); }
+  else if (e.id === 'lontar') { // tiga bilah lontar diikat tali, aksaranya dihitamkan
+    c.font = '24px "Noto Sans Javanese"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    for (const [i, y] of [70, 130, 190].entries()) { c.fillStyle = i % 2 ? '#d9b877' : '#e8cc8c'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.roundRect(40, y - 22, 480, 44, 8); c.fill(); c.stroke(); c.fillStyle = '#3a1c14'; for (let k = 0; k < 14; k++) if (k !== 3 && k !== 10) c.fillText('ꦲꦤꦕꦫꦏꦢꦠꦱꦮꦭ'[(k + i * 3) % 10]!, 66 + k * 33, y); }
+    c.strokeStyle = '#8e2a22'; c.lineWidth = 4; for (const x of [165, 396]) { c.beginPath(); c.moveTo(x, 36); c.quadraticCurveTo(x + 10, 130, x, 226); c.stroke(); c.fillStyle = INK; for (const y of [70, 130, 190]) { c.beginPath(); c.arc(x + 1, y, 6, 0, 7); c.fill(); } }
   }
   else if (e.id === 'saipi') angin(c);
   else kawung(c);

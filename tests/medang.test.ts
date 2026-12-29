@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { TOKOH, BAJUL, LAHAP } from '../src/game/data.ts';
+import { TOKOH, BAJUL, LAHAP, SAKTI } from '../src/game/data.ts';
 import { STAGES } from '../src/game/stages.ts';
 import { World, idleCmd, type Cmd, type Ev } from '../src/game/world.ts';
 
@@ -10,7 +10,7 @@ const jalan = (w: World, detik: number, cmd: (i: number) => Cmd = idleCmd) => { 
 const takhta = () => { const w = new World('medang', undefined, 5); w.started = true; w.enc = 99; w.p.x = STAGES.medang.boss!.x; for (const q of STAGES.medang.temu!) w.read.add(q.dialog); jalan(w, 0.2); w.p.inv = 1e9; assert.equal(w.boss?.kind, 'cengkar'); return { w, b: w.boss! }; };
 const pakai = (b: World['foes'][number], act: string) => { b.st = 'cast'; b.t = 0; b.act = act; b.count = 0; b.hitDone = false; b.ty = 0; b.cd = 1e9; };
 /** Menurunkan nyawanya sampai di bawah separuh, lalu menunggu ia naik sebagai buaya. */
-const berlabuh = () => { const r = takhta(); r.w.strikeFoe(r.b, r.b.max * 0.52, 1, tebas); return r; };
+const berlabuh = () => { const r = takhta(); r.w.strikeFoe(r.b, r.b.max * 0.6 / (1 + SAKTI.tebasan * r.w.tingkat), 1, tebas); return r; };
 const bajul = () => { const r = berlabuh(); jalan(r.w, 5.2); assert.equal(r.b.def, BAJUL); return r; };
 
 test('di separuh nyawa kain menyeretnya ke laut: ia tak tersentuh, laut naik, lalu ia kembali sebagai buaya', () => {

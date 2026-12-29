@@ -36,9 +36,35 @@ test('punggawa lebih liat, menyerahkan ajiannya sekali, dan memberi tenaga untuk
   }
 });
 
-test('musuh yang sama lebih kuat di babak akhir', () => {
-  const nyawa = (id: (typeof URUT)[number]) => { const w = new World(id, undefined, 1); w.spawn({ k: 'begal', dx: 300 }, 900); return [w.foes[0]!.max, w.galak]; };
-  const [a, b] = [nyawa('mataram'), nyawa('mentaok')]; assert.ok(b[0]! > a[0]! * 1.2); assert.ok(b[1]! > a[1]!); assert.equal(a[1], 1);
+test('nyawa, keseimbangan tokoh, dan daya serang musuh naik tiap babak', () => {
+  let hp = 0, hpTokoh = 0, poise = 0, galak = 0;
+  for (const id of BOS) {
+    const w = new World(id, undefined, 1);
+    w.spawn({ k: 'begal', dx: 300 }, 900);
+    w.spawn({ k: 'bandung', dx: -300 }, 900);
+    assert.ok(w.foes[0]!.max > hp && w.foes[1]!.max > hpTokoh && w.foes[1]!.poise > poise, id);
+    assert.ok(w.galak > galak, id);
+    hp = w.foes[0]!.max; hpTokoh = w.foes[1]!.max; poise = w.foes[1]!.poise; galak = w.galak;
+  }
+  const awal = new World('mataram', undefined, 1, Object.values(HADIAH));
+  assert.equal(awal.galak, 1, 'pusaka baru tidak menaikkan kesulitan saat mengulang babak');
+});
+
+test('tokoh menangkis tekanan dari depan setelah serangan yang sedang berlangsung', () => {
+  for (const dir of [1, -1]) {
+    const { w, e } = duel('kiansantang', '', 230);
+    w.p.inv = 10; e.st = 'wind'; e.strike = e.def.strikes[0]!; e.poise = 1e6;
+    for (let i = 0; i < 7; i++) w.strikeFoe(e, 3, dir, { ...pukul, stop: 0 });
+    assert.equal(e.st, 'wind');
+    const ev = jalan(w, 1.3);
+    assert.equal(ev.some((q) => q.type === 'siaga'), dir === 1);
+    if (dir < 0) continue;
+    assert.equal(e.st, 'cast'); assert.equal(e.act, 'tangkis');
+    const hp = e.hp;
+    w.strikeFoe(e, 20, -e.face, { ...pukul, stop: 0 });
+    assert.equal(e.hp, hp);
+    assert.equal(jalan(w, 0.35).some((q) => q.type === 'warn'), true, 'tokoh membalas tebasan yang ditangkis');
+  }
 });
 
 test('kepungan menuntut bertahan: musuh terus datang, lalu tercerai saat waktunya habis', () => {

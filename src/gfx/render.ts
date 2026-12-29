@@ -5,7 +5,7 @@ import { meriam } from './pelabuhan.ts';
 import { naga } from './naga.ts';
 import { dentang, genta, gentaJatuh, kulitKebal } from './pasai.ts';
 import { semut } from './semut.ts';
-import { AJIAN, TELAGA, BAJUL, BANGKIT, GENTA, GUNCANG, HADIAH, KEBAL, LAMA, LESUNG, MERIAM, MOVES, NEGERI, PUSAKA, SAKTI, SHIELD_DURATION, TAHAN, type AjianId, type Bos, type EnemyKind, type Move } from '../game/data.ts';
+import { SABDA, SABDABOS, AJIAN, TELAGA, BAJUL, BANGKIT, GENTA, GUNCANG, HADIAH, KEBAL, LAMA, LESUNG, MERIAM, MOVES, NEGERI, PUSAKA, SAKTI, SHIELD_DURATION, TAHAN, type AjianId, type Bos, type EnemyKind, type Move } from '../game/data.ts';
 import { SUKMA, type Enemy, type Ev, type World } from '../game/world.ts';
 import { block, bolt, braja, charge, guard, praba, segara, shield } from './ajian.ts';
 import { bangkit, bara, cambuk, gaung, tawa } from './lampir.ts';
@@ -22,6 +22,7 @@ import { Post } from './post.ts';
 import { kendi } from './ramuan.ts';
 import { MAUNG_BODAS, MAUNG_GINENG, kumbang, maung, maungGaib } from './satwa.ts';
 import { tunggangan, turangga } from './turangga.ts';
+import { ledakAksara, pusaranAksara, rambat, torehan } from './aksara.ts';
 import { Keraton } from './keraton.ts';
 import { GY, Scenery, VH, VW } from './scenery.ts';
 import { seruan } from './seruan.ts';
@@ -33,7 +34,7 @@ interface Ghost { img: HTMLCanvasElement; x: number; y: number; t: number; life:
 /** Warna tiap tokoh: aura, jejak, dan dinding gelanggangnya. */
 const BOS: Record<Bos, { c: string; terang: string; rgb: string }> = {
   kertajaya: { c: '#e2364f', terang: '#ffb0b8', rgb: '226,54,79' },
-  arok: { c: '#ff6a1f', terang: '#ff8a3a', rgb: '255,90,20' }, gajahmada: { c: '#2fd6b4', terang: '#9ff5e0', rgb: '47,214,180' }, siliwangi: { c: '#ffd873', terang: '#ffe9a8', rgb: '255,206,110' }, kiansantang: { c: '#9fd86a', terang: '#dcffb8', rgb: '159,216,106' }, bledheg: { c: '#7fb8ff', terang: '#e8f4ff', rgb: '127,184,255' }, penangsang: { c: '#9a4dff', terang: '#c98aff', rgb: '140,60,255' }, sutawijaya: { c: '#4fc3ff', terang: '#a8e6ff', rgb: '70,180,255' }, lampir: { c: '#ff6f91', terang: '#ffb8c8', rgb: '255,100,140' }, cengkar: { c: '#f0915a', terang: '#ffd0a0', rgb: '240,140,80' }, ikemese: { c: '#aebfd8', terang: '#e0eaff', rgb: '170,190,230' },
+  arok: { c: '#ff6a1f', terang: '#ff8a3a', rgb: '255,90,20' }, gajahmada: { c: '#2fd6b4', terang: '#9ff5e0', rgb: '47,214,180' }, siliwangi: { c: '#ffd873', terang: '#ffe9a8', rgb: '255,206,110' }, kiansantang: { c: '#9fd86a', terang: '#dcffb8', rgb: '159,216,106' }, arga: { c: '#8f9dff', terang: '#d4daff', rgb: '143,157,255' }, bledheg: { c: '#7fb8ff', terang: '#e8f4ff', rgb: '127,184,255' }, penangsang: { c: '#9a4dff', terang: '#c98aff', rgb: '140,60,255' }, sutawijaya: { c: '#4fc3ff', terang: '#a8e6ff', rgb: '70,180,255' }, lampir: { c: '#ff6f91', terang: '#ffb8c8', rgb: '255,100,140' }, cengkar: { c: '#f0915a', terang: '#ffd0a0', rgb: '240,140,80' }, ikemese: { c: '#aebfd8', terang: '#e0eaff', rgb: '170,190,230' },
   bandung: { c: '#ff8f5e', terang: '#ffc09a', rgb: '255,143,94' }, kapitan: { c: '#ff7a4a', terang: '#ffb48e', rgb: '255,122,74' }, chola: { c: '#ff5a5a', terang: '#ffb0a0', rgb: '255,90,90' }, beraim: { c: '#ff8fd0', terang: '#ffc9e8', rgb: '255,143,208' },
 };
 const aura = (k: EnemyKind) => { const b = k in BOS ? (k as Bos) : 'arok'; return { ...BOS[b], keris: HADIAH[b] as PusakaId }; };
@@ -51,9 +52,9 @@ const emas = (w: World) => (w.boss?.kind ?? w.stage.boss?.k) === 'gajahmada';
 type Latar = Pick<Scenery, 'sky' | 'layers' | 'fore' | 'props' | 'stage' | 'p' | 'ground' | 'platform' | 'stone'>;
 const latar = (st: World['stage'], s: number): Latar => (st.keraton ? new Keraton(st, s) : new Scenery(st, s)), kunci = (st: World['stage']) => (st.keraton ? 'keraton' : st.id);
 /** Peristiwa pelepasan tiap ajian; tokoh lain memakai nama peristiwa yang sama, jadi dicocokkan dengan rapalan pemain. */
-const LEPAS: Partial<Record<Ev['type'], AjianId>> = { geni: 1, braja: 2, shield: 3, rengkah: 5, halimun: 6, mliwis: 7, lebur: 8, sukma: 9, gineng: 10, dasa: 11, bayu: 12, bala: 13, waja: 14, sumpah: 15, genta: 16, sewu: 17 };
+const LEPAS: Partial<Record<Ev['type'], AjianId>> = { geni: 1, braja: 2, shield: 3, rengkah: 5, halimun: 6, mliwis: 7, lebur: 8, sukma: 9, gineng: 10, dasa: 11, bayu: 12, bala: 13, waja: 14, sumpah: 15, genta: 16, sewu: 17, petirsili: 18, pusaran: 19 };
 /** Seberapa gelap dunia selama rapalan, supaya cahayanya menonjol. */
-const gelapnya = (id: AjianId | 0) => (id === 4 ? 0.62 : id === 8 || id === 11 || id === 13 || id === 17 ? 0.5 : 0.42);
+const gelapnya = (id: AjianId | 0) => (id === 4 ? 0.62 : id === 8 || id === 11 || id === 13 || id >= 17 ? 0.5 : 0.42);
 /** Punggawa sedikit lebih besar daripada anak buahnya. */
 const besar = (f: Enemy) => (f.pun ? 1.12 : 1);
 export interface Options { shake: boolean; flash: boolean }
@@ -97,6 +98,10 @@ export class Renderer {
       case 'block': block(fx, e.x, e.y, e.dir); break;
       case 'bolt': bolt(fx, e.x, e.y); break;
       case 'sewu': fx.ring(e.x, e.y, AJIAN[17].color, 230, 0.45, 1, 10); fx.ring(e.x, e.y + 105, AJIAN[17].color, 420, 0.5, 0.24, 14); fx.lines(e.x, e.y, '#f2ecff', 18, 190, 0.3); fx.shake(14); break;
+      case 'petirsili': fx.ring(e.x, e.y, AJIAN[18].color, 220, 0.45, 1, 12); fx.lines(e.x, e.y, '#fff6c8', 20, 190, 0.3); fx.shake(12); break;
+      case 'rambat': rambat(fx, e.x0, e.y0, e.x, e.y, e.dir); break;
+      case 'pusaran': if (e.foe) pusaranAksara(fx, e.x, e.y, SABDABOS.lama, SABDABOS.jari, true, SABDABOS.ledak); else pusaranAksara(fx, e.x, e.y, SABDA.tarikan * SABDA.selang + 0.05, SABDA.jari, false); break;
+      case 'sabda': ledakAksara(fx, e.x, e.y, e.foe); break; case 'torehan': torehan(fx, e.x, e.y); break;
       case 'maung': fx.maung(e.x, e.y); break;
       case 'tusuk': fx.lines(e.x + e.dir * 160, e.y, '#c9f0ff', 10, 210, 0.2); fx.shake(5); break;
       case 'dodge': fx.dodge(e.x, e.y); break;
@@ -174,7 +179,7 @@ export class Renderer {
       case 'lesung': s.word('lesung', e.x, e.y - 96, 'THOK!', '#e8c884', 50, 0.2); break; case 'fajar': if (e.on) s.word('fajar', e.x, e.y - 230, 'KUKURUYUK!', '#ffcf5a', 80, 1); break; case 'candi': s.word('candi', e.x, e.y - 90, 'GEDEBUK!', '#d8d0c8', 48, 0.6); break; case 'guncang': s.word('guncang', e.x, e.y - 150, 'GLEGAR!', '#ffab6b', 62, 0.5); break;
       case 'cambuk': s.word('cambuk', e.x + e.dir * 30, e.y - 86, 'CTAAR!', '#ffd21f', 66, 0.3); break; case 'tawa': s.word('tawa', e.x, e.y - 178, 'HI HI HI HI!', '#ff6f91', 74, 0.4); break; case 'bara': s.word('bara', e.x, e.y - 120, 'BLUK!', '#ff8a3a', 46, 0.35); break;
       case 'geni': if (w.p.st === 'cast' && w.p.ajian === 1) s.word('geni', e.x + e.dir * 350, e.y - 176, 'WUSSH!', '#ff8a1f', 74, 0.4); break; case 'bayu': s.word('bayu', e.x + e.dir * 360, e.y - 60, 'WUUUS!', '#6fe8d6', 70, 0.4); break; case 'bala': s.word('bala', e.x + e.dir * 340, e.y - 190, 'HUUURA!', '#ffb045', 76, 0.4); break; case 'waja': if (w.p.ajian === 14 && w.p.st === 'cast') s.word('waja', e.x + e.dir * 250, e.y - 20, 'TRANGG!', '#9cc8ff', 72, 0.4); break; case 'sumpah': s.word('sumpah', e.x + e.dir * 360, e.y - 190, 'BYUUR!', '#5ee0c8', 78, 0.4); break; case 'gineng': s.word('gineng', e.x + e.dir * 330, e.y - 190, 'AUUUM!', '#b8e84a', 80, 0.4); break;
-      case 'curse': s.word('kutuk', e.x, e.y - 96, 'DHUAR!', '#ff6a1f', 84, 0.2); break; case 'braja': s.word('braja', e.x + e.dir * 330, e.y - 84, 'DUAGH!', '#ffc02e', 66, 0.2); break; case 'bolt': s.word('petir', e.x, e.y - 296, 'JEDAR!', '#7fc4ff', 68, 0.65); break;
+      case 'curse': s.word('kutuk', e.x, e.y - 96, 'DHUAR!', '#ff6a1f', 84, 0.2); break; case 'braja': s.word('braja', e.x + e.dir * 330, e.y - 84, 'DUAGH!', '#ffc02e', 66, 0.2); break; case 'rambat': if (!e.n) s.word('maung', e.x, e.y - 230, 'AUUUM!', '#ffd23f', 76, 0.3); break; case 'sabda': s.word('sabda', e.x, e.y - 290, 'DHUMM!', e.foe ? '#ff7a45' : '#8f9dff', 72, 0.3); break; case 'bolt': s.word('petir', e.x, e.y - 296, 'JEDAR!', '#7fc4ff', 68, 0.65); break;
       case 'block': s.word('tangkis', e.x - e.dir * 72, e.y - 78, 'TANG!', '#ffd873', 50, 0.25); break; case 'maung': s.word('maung', e.x + e.dir * 130, e.y - 214, 'AUUUM!', '#8fe0ff', 74); break; case 'tusuk': s.word('tusuk', e.x + e.dir * 170, e.y - 66, 'SYUUT!', k.color, 50); break;
       case 'plunge': case 'slam': s.word('hunjam', e.x, e.y - 120, 'BRUAK!', '#ffe2b0', 60, 0.25); break; case 'stun': if (e.kind in BOS || this.t > this.gema) s.word('goyah', e.x, e.y - 130, 'PRANG!', '#fff1b0', 70); break; case 'kill': if (e.rontek) s.word('putus', e.x, e.y - 90, 'PUTUS!', '#ffd35e', 78); break; default: break;
     }

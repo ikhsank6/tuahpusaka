@@ -43,7 +43,7 @@ export async function lawan(stage) {
   return { layar: [innerWidth, innerHeight], kelas: document.documentElement.className, diri: r('.diri'), bos: r('.bos'), vs: r('.tanding .v').slice(0, 2).concat(r('.tanding .s').slice(2)), kelopak: r('.kawung'), hidden: e.hidden };
 }
 Object.assign(window, { lawan });
-const LEPAS = ['geni', 'braja', 'shield', 'bolt', 'rengkah', 'halimun', 'mliwis', 'lebur', 'sukma', 'gineng', 'dasa', 'bayu', 'bala', 'waja', 'sumpah', 'genta', 'sewu'];
+const LEPAS = ['geni', 'braja', 'shield', 'bolt', 'rengkah', 'halimun', 'mliwis', 'lebur', 'sukma', 'gineng', 'dasa', 'bayu', 'bala', 'waja', 'sumpah', 'genta', 'sewu', 'petirsili', 'pusaran'];
 /** Lembar kontak ajian lewat jalur rapalan sungguhan: tiap pasangan [ajian, detik sejak dilepas] satu petak. */
 export async function ajian(daftar, kolom = 3, stage = 'mataram') {
   const g = document.createElement('canvas'), c = g.getContext('2d'), cw = innerWidth / kolom, ch = cw * 9 / 16; g.id = 'deret'; g.width = innerWidth; g.height = Math.round(ch * Math.ceil(daftar.length / kolom)); g.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#000'; document.getElementById('deret')?.remove();

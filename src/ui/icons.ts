@@ -50,6 +50,10 @@ function lambang(c: C2, id: AjianId, ink: string) {
     c.lineWidth = 6; c.beginPath(); c.arc(50, 16, 8, Math.PI * 0.9, Math.PI * 2.1); c.stroke(); c.beginPath(); c.moveTo(22, 78); c.quadraticCurveTo(31, 66, 31, 48); c.quadraticCurveTo(32, 23, 50, 21); c.quadraticCurveTo(68, 23, 69, 48); c.quadraticCurveTo(69, 66, 78, 78); c.closePath(); c.moveTo(35, 52); c.lineTo(65, 52); c.lineTo(65.6, 58); c.lineTo(34.4, 58); c.closePath(); c.fill('evenodd'); c.beginPath(); c.arc(50, 84, 8, 0, Math.PI); c.fill();
     c.lineWidth = 5.5; for (const [r, h] of [[33, 0.5], [45, 0.62]] as const) for (const a of [0, Math.PI]) { c.beginPath(); c.arc(50, 46, r, a - h, a + h); c.stroke(); } }
   else if (id === 17) for (const [x, y, s] of [[22, 58, 0.62], [78, 58, 0.62], [50, 50, 1]] as const) { c.save(); c.translate(x, y); c.scale(s, s); c.fill(new Path2D('M10,-44L-20,6L-3,6L-12,44L22,-10L4,-10Z')); c.restore(); }
+  else if (id === 18) { // petir di atas tapak maung
+    c.fill(new Path2D('M40,4L10,50L27,50L18,90L52,34L34,34Z')); c.save(); c.translate(70, 68); c.scale(0.94, 0.94); siluetTapak(c); c.restore(); }
+  else if (id === 19) { // pusaran huruf: tiga lengan spiral dengan titik di ujungnya
+    c.lineWidth = 7.5; for (let k = 0; k < 3; k++) { const awal = k * Math.PI * 2 / 3; c.beginPath(); for (let i = 0; i <= 20; i++) { const u = i / 20, a = awal + u * 3.4, r = 8 + u * 30; c.lineTo(50 + Math.cos(a) * r, 50 + Math.sin(a) * r); } c.stroke(); c.beginPath(); c.arc(50 + Math.cos(awal + 3.9) * 44, 50 + Math.sin(awal + 3.9) * 44, 6, 0, 7); c.fill(); } }
   else { c.beginPath(); c.moveTo(60, 8); c.lineTo(26, 54); c.lineTo(47, 54); c.lineTo(36, 92); c.lineTo(76, 40); c.lineTo(54, 40); c.closePath(); c.fill(); }
 }
 

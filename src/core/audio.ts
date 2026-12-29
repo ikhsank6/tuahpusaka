@@ -114,6 +114,8 @@ export class Sound {
       case 'bende': this.sfx('gong', pan, 0.8, 1.7); break;
       case 'gentar': this.sfx('batu', pan, 0.8, 1.35); break;
       case 'cambuk': this.sfx('cambuk', pan, 1.1, 0.94 + Math.random() * 0.12); break; case 'tawa': this.sfx('tawa', pan); break; case 'bara': this.sfx('batu', pan, 0.8); this.sfx('geni', pan, 0.3); break; case 'bangkit': this.sfx('curse', pan); this.sfx('sukma', pan, 0.9, 0.7); break; case 'pinjam': this.sfx('gong', 0, 0.8, 1.2); break;
+      case 'petirsili': this.sfx('maung', pan); break; case 'rambat': this.sfx('thunder', pan, 0.75, 1.05 + e.n * 0.08); break;
+      case 'pusaran': this.sfx('bayu', pan, 0.9, 0.78); break; case 'sabda': this.sfx('lebur', pan, 0.8, 1.2); break; case 'torehan': this.sfx('braja', pan, 0.5, 1.5); break;
       case 'sewu': this.sfx('thunder', pan, 1, 0.82); break; case 'bolt': this.sfx('thunder', pan); break; case 'plunge': this.sfx('slam', pan); break; case 'tusuk': this.sfx('heavy', pan, 0.8); break;
       case 'jump': case 'land': case 'guling': case 'swap': this.sfx(e.type, pan); break;
       case 'ride': this.sfx('horse', pan); break;

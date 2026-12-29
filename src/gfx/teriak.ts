@@ -22,6 +22,8 @@ export const SERU: Record<string, Seru> = {
   aji14: { latin: 'TAMENG WAJA', aksara: 'ꦠꦩꦼꦁꦮꦗ', color: AJIAN[14].color, size: 0.74, y: 163, core: '#ffffff' },
   aji15: { latin: 'TELAGA BATU', aksara: 'ꦠꦼꦭꦒꦧꦠꦸ', color: AJIAN[15].color, size: 0.74, y: 163, core: '#f0fffb' },
   aji16: { latin: 'GENTA DONYA', aksara: 'ꦒꦼꦤ꧀ꦠꦢꦺꦴꦚ', color: '#f2b632', size: 0.74, y: 163, core: '#fffbe0' },
+  aji18: { latin: 'PETIR SILIWANGI', aksara: 'ꦥꦼꦠꦶꦂꦱꦶꦭꦶꦮꦔꦶ', color: AJIAN[18].color, size: 0.68, y: 163, core: '#fffbe0' },
+  aji19: { latin: 'SABDA AKSARA', aksara: 'ꦱꦧ꧀ꦢꦲꦏ꧀ꦱꦫ', color: AJIAN[19].color, size: 0.74, y: 163, core: '#f4f5ff' },
   kebal: { latin: 'ILMU KEBAL', aksara: 'ꦲꦶꦭ꧀ꦩꦸꦏꦼꦧꦭ꧀', color: '#ff6fbf', core: '#fff0fa', size: 0.8 },
   panggil: { latin: 'PANGGIL LASKAR', aksara: 'ꦥꦁꦒꦶꦭ꧀ꦭꦱ꧀ꦏꦂ', color: '#d8382f', core: '#ffe9c0', size: 0.74 },
   puting: { latin: 'PUTING BELIUNG', aksara: 'ꦥꦸꦠꦶꦁꦧꦼꦭꦶꦪꦸꦁ', color: '#ff9a3c', size: 0.62, y: 150, core: '#fff6dc' },
@@ -55,7 +57,7 @@ export const SERU: Record<string, Seru> = {
 };
 
 /** Tokoh merapal ajiannya sendiri: namanya diserukan sama seperti saat pemain memakainya. */
-for (const [k, id] of [['rengkah', 5], ['halimun', 6], ['sukma', 9], ['dasa', 11], ['genta', 16]] as const) SERU[k] = { ...SERU[`aji${id}`]!, size: 0.74 };
+for (const [k, id] of [['rengkah', 5], ['halimun', 6], ['sukma', 9], ['dasa', 11], ['genta', 16], ['sabda', 19]] as const) SERU[k] = { ...SERU[`aji${id}`]!, size: 0.74 };
 
 interface Word { x: number; y: number; s: string; color: string; size: number; rot: number; t: number; life: number; j: number[] }
 interface Band { d: Seru; t: number; life: number; drop: { x: number; y: number; r: number }[] }

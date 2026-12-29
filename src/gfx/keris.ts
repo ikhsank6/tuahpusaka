@@ -3,7 +3,7 @@ import { INK, cel, col, isOverride, limbPath, mat, poly, line } from './ink.ts';
 import { drawMahkota } from './mahkota.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'cakra' | 'rencong' | 'kaboa' | 'bende' | 'candrasa' | 'mahkota';
+export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'cakra' | 'rencong' | 'kaboa' | 'sabdawesi' | 'bende' | 'candrasa' | 'mahkota';
 
 /** Pusaka bertangkai panjang; ukuran gambar dan gerak menangnya berbeda dari bilah genggam. */
 export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa' || id === 'trisula' || id === 'kaboa';
@@ -245,12 +245,24 @@ function drawCandrasa(ctx: C2, t: number, power: number) {
   cel(ctx, new Path2D('M46,-9 L58,-9 L58,9 L46,9Z'), emas, 2, -2, -2); cel(ctx, new Path2D('M-40,-6 L-30,-5 L-30,5 L-40,6 L-46,0Z'), emas, 2, -1, -2);
   if (!isOverride()) line(ctx, [{ x: 60, y: -16 }, { x: 74, y: -30 }, { x: 90, y: -35 }], '#fff2e4', 2);
 }
+const BILAH_SABDA = new Path2D('M12,-6 L104,-7 L126,0 L104,7 L12,6Z');
+/** Pedang Sabdawesi: bilah lurus kebiruan dengan huruf-huruf yang menyala di sepanjang alurnya. */
+function drawSabdawesi(ctx: C2, t: number, power: number) {
+  halo(ctx, BILAH_SABDA, '#8f9dff', t, power);
+  cel(ctx, limbPath({ x: -26, y: 0 }, { x: 8, y: 0 }, 4.2, 4.2), mat('#4a52a8', '#1e2154'), 2, 0, -2);
+  cel(ctx, BILAH_SABDA, mat('#dfe4f6', '#8088ae'), 2.2, 0, -3);
+  cel(ctx, new Path2D('M4,-16 C14,-14 16,-8 16,0 C16,8 14,14 4,16 C9,7 9,-7 4,-16Z'), mat('#ffd873', '#a86a1f'), 2, -2, -2); cel(ctx, new Path2D('M-34,-6 L-25,-5 L-25,5 L-34,6 L-39,0Z'), mat('#ffd873', '#a86a1f'), 2, -1, -2);
+  if (isOverride()) return;
+  ctx.save(); ctx.font = '11px "Noto Sans Javanese"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2b2f8e';
+  ['ꦱ', 'ꦧ', 'ꦢ', 'ꦮ', 'ꦱ', 'ꦶ'].forEach((h, i) => ctx.fillText(h, 28 + i * 14, 0)); ctx.restore();
+}
 export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'kujang') return drawKujang(ctx, true, t, power);
   if (id === 'plered') return drawPlered(ctx, t, power);
   if (id === 'palapa') return drawPalapa(ctx, t, power);
   if (id === 'trisula') return drawTrisula(ctx, t, power);
   if (id === 'kaboa') return drawKaboa(ctx, t, power);
+  if (id === 'sabdawesi') return drawSabdawesi(ctx, t, power);
   if (id === 'candrasa') return drawCandrasa(ctx, t, power);
   if (id === 'bende') return drawBende(ctx, t, power);
   if (id === 'gada') return drawGada(ctx, t, power);
