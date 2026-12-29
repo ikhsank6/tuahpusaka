@@ -1,12 +1,12 @@
 /** Bagian badan yang dipakai bersama: bentuk rangka, kulit, kain, dan perhiasan sederhana. */
-import { lerp } from '../core/math.ts';
+import { DEG, lerp } from '../core/math.ts';
 import type { HeadOpts, Mood } from './heads.ts';
-import { INK, cel, isOverride, line, mat, ribbon, smoothPath, type Mat } from './ink.ts';
+import { INK, cel, col, isOverride, limbPath, line, mat, ribbon, smoothPath, type Mat } from './ink.ts';
 import { drawKujang, drawPerisai, type PusakaId } from './keris.ts';
-import type { Body, Joints, Pose, Pt } from './rig.ts';
+import { PANJANG_TELAPAK, type Body, type Joints, type Pose, type Pt } from './rig.ts';
 
 export type C2 = CanvasRenderingContext2D;
-export interface Look { keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean; /** perisai Gajah Mada belum pulih */ redup?: boolean; /** tangan kosong */ kosong?: boolean; /** memanggul busur alih-alih senjatanya */ busur?: boolean }
+export interface Look { /** Dandang Gendis di atas tombaknya: empat tangan dan tiga mata */ catur?: boolean; keris: PusakaId; mood: Mood; power: number; seam: number; mounted?: boolean; /** perisai Gajah Mada belum pulih */ redup?: boolean; /** tangan kosong */ kosong?: boolean; /** memanggul busur alih-alih senjatanya */ busur?: boolean }
 
 export interface CharDef {
   body: Body; scale: number; /** pembawaan badan yang menimpa semua gerak */ sikap?: (p: Pose) => Pose;
@@ -24,61 +24,134 @@ export const at = (p: Pt, x: number, y: number): Pt => ({ x: p.x + x, y: p.y + y
 export const mid = (a: Pt, b: Pt, t = 0.5): Pt => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
 
 /** Goresan tipis di dalam bentuk: sela jari, lipatan, mata kaki. */
-function gores(ctx: C2, d: string, lw: number) {
-  if (isOverride()) return; ctx.save(); ctx.strokeStyle = INK; ctx.globalAlpha *= 0.58; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke(new Path2D(d)); ctx.restore();
+function gores(ctx: C2, p: Path2D, lw: number) {
+  if (isOverride()) return;
+  ctx.save(); ctx.strokeStyle = INK; ctx.globalAlpha *= 0.48; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke(p); ctx.restore();
 }
-/** Telapak kaki dari samping: tumit, lengkung, bola kaki, dan jari. `alas` berarti terbungkus kasut, tanpa jari. */
-export function foot(ctx: C2, a: Pt, toe: number, len: number, m: Mat, alas = false) {
-  ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(toe * Math.PI / 180); const L = len, k = L / 21;
-  ctx.save(); ctx.scale(k, k); const u = 21;
-  if (alas) cel(ctx, new Path2D(`M-6,-6 C-7,-2 -9,1 -8.6,5 C-8.4,7.4 -6,7.4 -4,7.4 L${u - 2},7.4 C${u + 3},7.4 ${u + 2.4},3 ${u - 3},1 C${u - 9},-1 8,-3 6,-7Z`), m, 2 / k, -2, -2);
-  else {
-    // jari jauh sampai dekat, lalu punggung kaki menutup pangkalnya
-    cel(ctx, new Path2D(`M-5,-7 C-5.6,-2.6 -9.4,0 -9,4 C-8.7,7.4 -5.4,7.5 -2.4,7.2 C2.4,6.6 5,5.4 9,6 C${u - 9},6.5 ${u - 8},7.5 ${u - 4},7.5 L${u - 1},7.5 C${u + 2.8},7.5 ${u + 3},3.6 ${u - 0.4},3.1 C${u - 1},1.7 ${u - 2.6},1.5 ${u - 3.8},1.9 C${u - 4.8},0.5 ${u - 6.4},0.3 ${u - 7.6},0.7 C10,-1 6.8,-3.6 5.6,-7Z`), m, 2 / k, -1.8, -2);
-    gores(ctx, `M${u - 0.6},3.3 Q${u - 2.6},3.9 ${u - 3.2},5.4 M${u - 3.8},2.1 Q${u - 5.6},2.7 ${u - 6.2},4.3 M${u - 7.6},0.9 Q${u - 8.8},1.6 ${u - 9.2},2.9`, 1.1);
-    gores(ctx, 'M-2.2,-1.4 Q-0.4,-3 1.2,-1.2 M-6.4,3.6 Q-5.6,5 -4,5.4', 1);
+
+const TELAPAK = new Path2D('M0,-8.45 C-3.1,-8.45 -4.65,-7.8 -5.35,-5.85 C-6.12,-3.75 -8.1,-1.1 -8.8,3.4 C-9.4,6.1 -7.5,7.5 -5.4,7.2 C-2.4,7 1.5,5.3 5,6 C9.1,6.2 12,7.4 16,7.2 L19.5,7.2 C22.4,7.2 23.1,5.3 21.3,4.2 C21.3,3.1 20.3,2.4 19,2.6 C18.8,1.3 17.2,1 16,1.5 C15.7,0.25 14.2,0.04 13.1,0.5 C12.8,-0.4 11.7,-0.75 10.6,-0.7 C8.1,-2.25 6.5,-4.1 5.2,-6.25 C4.1,-8.08 2.1,-8.45 0,-8.45 Z');
+const KASUT = new Path2D('M0,-8.3 C-3.35,-8.3 -5.2,-7.45 -6,-5.1 C-6.9,-2.4 -8.9,-1 -9,4.3 Q-9.3,7.3 -6.2,7.3 L19.1,7.3 C22.6,7.3 23.5,5.2 21.2,3.5 C18.6,1.3 14.9,1.8 10.6,-0.8 C7.9,-2.32 6.7,-4.45 5.5,-6.45 C4.43,-8.18 2.45,-8.3 0,-8.3 Z');
+const GARIS_JARI_KAKI = new Path2D('M21,4.25 Q19.2,4.35 18.7,5.7 M18.85,2.7 Q17.25,3.2 16.7,4.7 M15.85,1.65 Q14.2,2.25 13.8,3.7 M13,0.65 Q11.65,1.1 11.25,2.3');
+const GARIS_MATA_KAKI = new Path2D('M-3.7,-2.65 Q-1.75,-3.8 0.45,-2.6 M-5.95,2.35 Q-5.9,4.45 -3.55,5.15 M3.2,-2.2 Q5.3,0.1 8.55,1.05');
+const LAPIS_KASUT = new Path2D('M-8.9,4.65 Q-3.6,5.1 4.5,5.12 C10.5,5.8 19.75,5.88 22.35,5.6 Q22.25,7.35 19.1,7.3 L-6.2,7.3 Q-8.95,7.4 -8.9,4.65 Z');
+const GARIS_KASUT = new Path2D('M-7.55,4.6 Q1.5,5 6.6,5.1 C12.6,5.65 17.25,5.6 20.6,5.6 M9.7,-0.9 Q10.3,1 9.4,2.7 M2.9,-3 Q4.5,-2.25 6.6,-1.8 M2.15,-0.8 Q3.65,-0.25 5.35,0.3');
+const BATAS_CELANA_KAKI = new Path2D('M5.5,-36 H200 V36 H5.5 Z');
+type GayaKaki = { celana?: Mat; betis?: Mat; kasut?: Mat };
+
+/** Betis berakhir di dalam telapak agar garis tinta menyatu di mata kaki. */
+export function kakiDenganTelapak(ctx: C2, pinggul: Pt, lutut: Pt, mata: Pt, toe: number, badan: Body, kulit: Mat, { celana = kulit, betis, kasut }: GayaKaki = {}) {
+  const k = badan.foot / PANJANG_TELAPAK, a = toe * DEG, c = Math.cos(a), s = Math.sin(a);
+  const lokal = (p: Pt): Pt => ({ x: ((p.x - mata.x) * c + (p.y - mata.y) * s) / k, y: ((p.y - mata.y) * c - (p.x - mata.x) * s) / k });
+  const lututLokal = lokal(lutut), panjang = Math.hypot(lututLokal.x, lututLokal.y);
+  const ujungBetis = { x: lututLokal.x * 4.4 / panjang, y: lututLokal.y * 4.4 / panjang };
+  const [rPaha, rLutut, rMata] = badan.rLeg;
+  const paha = limbPath(lokal(pinggul), lututLokal, rPaha / k, rLutut / k, 2 / k);
+  const tulang = limbPath(lututLokal, ujungBetis, rLutut / k, Math.min(rMata / k, 4.75), 1.5 / k);
+  const telapak = kasut ? KASUT : TELAPAK;
+  const bawah = new Path2D(tulang); bawah.addPath(telapak);
+  const warna = kasut ?? kulit;
+
+  ctx.save(); ctx.translate(mata.x, mata.y); ctx.rotate(a); ctx.scale(k, k);
+  ctx.strokeStyle = col(INK); ctx.lineJoin = 'round'; ctx.lineWidth = (rPaha >= 18 ? 3.1 : 2.5) / k;
+  ctx.stroke(paha); ctx.stroke(tulang); ctx.stroke(telapak);
+  if (celana === warna) {
+    const seluruh = new Path2D(paha); seluruh.addPath(bawah);
+    cel(ctx, seluruh, warna, 0, -1.45, -2.05);
+  } else {
+    cel(ctx, paha, celana, 0, -1.45, -2.05);
+    cel(ctx, bawah, warna, 0, -1.45, -2.05);
   }
-  ctx.restore(); ctx.restore();
+  if (betis && betis !== warna && !isOverride()) {
+    const batas = new Path2D();
+    batas.addPath(BATAS_CELANA_KAKI, new DOMMatrix().rotate(Math.atan2(lututLokal.y, lututLokal.x) / DEG));
+    const diLuarTelapak = new Path2D();
+    diLuarTelapak.rect(-200, -200, 400, 400); diLuarTelapak.addPath(telapak);
+    ctx.save(); ctx.clip(batas); ctx.clip(diLuarTelapak, 'evenodd');
+    cel(ctx, bawah, betis, 0, -1.45, -2.05); ctx.restore();
+  }
+  if (kasut) {
+    if (!isOverride()) { ctx.fillStyle = kasut.shade; ctx.fill(LAPIS_KASUT); }
+    gores(ctx, GARIS_KASUT, 0.85);
+  }
+  else { gores(ctx, GARIS_JARI_KAKI, 0.8); gores(ctx, GARIS_MATA_KAKI, 0.85); }
+  ctx.restore();
 }
 export function band(ctx: C2, a: Pt, b: Pt, u: number, r: number, h: number, m: Mat) {
   const p = mid(a, b, u), th = Math.atan2(b.y - a.y, b.x - a.x);
   ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(th);
   cel(ctx, new Path2D(`M${-h},${-r} Q0,${-r - 1.5} ${h},${-r} L${h},${r} Q0,${r + 1.5} ${-h},${r}Z`), m, 1.7, 0, -r * 0.7); ctx.restore();
 }
-/** Satu ruas jari berujung bulat dari (x,y) sepanjang `l` ke arah `a`. */
-const jari = (p: Path2D, x: number, y: number, a: number, l: number, r: number) => { const c = Math.cos(a), s = Math.sin(a); p.moveTo(x - s * r, y + c * r); p.arc(x, y, r, a + Math.PI / 2, a + Math.PI * 1.5); p.arc(x + c * l, y + s * l, r * 0.9, a - Math.PI / 2, a + Math.PI / 2); p.closePath(); };
-const TERBUKA = (() => { const p = new Path2D('M-9,-4 C-5,-5.4 0,-6.4 4.6,-5.8 L5.6,5 C1,6.2 -5,5 -9,4Z'); for (const [y, a, l, r] of [[-4.1, -0.16, 7, 1.75], [-1.3, -0.1, 8.6, 1.8], [1.5, -0.05, 8, 1.75], [4, 0.04, 5.8, 1.55]] as const) jari(p, 4.2, y, a, l, r); return p; })();
-const JEMPOL = (() => { const p = new Path2D(); jari(p, -2.6, -4.2, -0.5, 7.4, 1.9); return p; })();
-const KEPAL = (() => { const p = new Path2D('M-6.6,-1 L-6,4.6 C-4,7.2 4,7.2 6,4.6 L6.6,-1Z'); for (const [x, l] of [[-4.7, 5.6], [-1.6, 6.6], [1.6, 6.8], [4.7, 6]] as const) jari(p, x, 1.4, -Math.PI / 2, l, 1.95); return p; })();
-const JEMPOL_KEPAL = (() => { const p = new Path2D(); jari(p, 5, 3.6, -2.5, 6, 1.9); return p; })();
-/**
- * Tangan searah lengan bawah (`el` ke `h`). Tanpa `pegang`: telapak terbuka santai dengan ibu jari di sisi depan.
- * Dengan `pegang` (arah gagang dalam radian): kepalan dengan empat jari melingkari gagang dan ibu jari menguncinya.
- */
-export function hand(ctx: C2, el: Pt, h: Pt, r: number, m: Mat, pegang?: number) {
-  const k = r / 6, a = Math.atan2(h.y - el.y, h.x - el.x); ctx.save(); ctx.translate(h.x, h.y);
-  if (pegang === undefined) {
-    ctx.rotate(a); ctx.scale(k, k); ctx.translate(3, 0); cel(ctx, JEMPOL, m, 1.9 / k, -0.6, -1); cel(ctx, TERBUKA, m, 1.9 / k, -1, -1.4);
-    gores(ctx, 'M6,-2.8 L11,-3.4 M6,0.1 L12,-0.4 M6,2.8 L10.6,2.8 M-2.4,-3.4 Q0.4,-2.8 1.2,-1', 1);
-  } else {
-    ctx.rotate(pegang); ctx.scale(k, Math.sin(a - pegang) > 0 ? -k : k); cel(ctx, KEPAL, m, 1.9 / k, -1, 1.2);
-    gores(ctx, 'M-3.15,-5.4 L-3.15,0.4 M0,-6.4 L0,0.6 M3.15,-6 L3.15,-1.6', 1); cel(ctx, JEMPOL_KEPAL, m, 1.5 / k, -0.6, 0.8);
+const TEPI_TELAPAK = `C-5.4,-4.43 -4.02,-4.62 -2.58,-5.77 C-0.96,-7.08 0.69,-8.15 2.4,-8.21 C4.17,-8.23 4.44,-6.57 3.35,-5.63 L1.7,-4.28 Q3.17,-3.43 5.17,-4.03
+  C7.23,-4.88 9.42,-5.95 11.17,-6.1 Q13.31,-6.4 13.67,-4.93 Q13.89,-3.96 12.27,-3.43 L9.74,-2.45 Q9.22,-2.19 9.75,-2.26
+  L13.79,-3.04 Q15.58,-3.26 15.57,-1.68 Q15.51,-0.8 14.37,-0.35 L10.3,0.69 Q9.88,0.83 10.32,0.88
+  L13.54,0.37 Q15.46,0.26 15.31,1.76 Q15.12,2.77 13.65,3.12 L9.71,4.02 Q9.24,4.22 9.77,4.23
+  Q12.3,3.91 12.28,5.4 Q12.14,6.56 9.26,6.6 L6.22,6.15 C2,6.6 -3.4,4.25 -8,4.55`;
+const TEPI_DUA_JARI = 'C-5.4,-4.42 -2.4,-5.3 -0.85,-6.65 C0.8,-8.05 3.55,-8.15 4.33,-6.55 C5.8,-8.8 10.55,-11.05 12.55,-9.8 C14.1,-8.75 12,-7.4 10.75,-6.65 L7.75,-3.8 C10.75,-5.45 13.75,-6.15 15,-5.15 C16.6,-3.5 13.85,-2.15 11.45,-1.33 L8.5,0.55 C11.8,0.3 12.9,2.7 11.22,3.8 C12.15,5.7 9.3,6.75 6,6.28 C2,6.55 -3.5,4.15 -8,4.55';
+const KEPAL = new Path2D('M-7.4,1.3 C-8.2,-1.65 -6.55,-4.95 -4.6,-5.15 Q-3.8,-5.35 -2.9,-4.95 C-2.45,-6.65 -0.77,-7.15 0.42,-6.15 C1.55,-7.55 3.45,-7.05 4.35,-6 C6.1,-6.7 7.5,-5.45 7.6,-3.42 L7.35,1.3 C7.06,4.6 4.5,6.65 1,6.7 L-3.15,6.05 C-5.4,5.58 -6.65,3.8 -7.4,1.3 Z');
+const JEMPOL_KEPAL = new Path2D('M6.85,3.95 C6.2,1.05 3.4,0.19 2.55,-0.66 C1.4,-1.69 -0.45,-2.3 -1.35,-1.2 C-2.55,0.23 -1.35,1.65 0.2,2.7 L2.8,4.35 C4.2,4.98 6.15,5.1 6.85,3.95 Z');
+const GARIS_TELAPAK = new Path2D('M-2.15,-2.7 Q-0.1,-3.1 1.16,-1.15 M1.15,2.5 Q3.53,2.95 4.86,1.84 M8.64,-1.98 Q7.6,-1.77 6.72,-1.3 M9.06,1.07 L7.42,1.58 M8.63,4.05 L7.35,4.27');
+const GARIS_DUA_JARI = new Path2D('M2.5,-6.25 Q3.6,-4.45 2.1,-2.8 M7.9,-3.8 L6.4,-2.4 M8.7,0.75 Q7.15,1.25 7.05,2.25 M11.1,3.77 Q9.55,3.15 8.1,3.9');
+const GARIS_KEPAL = new Path2D('M-3.05,-5.06 Q-3.85,-2.55 -3.35,0.95 M0.38,-6.2 Q-0.3,-3.05 0.15,-1.22 M4.3,-6.04 Q3.51,-3.68 3.88,-1.27 M-5.6,2.78 Q-4.4,4.05 -3.1,4.12');
+const GARIS_JEMPOL = new Path2D('M0.2,-0.9 Q1.76,-0.5 2.1,0.44');
+const BATAS_LENGAN_BAJU = new Path2D('M-200,-30 H-7.7 V-7 Q-5.5,0 -7.7,7 V30 H-200 Z');
+type GayaLengan = { pegang?: number | 'duaJari'; bajuAtas?: Mat; bajuPanjang?: Mat };
+
+/** Kontur lengan bawah berlanjut ke telapak. Kain menutup sebagian kulit pada kontur yang sama. */
+export function lenganDenganTangan(ctx: C2, bahu: Pt, siku: Pt, tangan: Pt, r: Body['rArm'], m: Mat, ukuran: number, { pegang, bajuPanjang, bajuAtas = bajuPanjang ?? m }: GayaLengan = {}) {
+  const dx = tangan.x - siku.x, dy = tangan.y - siku.y, a = Math.atan2(dy, dx), k = ukuran / 6;
+  const panjang = Math.hypot(dx, dy) / k, s = Math.sin(a), c = Math.cos(a);
+  const x = bahu.x - tangan.x, y = bahu.y - tangan.y;
+  const bahuLokal = { x: (x * c + y * s) / k, y: (y * c - x * s) / k };
+  const sikuLokal = { x: -panjang, y: 0 }, tebalSiku = r[1] / k, pergelangan = r[2] / k;
+  const besar = r[0] >= 15;
+  const atas = limbPath(bahuLokal, sikuLokal, r[0] / k, tebalSiku, (besar ? 4 : 1.65) / k);
+  const menggenggam = typeof pegang === 'number', duaJari = pegang === 'duaJari';
+  const putar = menggenggam ? pegang - a : 0;
+  const sisi = Math.sin(-putar) > 0 ? -1 : 1;
+  const bawah = menggenggam ? limbPath(sikuLokal, { x: -2.9, y: 0 }, tebalSiku, pergelangan * 0.87, (besar ? 3.4 : 1.4) / k)
+    : new Path2D(`M${-panjang},${-tebalSiku}
+      C${-panjang * 0.76},${-tebalSiku - 1.15} -12,${-pergelangan} -8,-4.45
+      ${duaJari ? TEPI_DUA_JARI : TEPI_TELAPAK}
+      C-12,4.8 ${-panjang * 0.74},${tebalSiku + 1.1} ${-panjang},${tebalSiku}
+      C${-panjang - tebalSiku * 1.33},${tebalSiku} ${-panjang - tebalSiku * 1.33},${-tebalSiku} ${-panjang},${-tebalSiku} Z`);
+
+  ctx.save(); ctx.translate(tangan.x, tangan.y); ctx.rotate(a); ctx.scale(k, k);
+  ctx.strokeStyle = col(INK); ctx.lineJoin = 'round'; ctx.lineWidth = (besar ? 3.2 : 2.65) / k;
+  ctx.stroke(atas); ctx.stroke(bawah);
+  if (menggenggam) {
+    ctx.save(); ctx.rotate(putar); ctx.scale(1, sisi); ctx.stroke(KEPAL); ctx.restore();
   }
+  cel(ctx, atas, bajuAtas, 0, -0.8, -1.75);
+  cel(ctx, bawah, m, 0, -0.8, -1.75);
+  if (bajuPanjang && !isOverride()) {
+    ctx.save(); ctx.clip(BATAS_LENGAN_BAJU);
+    cel(ctx, bawah, bajuPanjang, 0, -0.85, -1.85);
+    ctx.restore();
+  }
+  if (menggenggam) {
+    ctx.rotate(putar); ctx.scale(1, sisi);
+    cel(ctx, KEPAL, m, 0, -0.8, -1.75);
+    gores(ctx, GARIS_KEPAL, 0.72);
+    cel(ctx, JEMPOL_KEPAL, m, 1.45 / k, -0.55, -0.8); gores(ctx, GARIS_JEMPOL, 0.6);
+  } else gores(ctx, duaJari ? GARIS_DUA_JARI : GARIS_TELAPAK, 0.68);
   ctx.restore();
 }
 /** Arah gagang senjata di tangan depan dan kujang atau perisai di tangan jauh; kosong berarti telapak terbuka. */
 export const gagang = (j: Joints, look?: Look) => (look?.kosong ? undefined : Math.PI / 2 - j.pose.wpn * Math.PI / 180);
-export const gagangJauh = (j: Joints, look: Look) => (look.kosong ? undefined : look.keris === 'kujang' ? Math.PI / 2 - (j.pose.aB[1] + 22) * Math.PI / 180 : look.keris === 'palapa' ? Math.PI / 2 : undefined);
+export const gagangKujangJauh = (j: Joints) => Math.PI / 2 - (j.pose.aB[1] + 22) * DEG;
 /** Perisai dipegang tegak di depan badan: miringnya mengikuti dada, bukan lengan. */
 export function perisaiDi(ctx: C2, j: Joints, fn: () => void) {
   ctx.save(); ctx.translate(j.haB.x + 5, j.haB.y); ctx.rotate(j.pose.lean * 0.5 * Math.PI / 180); ctx.scale(0.86, 1); fn(); ctx.restore();
 }
-/** Kujang hitam di tangan jauh; digambar di belakang badan. */
-export function offhand(ctx: C2, j: Joints, look: Look, t: number) {
-  if (look.kosong) return;
-  if (look.keris === 'palapa') return perisaiDi(ctx, j, () => drawPerisai(ctx, look.power, look.redup ? 1 : 0));
-  if (look.keris !== 'kujang') return;
-  ctx.save(); ctx.translate(j.haB.x, j.haB.y); ctx.rotate(Math.PI / 2 - (j.pose.aB[1] + 22) * Math.PI / 180); ctx.scale(1, 1); drawKujang(ctx, false, t, look.power); ctx.restore();
+/** Jari menutup gagang kujang, sedangkan perisai menutup tangan yang memegangnya. */
+export function lenganBelakang(ctx: C2, j: Joints, look: Look, t: number, m: Mat, ukuran: number, pose?: 'duaJari') {
+  const kujang = !look.kosong && look.keris === 'kujang', perisai = !look.kosong && look.keris === 'palapa';
+  const pegang = kujang ? gagangKujangJauh(j) : perisai ? Math.PI / 2 : pose;
+  if (kujang) {
+    ctx.save(); ctx.translate(j.haB.x, j.haB.y); ctx.rotate(gagangKujangJauh(j)); drawKujang(ctx, false, t, look.power); ctx.restore();
+  }
+  lenganDenganTangan(ctx, j.shB, j.elB, j.haB, j.body.rArm, m, ukuran, { pegang });
+  if (perisai) perisaiDi(ctx, j, () => drawPerisai(ctx, look.power, look.redup ? 1 : 0));
 }
 export function weapon(ctx: C2, j: Joints, fn: () => void) {
   ctx.save(); ctx.translate(j.haF.x, j.haF.y); ctx.rotate(Math.PI / 2 - j.pose.wpn * Math.PI / 180); fn(); ctx.restore();

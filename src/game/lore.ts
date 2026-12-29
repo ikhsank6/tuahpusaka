@@ -1,10 +1,10 @@
 import type { AjianId, Bos } from './data.ts';
 import type { PusakaId } from '../gfx/keris.ts';
 
-export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | 'nakhoda' | 'nahrasiyah' | Bos;
+export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | 'nakhoda' | 'nahrasiyah' | 'sela' | 'ajar' | 'brahmana' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', nahrasiyah: 'Bayangan Sultanah Nahrasiyah', beraim: 'Bayangan Tun Beraim Bapa', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', sela: 'Ki Ageng Sela', brahmana: 'Brahmana Daha', kertajaya: 'Prabu Dandang Gendis', ajar: 'Ki Ajar Wilis', bledheg: 'Sang Bledheg', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', kiansantang: 'Bayangan Raden Kian Santang', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', nahrasiyah: 'Bayangan Sultanah Nahrasiyah', beraim: 'Bayangan Tun Beraim Bapa', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
@@ -67,6 +67,28 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'arok', text: 'Senja itu aku sedang makan. Keris ini juga yang mengakhiriku. Ambillah, sebelum ia memilih raja berikutnya.', mood: 'hurt', dir: 'weak' },
     { who: 'hero', text: 'Kubawa. Kutukannya berhenti di sini.', mood: 'calm' },
     { who: 'narator', text: 'Nama Mpu Gandring hanya kita kenal dari Pararaton, kitab yang ditulis jauh sesudahnya. Selebihnya, ia hidup di mulut orang yang bercerita.' },
+  ],
+  introKediri: [
+    { who: 'narator', text: 'Daha, ibu kota Panjalu. Menurut Pararaton, rajanya, Dandang Gendis, menyuruh para pendeta menyembah dirinya.', dir: 'hushed' },
+    { who: 'hero', text: 'Pendeta disuruh menyembah raja? Pantas jalan keluar kota ini ramai sekali.', mood: 'calm' },
+  ],
+  brahmanaTemu: [
+    { who: 'brahmana', text: 'Berhentilah sebentar, anak muda. Kami para pendeta sedang menyingkir ke Tumapel.', mood: 'calm', dir: 'weary' },
+    { who: 'hero', text: 'Kalian menolak perintah raja?', mood: 'calm' },
+    { who: 'brahmana', text: 'Ia menancapkan tombak, lalu duduk di ujungnya. Matanya tampak tiga, tangannya empat, seperti Batara Guru. Kami tetap tidak menyembah.', mood: 'calm', dir: 'grave' },
+    { who: 'brahmana', text: 'Selagi ia di atas tombaknya, tebasan dari tanah tidak sampai. Lompatlah, atau pakai ajianmu.', mood: 'calm', dir: 'firm' },
+  ],
+  kertajayaBefore: [
+    { who: 'kertajaya', text: 'Satu lagi yang datang tanpa menyembah. Kepada para brahmana saja sudah kuberi pilihan.', mood: 'calm', dir: 'arrogant' },
+    { who: 'hero', text: 'Mereka sudah memilih. Mereka berjalan ke Tumapel.', mood: 'calm' },
+    { who: 'kertajaya', text: 'Lihat baik-baik, lalu katakan siapa yang berani menyebutku bukan Batara Guru!', mood: 'shout', dir: 'shouting' },
+  ],
+  kertajayaMid: [{ who: 'kertajaya', text: 'Empat tanganku, tiga mataku! Sembah aku!', mood: 'shout', dir: 'roaring' }],
+  kertajayaAfter: [
+    { who: 'kertajaya', text: 'Di Ganter adikku, Mahisa Walungan, rebah bersama Gubar Baleman. Aku lari dari medan itu, dan tidak pernah kembali.', mood: 'hurt', dir: 'weak' },
+    { who: 'hero', text: 'Raja yang minta disembah akhirnya mencari tempat bersembunyi.', mood: 'calm' },
+    { who: 'brahmana', text: 'Bawalah candrasa dari sanggar kami ini. Biar tajamnya mengingatkan bahwa mahkota tidak pernah menggantikan doa.', mood: 'calm', dir: 'warm' },
+    { who: 'narator', text: 'Di Candi Palah, kini disebut Penataran, ada prasasti bertahun 1197 atas nama Raja Srengga, yang kerap dikaitkan dengan Kertajaya. Empat tangan dan tiga mata itu kita kenal dari Pararaton.', dir: 'hushed' },
   ],
   introSinghasari: [
     { who: 'narator', text: 'Ujung Galuh, 1293. Armada Kubilai Khan datang menghukum raja Singhasari yang sudah tiada.', dir: 'hushed' },
@@ -148,6 +170,23 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'hero', text: 'Akan kujaga, Gusti Prabu.', mood: 'calm' },
     { who: 'narator', text: 'Sang prabu tidak pernah ditemukan. Kujangnya masih terpasang di lambang Jawa Barat.' },
   ],
+  introSantang: [
+    { who: 'narator', text: 'Godog, Garut. Tutur Sunda melanjutkan: yang menyusul sang prabu sampai Sancang adalah putranya sendiri, Raden Kian Santang.', dir: 'hushed' },
+    { who: 'hero', text: 'Ayahnya memilih menghilang. Entah apa yang masih dicari anaknya.', mood: 'calm' },
+  ],
+  santangBefore: [
+    { who: 'kiansantang', text: 'Sampai di sini. Aku Kian Santang. Belum pernah ada lawan yang membuatku berkeringat dua kali.', mood: 'calm', dir: 'proud' },
+    { who: 'hero', text: 'Aku membawa kujang ayahmu, Raden. Ia sendiri yang menyerahkannya.', mood: 'calm' },
+    { who: 'kiansantang', text: 'Kalau ayahku memercayaimu, tanganmu pasti berisi. Buktikan kepadaku!', mood: 'shout', dir: 'commanding' },
+  ],
+  santangMid: [{ who: 'kiansantang', text: 'Tahan ini! Tanah pun menurut pada tongkatku!', mood: 'shout', dir: 'shouting' }],
+  santangAfter: [
+    { who: 'kiansantang', text: 'Cukup. Dahulu aku juga mengira tak ada yang sepadan denganku, sampai seorang tua di Tanah Suci menancapkan tongkatnya.', mood: 'hurt', dir: 'humbled' },
+    { who: 'kiansantang', text: 'Kukerahkan semua kesaktianku, dan tongkat itu tidak bergerak. Hari itu yang kalah bukan tenagaku, melainkan sombongku.', mood: 'calm', dir: 'quiet' },
+    { who: 'hero', text: 'Lalu Gusti Prabu?', mood: 'calm' },
+    { who: 'kiansantang', text: 'Aku ingin Ayah menempuh jalanku. Ia memilih jalannya sendiri. Bawalah tongkat yang ditinggalkannya di Sancang.', mood: 'calm', dir: 'wistful' },
+    { who: 'narator', text: 'Menurut tutur, Kian Santang berdakwah di tanah Sunda dan dimakamkan di Godog. Ceritanya berbeda dari satu sumber ke sumber lain.', dir: 'hushed' },
+  ],
   introDemak: [
     { who: 'narator', text: 'Sunda Kelapa, tahun 1527. Pasukan Demak baru menguasai bandar ini ketika layar Portugis muncul di cakrawala.', dir: 'hushed' },
     { who: 'hero', text: 'Bau mesiu sampai ke sini. Pelurunya lurus, jadi aku harus merunduk atau melompat.', mood: 'calm' },
@@ -171,6 +210,30 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'fatahillah', text: 'Terimalah Tameng Waja. Selagi ia menyala, badanmu sekeras baja dan peluru berbalik.', mood: 'calm', dir: 'warm' },
     { who: 'hero', text: 'Nagasasra kujaga, Panglima.', mood: 'calm' },
     { who: 'narator', text: 'Siapa sebenarnya Fatahillah dan kapan nama Jayakarta dipakai masih diperdebatkan. Keris pinjamannya karangan kami.', dir: 'hushed' },
+  ],
+  introSela: [
+    { who: 'narator', text: 'Sela, di timur Demak. Tutur Jawa: pada suatu sore yang gelap, Ki Ageng Sela sedang mencangkul sawahnya ketika petir menyambar.', dir: 'hushed' },
+    { who: 'hero', text: 'Langit di sini seperti sedang marah.', mood: 'calm' },
+  ],
+  selaTemu: [
+    { who: 'sela', text: 'Menepilah, anak muda. Tadi petir menyambarku. Kutangkap dengan tangan, lalu kuikat di pohon gandrik.', mood: 'calm', dir: 'calm' },
+    { who: 'hero', text: 'Menangkap petir, Ki?', mood: 'calm' },
+    { who: 'sela', text: 'Ia menjelma orang tua. Lalu ada yang datang membawa air, ikatannya putus, dan sekarang ia mengamuk di pematang.', mood: 'calm', dir: 'grave' },
+    { who: 'sela', text: 'Petirnya jatuh berbaris. Berdirilah di sela-selanya.', mood: 'calm', dir: 'firm' },
+  ],
+  bledhegBefore: [
+    { who: 'bledheg', text: 'Tangan manusia berani mengikatku. Langit tidak mengenal tali.', mood: 'calm', dir: 'menacing' },
+    { who: 'hero', text: 'Ki Sela hanya menjaga sawahnya. Kau yang menyambar lebih dulu.', mood: 'calm' },
+    { who: 'bledheg', text: 'Kalau begitu, coba tangkap aku sendiri!', mood: 'shout', dir: 'roaring' },
+  ],
+  bledhegMid: [{ who: 'bledheg', text: 'Dengar gunturku! Di sawah terbuka tidak ada tempat berteduh!', mood: 'shout', dir: 'roaring' }],
+  bledhegAfter: [
+    { who: 'bledheg', text: 'Cukup. Genggaman kalian lebih kuat daripada mendungku.', mood: 'hurt', dir: 'weary' },
+    { who: 'sela', text: 'Pulanglah ke langit. Jangan lagi menyambar anak cucu orang Sela.', mood: 'calm', dir: 'firm' },
+    { who: 'bledheg', text: 'Baik. Siapa menyebut dirinya cucumu, Ki, tidak akan kusentuh.', mood: 'calm', dir: 'quiet' },
+    { who: 'sela', text: 'Bawalah bendeku, anak muda. Biar gaungnya yang menjawab guntur.', mood: 'calm', dir: 'warm' },
+    { who: 'bledheg', text: 'Ambil juga kilatku, Bledek Sewu. Sekali kaupanggil, ia berbaris ke kanan dan ke kiri.', mood: 'calm', dir: 'low, rumbling' },
+    { who: 'narator', text: 'Sebagian orang Jawa masih berseru saat petir menggelegar: gandrik, aku cucu Ki Ageng Sela. Dua kepala naga di Lawang Bledheg, Masjid Agung Demak, dikaitkan dengan kisah ini.', dir: 'hushed' },
   ],
   introJipang: [
     { who: 'narator', text: 'Tepi bengawan, tanah Jipang. Dua pusaka pernah bertemu di sini. Satu keris, satu tombak.' },
@@ -203,6 +266,18 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'narator', text: 'Hutan ditebang, kerajaan berdiri, pusaka berpindah tangan. Yang tinggal adalah ceritanya, dan kini kau yang menjaganya.' },
   ],
   introMerapi: [{ who: 'narator', text: 'Lereng Merapi. Konon Mak Lampir mendirikan kerajaan gaib di sini.', dir: 'hushed' }],
+  ajarTemu: [
+    { who: 'ajar', text: 'Berhenti dulu, anak muda. Di lereng ini yang sakti tidak dibiarkan mati.', mood: 'calm', dir: 'weary' },
+    { who: 'hero', text: 'Siapa Ki Sanak?', mood: 'calm' },
+    { who: 'ajar', text: 'Aku Ki Ajar Wilis. Dahulu kuajarkan Lebur Saketi kepada seorang murid, Sura Lodra.', mood: 'calm', dir: 'slow' },
+    { who: 'ajar', text: 'Ia gugur melawan Mak Lampir, lalu dibangkitkannya untuk menjaga jalan ini.', mood: 'hurt', dir: 'sorrowful' },
+    { who: 'hero', text: 'Aku akan lewat jalan itu juga, Ki.', mood: 'calm' },
+    { who: 'ajar', text: 'Kalau begitu, bebaskan muridku. Lebur Saketi kuwariskan kepadamu.', mood: 'calm', dir: 'firm' },
+  ],
+  ajarBebas: [
+    { who: 'ajar', text: 'Tidurlah, Lodra. Tugasmu sudah selesai.', mood: 'hurt', dir: 'gentle, grieving' },
+    { who: 'ajar', text: 'Jaga ilmu ini, anak muda. Yang mendekat luluh, dan serangan mereka ikut lenyap.', mood: 'calm', dir: 'solemn' },
+  ],
   datukTemu: [
     { who: 'datuk', text: 'Yang sakti dibangkitkannya sekali lagi. Dahulu aku yang pertama.', mood: 'calm', dir: 'weary' },
     { who: 'hero', text: 'Kau Datuk Panglima Kumbang.', mood: 'calm', dir: 'calm' },
@@ -233,7 +308,7 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'ajisaka', text: 'Satu lagi. Kalau ia menggelindingkan periuk dapurnya, pukul balik.', mood: 'calm', dir: 'dry' },
   ],
   cengkarBefore: [
-    { who: 'cengkar', text: 'Sebelas pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
+    { who: 'cengkar', text: 'Begitu banyak pusaka di punggungmu, dan dagingmu masih segar. Siapa yang mengirim makan malam sebaik ini?', mood: 'angry', dir: 'hungry' },
     { who: 'hero', text: 'Kampungmu kosong, Dewata Cengkar. Kau raja atas siapa?', mood: 'angry' },
     { who: 'cengkar', text: 'Atas perutku! Kemari!', mood: 'shout', dir: 'roaring' },
   ],
@@ -242,13 +317,13 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'cengkar', text: 'Laut itu dingin. Baru sekarang... aku kenyang.', mood: 'hurt', dir: 'weak' },
     { who: 'ajisaka', text: 'Kainku berhenti melebar di kakimu. Sejauh itulah tanahmu sekarang.', mood: 'calm', dir: 'warm' },
     { who: 'hero', text: 'Aku penjaga pusaka, bukan raja.', mood: 'calm' },
-    { who: 'ajisaka', text: 'Sebelas pusaka ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
+    { who: 'ajisaka', text: 'Seluruh pusaka itu ada padamu, dan tidak sekali pun kaupakai untuk merebut takhta. Karena itu kau pantas mendudukinya.', mood: 'calm', dir: 'warm' },
     { who: 'narator', text: 'Dalam dongengnya, Aji Saka sendiri yang naik takhta. Di sini ia menyerahkannya kepadamu.', dir: 'hushed' },
   ],
   // Pendirian kerajaan, dibacakan di atas adegannya.
   pendirian: [
     { who: 'narator', text: 'Hutan di tepi laut dibuka. Kali ini tidak ada yang dikorbankan.', dir: 'warm' },
-    { who: 'narator', text: 'Sebelas pusaka disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
+    { who: 'narator', text: 'Semua pusaka itu disimpan di satu ruang. Siapa pun boleh datang mendengar ceritanya.', dir: 'warm' },
     { who: 'narator', text: 'Kerajaan itu diberi nama Tuah.', dir: 'proud' },
   ],
 };
@@ -320,6 +395,46 @@ export const KITAB: Entry[] = [
     text: 'Dalam tutur Sunda, Prabu Siliwangi masuk ke Leuweung Sancang di Garut dan menghilang. Ia dipercaya menjelma maung bodas, dan para pengikutnya menjadi maung penjaga hutan. Ada beberapa versi tentang siapa yang mengejarnya.',
     singkat: 'Para pengikut sang prabu dipercaya menjelma menjadi maung penjaga hutan.',
     play: 'Maung merunduk sebelum menerkam. Hindari terkamannya, lalu balas saat ia mendarat.', source: 'detikJabar; jurnal Metahumaniora Unpad' },
+  { id: 'kiansantang', name: 'Raden Kian Santang', basis: 'Tradisi lisan',
+    text: 'Dalam tutur Sunda, Kian Santang adalah putra Prabu Siliwangi dari Nyi Subang Larang. Ia dikisahkan tak tertandingi, lalu pergi ke Mekah mencari lawan. Di sana ia tidak mampu mencabut sebatang tongkat, mengakui kesombongannya, dan berguru. Sebagian versi menyebut pemilik tongkat itu Sayyidina Ali. Secara waktu hal itu tidak mungkin, karena Ali hidup pada abad ke-7, dan gim ini tidak menggambarkannya.',
+    singkat: 'Putra Siliwangi yang mencari lawan sepadan, lalu menemukan kerendahan hati.',
+    play: 'Saat ia menancapkan tongkat, tanah berguncang ke dua sisi. Lompati gelombangnya, lalu balas selagi tongkatnya masih tertancap.', source: 'iNews dan Good News From Indonesia' },
+  { id: 'godog', name: 'Makam Godog', basis: 'Tradisi lisan',
+    text: 'Di Kampung Godog, Garut, ada kompleks makam yang dipercaya sebagai peristirahatan Kian Santang, bergelar Sunan Rohmat Suci. Pusaka peninggalannya dibersihkan dalam upacara Ngalungsur Pusaka.',
+    singkat: 'Makam yang dipercaya sebagai peristirahatan Kian Santang.',
+    play: 'Babak ini dijaga pendekar dan maung. Balas maung sesudah ia mendarat.', source: 'Good News From Indonesia; ensiklopedia STEKOM' },
+  { id: 'kaboa', name: 'Tongkat Kaboa', basis: 'Tradisi lisan', pusaka: 'kaboa',
+    text: 'Kaboa adalah tumbuhan yang kabarnya hanya ada di Leuweung Sancang. Dalam tutur, Prabu Siliwangi menancapkan tongkat kaboa sebelum menjelma maung. Tutur itu tidak menyebut Kian Santang membawanya; pewarisannya dalam gim ini karangan kami.',
+    singkat: 'Tongkat kayu yang dalam tutur ditancapkan sang prabu di Sancang.',
+    play: 'Tebasan berat menumbuhkan akar yang mengikat lawan sebentar. Jangkauannya sepanjang tombak.', source: 'detikJabar; pewarisannya karangan kami' },
+  { id: 'sela', name: 'Ki Ageng Sela', basis: 'Tradisi lisan',
+    text: 'Tutur Jawa mengenal Ki Ageng Sela sebagai petani sakti di zaman Demak dan leluhur raja-raja Mataram. Ia dikisahkan menangkap petir yang menyambarnya di sawah, lalu mengikatnya pada pohon gandrik. Wujud petir itu berbeda-beda menurut penutur: naga, atau orang tua.',
+    singkat: 'Petani sakti yang dalam tutur menangkap petir.',
+    play: 'Petir Sang Bledheg jatuh berbaris. Berdirilah di celah antarsambaran, atau rapatkan diri kepadanya.', source: 'Good News From Indonesia; ensiklopedia STEKOM' },
+  { id: 'lawangbledheg', name: 'Lawang Bledheg', basis: 'Tradisi lisan',
+    text: 'Lawang Bledheg adalah pintu berukir kepala naga di Masjid Agung Demak, yang oleh tutur dikaitkan dengan petir tangkapan Ki Ageng Sela. Sengkalan pada pintu itu biasa dibaca 1466 Masehi, lebih tua daripada masa Sultan Trenggana, jadi tahun dan kisahnya tidak sepenuhnya bertemu.',
+    singkat: 'Pintu berukir naga di Masjid Agung Demak.',
+    play: 'Di babak ini petir jatuh di beberapa petak sawah. Tunggu sambarannya, lalu lewati.', source: 'Good News From Indonesia' },
+  { id: 'bende', name: 'Bende Kiai Becak', basis: 'Tradisi lisan', pusaka: 'bende',
+    text: 'Bende adalah gong kecil. Kiai Becak dikenal sebagai pusaka Ki Ageng Sela yang kemudian diwarisi Panembahan Senapati, dan tutur menyebut bunyinya menggoyahkan pasukan lawan. Penyerahannya seusai menangkap petir dalam gim ini karangan kami.',
+    singkat: 'Gong kecil peninggalan Ki Ageng Sela.',
+    play: 'Tebasan berat membunyikan bende, dan gaungnya menyapu ke depan serta ke belakang.', source: 'JatimTimes; penyerahannya karangan kami' },
+  { id: 'bledeksewu', name: 'Bledek Sewu', basis: 'Karangan kami', ajian: 17,
+    text: 'Bledek adalah kata Jawa untuk petir, dan sewu berarti seribu. Ajian ini karangan kami, diilhami tutur Ki Ageng Sela yang menangkap petir. Kami tidak menemukan sumber yang menyebut ilmu bernama Bledek Sewu.',
+    singkat: 'Seribu kilat, ilmu karangan kami.',
+    play: 'Petir menjalar dua gelombang ke kanan dan kiri. Rapalkan saat lawan berjajar atau mengepung.', source: 'Karangan kami' },
+  { id: 'kediri', name: 'Kerajaan Kediri', basis: 'Naskah',
+    text: 'Kediri, atau Panjalu, berpusat di Daha. Pada masa Raja Jayabaya, Prasasti Hantang tahun 1135 memuat seruan Panjalu Jayati, artinya Panjalu menang. Di masa itu pula Mpu Sedah dan Mpu Panuluh menggubah Kakawin Bharatayuddha, selesai 1157. Kerajaan ini runtuh pada 1222 sesudah kalah dari Ken Arok.',
+    singkat: 'Panjalu, beribu kota di Daha, negeri Raja Jayabaya.',
+    play: 'Prajurit Daha bertombak. Mereka menyerang dari jauh, jadi dekati selagi mereka menarik napas.', source: 'Wikipedia: Kediri Kingdom; detikJatim' },
+  { id: 'dandanggendis', name: 'Dandang Gendis', basis: 'Naskah',
+    text: 'Pararaton menyebut raja terakhir Daha Dandang Gendis, yang umum disamakan dengan Kertajaya. Ia dikisahkan menyuruh para brahmana menyembahnya, menancapkan tombak, duduk di ujungnya, lalu tampak bertangan empat dan bermata tiga. Para brahmana menyingkir ke Tumapel, dan di Ganter pasukannya dikalahkan Ken Arok.',
+    singkat: 'Raja Daha yang menurut Pararaton minta disembah.',
+    play: 'Saat ia duduk di ujung tombak, lompat lalu tebas, atau pakai ajian. Cukup terluka, ia terguling.', source: 'Pararaton, lewat Wikipedia: Kertajaya' },
+  { id: 'candrasa', name: 'Candrasa Panjalu', basis: 'Karangan kami', pusaka: 'candrasa',
+    text: 'Candrasa dikenal sebagai sebutan kapak perunggu bermata lebar dari masa prasejarah, yang diduga dipakai dalam upacara. Pusaka bernama Candrasa Panjalu dan penyerahannya oleh seorang brahmana dalam gim ini karangan kami.',
+    singkat: 'Kapak bulan sabit dari sanggar pemujaan Daha.',
+    play: 'Tebasan berat menggentarkan sekeliling: prajurit berlutut, tokoh kehilangan keseimbangan.', source: 'Karangan kami' },
   { id: 'sriwijaya', name: 'Kedatuan Sriwijaya', basis: 'Naskah',
     text: 'Prasasti Kedukan Bukit bertarikh tahun Saka 604, atau 682 Masehi, mencatat perjalanan suci Dapunta Hyang dengan dua puluh ribu tentara. Sriwijaya kemudian tumbuh menjadi kekuatan bahari yang menjaga lalu lintas Selat Malaka. Peziarah Tiongkok I-Tsing singgah di sana untuk belajar agama Buddha pada 671.',
     singkat: 'Kerajaan bahari yang menjaga Selat Malaka.',
@@ -416,7 +531,7 @@ export const KITAB: Entry[] = [
     singkat: 'Prabu Angling Dharma pernah dikutuk menjadi belibis putih. Kini belibis itu mengejar musuhmu.',
     play: 'Enam belibis mencari musuh terdekat sendiri. Paling berguna melawan yang melayang.', source: 'Cerita Angling Dharma' },
   { id: 'lebur', name: 'Lebur Saketi', basis: 'Tradisi lisan', ajian: 8,
-    text: 'Lebur berarti hancur, dan saketi adalah bilangan besar, seratus ribu. Ajian ini sering disebut bersama Pancasona dan Rawarontek dalam cerita kesaktian. Kami belum menemukan naskah lama yang memuatnya.',
+    text: 'Lebur berarti hancur, dan saketi adalah bilangan besar, seratus ribu. Ajian ini sering disebut bersama Pancasona dan Rawarontek dalam cerita kesaktian. Kami belum menemukan naskah lama yang memuatnya. Ki Ajar Wilis dan muridnya, Sura Lodra, karangan kami.',
     singkat: 'Ledakan ke segala arah. Serangan musuh yang mendekat ikut lenyap.',
     play: 'Menghantam semua yang ada di sekelilingmu dan melenyapkan serangan yang sedang terbang.', source: 'Cerita kesaktian Jawa; sumber tertulis lama belum kami temukan' },
   { id: 'sukma', name: 'Ngrogoh Sukma', basis: 'Tradisi lisan', ajian: 9,
@@ -456,4 +571,4 @@ export const entry = (id: string) => KITAB.find((k) => k.id === id)!;
 /** Teriakan nama ajian, direkam untuk tiap penjaga. */
 /** Suara tokoh di tengah pertarungan, di luar percakapan. */
 export const SORAK: Record<string, Line> = { 'lampir-tawa': { who: 'lampir', text: 'Hihihihihi! Hahahahaha!', dir: 'wild witch cackle' } };
-export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!', aji15: 'Telaga... Batu!', aji16: 'Genta... Donya!' };
+export const SHOUT: Record<string, string> = { aji1: 'Segara Geni!', aji2: 'Brajamusti!', aji3: 'Lembu Sekilan!', aji4: 'Gelap... Ngampar!', aji5: 'Rengkah... Gunung!', aji6: 'Halimun!', aji7: 'Mliwis Putih!', aji8: 'Lebur Saketi!', aji9: 'Ngrogoh Sukma!', aji10: 'Aji Gineng!', aji11: 'Dasendria!', aji12: 'Bayu... Bajra!', aji13: 'Bala... sewu!', aji14: 'Tameng... Waja!', aji15: 'Telaga... Batu!', aji16: 'Genta... Donya!', aji17: 'Bledek... Sewu!' };

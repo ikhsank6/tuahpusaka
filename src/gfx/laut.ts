@@ -22,11 +22,49 @@ export function kain(c: C2, x0: number, y: number, w: number, u: number, t: numb
 }
 
 /** Muka laut yang naik ke gelanggang. Lapis belakang digambar sebelum tokoh, lapis depan sesudahnya, jadi kaki terlihat terendam. */
-export function genangan(c: C2, x0: number, x1: number, y: number, t: number, k: number, depan: boolean) {
-  if (k <= 0.01) return; const n = (x: number) => Math.sin(x / 61 + t * 1.9) * 3.4 + Math.sin(x / 23 - t * 2.7) * 1.8, atas = depan ? y - 11 * k : y - 30 * k, p = new Path2D(); p.moveTo(x0, y + 420); for (let x = x0; x <= x1; x += 14) p.lineTo(x, atas + n(x + (depan ? 0 : 200)) * k); p.lineTo(x1, y + 420); p.closePath(); c.save(); c.globalAlpha = Math.min(1, k * 1.4);
-  if (!depan) { c.fillStyle = 'rgba(94,168,176,.62)'; c.fill(p); c.strokeStyle = 'rgba(236,252,250,.6)'; c.lineWidth = 2; c.stroke(p); c.restore(); return; }
-  const g = c.createLinearGradient(0, atas, 0, y + 130); g.addColorStop(0, 'rgba(66,140,156,.62)'); g.addColorStop(0.4, 'rgba(26,82,108,.78)'); g.addColorStop(1, 'rgba(8,26,48,.96)'); c.fillStyle = g; c.fill(p); c.strokeStyle = '#f2fffb'; c.lineWidth = 4; c.stroke(p);
-  c.lineCap = 'round'; for (let i = Math.floor(x0 / 92); i * 92 < x1; i++) { const x = i * 92 + Math.sin(t * 0.8 + i) * 14, q = 18 + ((i * 37) % 5 + 5) % 5 * 17, l = 22 + ((i * 53) % 4 + 4) % 4 * 13; c.strokeStyle = `rgba(214,246,244,${0.42 - q / 260})`; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x - l, atas + q); c.quadraticCurveTo(x, atas + q + Math.sin(t * 2 + i) * 3, x + l, atas + q); c.stroke(); } c.restore();
+export function genangan(c: C2, x0: number, x1: number, y: number, t: number, k: number, depan: boolean, tungku?: number) {
+  if (k <= 0.01) return;
+  const atas = y - (depan ? 11 : 30) * k;
+  const muka = (x: number) => atas + k * (Math.sin(x / 63 + t * 1.9) * 3.8 + Math.sin(x / 22 - t * 2.7) * 1.4);
+  const tepi = new Path2D();
+  tepi.moveTo(x0, muka(x0));
+  for (let x = x0 + 14; x < x1; x += 14) tepi.lineTo(x, muka(x));
+  tepi.lineTo(x1, muka(x1));
+
+  const dasar = new Path2D(tepi);
+  dasar.lineTo(x1, y + 420); dasar.lineTo(x0, y + 420); dasar.closePath();
+  c.save(); c.globalAlpha *= Math.min(1, k * 1.4);
+  const g = c.createLinearGradient(0, atas - 6, 0, y + 140);
+  g.addColorStop(0, depan ? 'rgba(82,166,178,.58)' : 'rgba(134,181,180,.44)');
+  g.addColorStop(0.27, depan ? 'rgba(36,101,123,.73)' : 'rgba(43,105,125,.58)');
+  g.addColorStop(1, depan ? 'rgba(8,27,49,.98)' : 'rgba(16,42,62,.8)');
+  c.fillStyle = g; c.fill(dasar);
+  c.strokeStyle = depan ? 'rgba(174,223,218,.63)' : 'rgba(158,198,197,.33)';
+  c.lineWidth = depan ? 2.5 : 1.8; c.stroke(tepi);
+
+  if (depan) {
+    c.lineCap = 'round';
+    for (let i = Math.floor(x0 / 105); i * 105 < x1; i++) {
+      const x = i * 105 + Math.sin(t * 0.95 + i * 2.4) * 25;
+      const buih = 16 + 18 * (0.5 + 0.5 * Math.sin(t * 1.2 + i));
+      c.strokeStyle = 'rgba(216,241,232,.67)'; c.lineWidth = 2.3;
+      c.beginPath(); c.moveTo(x - buih, muka(x - buih) + 1); c.quadraticCurveTo(x, muka(x) - 5, x + buih, muka(x + buih)); c.stroke();
+      const jarak = 13 + ((i * 29) % 19 + 19) % 19 * 3, kedalaman = muka(x) + jarak;
+      c.strokeStyle = 'rgba(141,205,214,.36)'; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(x - jarak, kedalaman); c.quadraticCurveTo(x - 8, kedalaman + 6, x + jarak * 0.75, kedalaman + 1); c.stroke();
+    }
+    if (tungku !== undefined) {
+      for (const pusat of [tungku - 330, tungku, tungku + 330]) {
+        for (let i = 0; i < 9; i++) {
+          const u = i / 9, x = pusat + Math.sin(t * 2.5 + i * 2.1) * (15 + u * 55);
+          const py = muka(pusat) + 6 + 88 * u ** 1.3, lebar = 7 + u * 29;
+          c.strokeStyle = `rgba(250,169,97,${(1 - u) * 0.49})`; c.lineWidth = 1.4 + u * 2;
+          c.beginPath(); c.moveTo(x - lebar, py); c.quadraticCurveTo(x, py + 2, x + lebar, py - 2); c.stroke();
+        }
+      }
+    }
+  }
+  c.restore();
 }
 
 const PUNCAK = new Path2D('M-66,4 C-50,-20 -34,-70 4,-94 C30,-108 54,-96 58,-76 C44,-84 30,-78 30,-62 C31,-40 46,-16 62,4Z'), BUIH = new Path2D('M2,-95 C30,-110 56,-97 59,-75 C52,-80 47,-80 44,-76 C42,-84 34,-86 30,-80 C28,-88 18,-88 14,-82 C10,-88 2,-86 -2,-80 C-10,-82 -16,-76 -20,-70 C-14,-82 -6,-91 2,-95Z');
@@ -49,9 +87,22 @@ export const uapPeriuk = (fx: Fx, x: number, y: number, d: number) => fx.burst(1
 export function gembung(c: C2, u: number, dir: number, t: number) {
   c.scale(1, 1 / 0.26); c.globalAlpha = clamp(u * 3, 0, 1); c.scale(dir, lerp(0.15, 0.8, u)); cel(c, new Path2D('M-120,6 C-70,-10 -44,-58 0,-62 C44,-58 70,-10 120,6Z'), mat('#6cc0c8', '#236482'), 2.8, -6, -6); c.fillStyle = '#f4fffd'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(-40 + i * 20, -52 + Math.abs(i - 2) * 9 + Math.sin(t * 20 + i) * 3, 7, 0, TAU); c.fill(); }
 }
-/** Gelembung dan riak tempat moncongnya akan muncul. */
-export function gelembung(c: C2, u: number, w: number, t: number) {
-  c.scale(1, 1 / 0.26); for (let i = 0; i < 11; i++) { const k = (t * 2.4 + i * 0.37) % 1, x = Math.sin(i * 2.4) * w * 0.8; c.globalAlpha = (1 - k) * clamp(u * 4, 0, 1); c.fillStyle = '#f0fffd'; c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.arc(x, -4 - k * (26 + u * 34), 3 + (i % 4) * 2.2, 0, TAU); c.fill(); c.stroke(); }
+/** Lingkaran selebar jangkauan caplokan, dengan riak yang mengisi sampai rahang muncul. */
+export function tandaCaplok(c: C2, x: number, y: number, w: number, u: number) {
+  c.save(); c.translate(x, y);
+  c.beginPath(); c.ellipse(0, 0, w, 22, 0, 0, TAU);
+  c.fillStyle = 'rgba(82,19,29,.65)'; c.fill();
+  c.strokeStyle = INK; c.lineWidth = 9; c.stroke();
+  c.strokeStyle = '#ffe8c9'; c.lineWidth = 6; c.stroke();
+  c.strokeStyle = '#ff573e'; c.lineWidth = 3; c.stroke();
+  c.beginPath(); c.ellipse(0, 0, w * u, 22 * u, 0, 0, TAU);
+  c.fillStyle = '#ff573e'; c.fill();
+  for (let i = -1; i <= 1; i++) {
+    c.beginPath(); c.arc(i * w * 0.46, -8 - u * (20 + 10 * (i + 1)), 4 + u * 3, 0, TAU);
+    c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#fff8ed'; c.fill();
+  }
+  c.restore();
 }
 
 /** Air yang pecah ke atas: mahkota air lalu butirannya jatuh. */

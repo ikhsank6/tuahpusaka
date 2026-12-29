@@ -6,7 +6,7 @@ import { brow, eye, faceBase, mouth, type HeadOpts } from './heads.ts';
 import { INK, cel, col, isOverride, limb2, line, mat, ribbon, smoothPath, type Mat } from './ink.ts';
 import { drawPusaka } from './keris.ts';
 import { bunga, mahkota, sumping } from './mahkota.ts';
-import { GOLD, JAKA_SKIN, PANJI_SKIN, ANJANI_SKIN, at, band, brute, foot, gagang, gagangJauh, hand, hero, human, mid, offhand, parang, skirt, weapon, type C2, type CharDef } from './raga.ts';
+import { GOLD, JAKA_SKIN, PANJI_SKIN, ANJANI_SKIN, at, band, brute, gagang, hero, human, kakiDenganTelapak, lenganBelakang, lenganDenganTangan, mid, parang, skirt, weapon, type C2, type CharDef } from './raga.ts';
 import type { Joints, Pt } from './rig.ts';
 
 const P = (d: string) => new Path2D(d);
@@ -58,9 +58,12 @@ const raja = (who: HeroId): CharDef => {
       const { C, H, mid: m } = j, [rambut, kiri, kanan, muka] = ch as [Pt[], Pt[], Pt[], Pt[]];
       cel(ctx, ribbon(rambut, (u) => (7 + Math.sin(Math.min(1, u * 1.3) * Math.PI * 0.8) * 9) * (1 - u ** 3 * 0.95)), r.rambut, 2.2, -3, -4); if (!isOverride()) for (const d of [-4, 3]) line(ctx, rambut.slice(1, 8).map((p) => at(p, d, -2)), r.kilau, 1.6);
       cel(ctx, ribbon(kiri, (u) => 7 + u * 5), SAMPUR, 2.1, -2, -3); if (!isOverride()) line(ctx, kiri.map((p, i) => at(p, 2 + i * 0.3, 0)), SAMPUR.shade, 1.4);
-      limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, S, S); offhand(ctx, j, look, t); kelat(ctx, j.shB, j.elB, 0.5, r.pria ? 0.92 : 0.76); for (const u of [0.66, 0.82]) band(ctx, j.elB, j.haB, u, r.pria ? 7 : 5.8, 3, GOLD); hand(ctx, j.elB, j.haB, r.pria ? 6 : 5, S, gagangJauh(j, look));
+      lenganBelakang(ctx, j, look, t, S, r.pria ? 6 : 5);
+      kelat(ctx, j.shB, j.elB, 0.5, r.pria ? 0.92 : 0.76); for (const u of [0.6, 0.76]) band(ctx, j.elB, j.haB, u, r.pria ? 7 : 5.8, 2.7, GOLD);
       for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
-        if (look.mounted && hi === j.hiB) continue; foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, NILA, S); band(ctx, kn, an, 0.84, r.pria ? 6.8 : 6, 2.4, GOLD); band(ctx, kn, an, 0.95, r.pria ? 6.8 : 6, 2.4, GOLD);
+        if (look.mounted && hi === j.hiB) continue;
+        kakiDenganTelapak(ctx, hi, kn, an, toe, j.body, S, { celana: NILA });
+        band(ctx, kn, an, 0.74, r.pria ? 6.8 : 6, 2.4, GOLD); band(ctx, kn, an, 0.85, r.pria ? 6.2 : 5.6, 2.2, GOLD);
       }
       skirt(ctx, j, NILA, 0.96, 6, wiru(j));
       // wiru depan: lipatan rapat yang jatuh sampai tulang kering
@@ -84,7 +87,8 @@ const raja = (who: HeroId): CharDef => {
       const pd = H(5, -10), rm = new Path2D(); rm.ellipse(pd.x, pd.y, 10.5, 9, 0, 0, TAU); cel(ctx, rm, mat('#ffeeb0', '#b3701f'), 2, -2, -3); if (!isOverride()) bunga(ctx, pd.x, pd.y, 7);
       head(kepala);
       if (!look.kosong) weapon(ctx, j, () => drawPusaka(ctx, look.keris, t, look.power));
-      limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, S, S); kelat(ctx, j.shF, j.elF, 0.5, r.pria ? 1.04 : 0.84); for (const u of [0.62, 0.78, 0.92]) band(ctx, j.elF, j.haF, u, (r.pria ? 7.2 : 6) - u, 2.8, GOLD); hand(ctx, j.elF, j.haF, r.pria ? 6.2 : 5.2, S, gagang(j, look));
+      lenganDenganTangan(ctx, j.shF, j.elF, j.haF, j.body.rArm, S, r.pria ? 6.2 : 5.2, { pegang: gagang(j, look) });
+      kelat(ctx, j.shF, j.elF, 0.5, r.pria ? 1.04 : 0.84); for (const u of [0.54, 0.68, 0.82]) band(ctx, j.elF, j.haF, u, (r.pria ? 7.2 : 6) - u, 2.5, GOLD);
     },
     portrait(ctx, o, t) {
       const w = (k: number) => Math.sin(t * 1.5 + k) * 4;
@@ -132,8 +136,12 @@ export const cengkar: CharDef = {
   draw(ctx, j, ch, t, look, head) {
     const S = KULIT, { C, H, mid: m } = j, merah = mat('#8c2330', '#3f0c1a'), kain = mat('#3a2622', '#170d10');
     cel(ctx, ribbon(ch[0]!, (u) => 15 + u * 14 + Math.sin(u * 5 + t * 2.2) * 3), merah, 2.8, -3, -8); if (!isOverride()) line(ctx, ch[0]!.map((p, i) => at(p, 0, 12 + i * 1.2)), '#dba545', 3); cel(ctx, ribbon(ch[2]!, (u) => 13 * (1 - u ** 2 * 0.9)), GIMBAL, 2.4, -3, -4);
-    limb2(ctx, j.shB, j.elB, j.haB, j.body.rArm, S, S, 2.6, 4); band(ctx, j.shB, j.elB, 0.5, 17, 5, TUA); band(ctx, j.elB, j.haB, 0.8, 13, 6, TUA); hand(ctx, j.elB, j.haB, 13, S);
-    for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) { foot(ctx, an, toe, j.body.foot, S); limb2(ctx, hi, kn, an, j.body.rLeg, S, S, 2.6, 3); band(ctx, kn, an, 0.84, 12.6, 5, TUA); }
+    lenganDenganTangan(ctx, j.shB, j.elB, j.haB, j.body.rArm, S, 13);
+    band(ctx, j.shB, j.elB, 0.5, 17, 5, TUA); band(ctx, j.elB, j.haB, 0.54, 10.9, 3.4, TUA);
+    for (const [hi, kn, an, toe] of [[j.hiB, j.knB, j.anB, j.pose.tB], [j.hiF, j.knF, j.anF, j.pose.tF]] as const) {
+      kakiDenganTelapak(ctx, hi, kn, an, toe, j.body, S);
+      band(ctx, kn, an, 0.67, 10.7, 3.7, TUA);
+    }
     skirt(ctx, j, kain, 0.92, 10, parang(j, '#b5763a', 15)); cel(ctx, ribbon(ch[1]!, (u) => 15 + u * 4), merah, 2.4, -4, -2); if (!isOverride()) line(ctx, ch[1]!.map((p) => at(p, 11, 0)), '#dba545', 2.4);
     // perut yang tidak pernah kenyang
     const torso = smoothPath([C(-9, -3), C(-39, 4), C(-42, 28), { x: m.x - 36, y: m.y + 6 }, H(-28, 2), H(4, 8), H(34, 0), { x: m.x + 44, y: m.y + 8 }, C(41, 30), C(35, 6), C(11, -3)]); cel(ctx, torso, S, 2.9, -10, -7);
@@ -143,7 +151,8 @@ export const cengkar: CharDef = {
     const n = 8; for (let i = 0; i < n; i++) { const u = i / (n - 1), p = C(-27 + u * 54, 8 + Math.sin(u * Math.PI) * 21), a = (u - 0.5) * -1.5; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); drawTulangan(ctx, 0.62); ctx.restore(); }
     head(headCengkar);
     weapon(ctx, j, () => golokJagal(ctx, look.power));
-    limb2(ctx, j.shF, j.elF, j.haF, j.body.rArm, S, S, 2.6, 4); band(ctx, j.shF, j.elF, 0.46, 18, 5.6, TUA); band(ctx, j.elF, j.haF, 0.7, 13.6, 6, TUA); hand(ctx, j.elF, j.haF, 14, S, gagang(j));
+    lenganDenganTangan(ctx, j.shF, j.elF, j.haF, j.body.rArm, S, 14, { pegang: gagang(j) });
+    band(ctx, j.shF, j.elF, 0.46, 18, 5.6, TUA); band(ctx, j.elF, j.haF, 0.58, 12.2, 3.8, TUA);
   },
   portrait(ctx, o, t) {
     const w = (k: number) => Math.sin(t * 1.4 + k) * 5; cel(ctx, P(`M-30,-40 C-96,-50 -120,10 ${-110 + w(0)},56 C-130,90 ${-140 + w(1)},120 -160,152 L-30,152 L-24,30Z`), GIMBAL, 3.2, -9, -9);

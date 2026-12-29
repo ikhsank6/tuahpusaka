@@ -15,7 +15,7 @@ const bandar = (pusaka: PusakaId, ...musuh: [EnemyKind, number][]) => {
 };
 
 test('babak Demak ada di antara Sancang dan Jipang', () => {
-  assert.deepEqual(URUT.slice(URUT.indexOf('sancang'), URUT.indexOf('sancang') + 3), ['sancang', 'demak', 'jipang']);
+  assert.deepEqual(URUT.slice(URUT.indexOf('santang'), URUT.indexOf('santang') + 4), ['santang', 'demak', 'sela', 'jipang']);
   assert.equal(STAGES.demak.boss!.k, 'kapitan'); assert.equal(HADIAH.kapitan, 'nagasasra'); assert.equal(WARISAN.kapitan, 14);
   const galak = (id: (typeof URUT)[number]) => new World(id, undefined, 1).galak;
   assert.ok(galak('demak') > galak('sancang')); assert.ok(galak('jipang') > galak('demak'));

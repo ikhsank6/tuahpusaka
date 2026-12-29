@@ -351,5 +351,9 @@ fall.save('genta', 0.84);
 const toll = new Clip(2.4);
 toll.bronze(0, 2.3, 98, 0.9); toll.bronze(0.003, 1.9, 147.4, 0.42); toll.bronze(0.006, 1.2, 311, 0.3); toll.drum(0, 58, 0.8); toll.noise(0, 0.06, 0.9, 1400, 8200, 0.0008, 5);
 toll.save('dentang', 0.86);
+const charge = new Clip(0.62); // Bledek Sewu: derak listrik yang makin rapat dan naik
+charge.noise(0, 0.56, 0.42, 900, 7600, 0.46, 0.2); charge.tone(0, 0.55, 140, 0.3, 520, 0.42, 0.3); charge.tone(0, 0.55, 211, 0.18, 780, 0.44, 0.3);
+for (let i = 0; i < 34; i++) charge.noise(0.56 * Math.sqrt(random()), 0.006 + random() * 0.014, 0.5 + random() * 0.8, 2800, 11000, 0.0004, 3);
+charge.save('tarik17', 0.56);
 const files = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
 writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ files: files.sort() }, null, 2) + '\n');

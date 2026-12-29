@@ -195,6 +195,7 @@ export const CLIPS: Record<string, Clip> = {
   hitSlam: { dur: 0.6, keys: [{ t: 0, p: { lean: -22, chest: -30, aF: [194, 210], wpn: 262, aB: [186, 206], ...wide } }, { t: 0.16, p: { lean: 50, chest: 56, head: -20, aF: [34, 14], wpn: 10, aB: [44, 20], lF: [-40, -84], lB: [84, -14] }, e: easeIn }, { t: 1, p: { lean: 46, chest: 50, head: -14, aF: [32, 14], wpn: 10, aB: [42, 20], lF: [-40, -84], lB: [82, -14] } }] },
   leap: { dur: 0.7, keys: [{ t: 0, p: { g: false, lean: 10, chest: 0, aF: [200, 220], wpn: 260, aB: [190, 210], lF: [60, -40], lB: [20, -70], tF: 30, tB: 40 } }, { t: 1, p: { g: false, lean: 4, chest: -16, aF: [222, 250], wpn: 292, aB: [200, 226], lF: [70, -50], lB: [30, -80], tF: 30, tB: 40 } }] },
   // Pembawa tombak memanggil dengan mata tombak ke langit; dengan klip `summon` matanya akan menembus tanah.
+  sila: breathe({ g: false, y: 55, lean: 0, chest: 0, head: -4, lF: [82, -78], lB: [-72, 74], tF: 30, tB: 30, aF: [20, 112], aB: [28, 120], wpn: 180 }, 1),
   seruTombak: { dur: 0.8, keys: [{ t: 0, p: {} }, { t: 0.4, p: { lean: -8, chest: -14, head: -12, aF: [58, 136], wpn: 178, aB: [0, 52], ...wide }, e: easeOut }, { t: 1, p: { lean: -10, chest: -16, head: -14, aF: [62, 142], wpn: 180, aB: [2, 56], ...wide } }] },
   summon: { dur: 0.8, keys: [{ t: 0, p: {} }, { t: 0.4, p: { lean: -8, chest: -14, head: -10, aF: [-40, -20], wpn: -20, aB: [150, 170], ...wide }, e: easeOut }, { t: 1, p: { lean: -10, chest: -16, head: -12, aF: [-44, -24], wpn: -24, aB: [158, 176], ...wide } }] },
 };

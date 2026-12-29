@@ -33,6 +33,16 @@ export interface Joints {
   C: (x: number, y: number) => Pt; H: (x: number, y: number) => Pt;
 }
 
+export const PANJANG_TELAPAK = 21;
+/** Titik penopang tumit dan jari pada gambar telapak di raga.ts. */
+const TAPAK = [[-8.8, 4.5], [-7.7, 6.7], [-5.4, 7.2], [5, 6], [19.5, 7.2], [21.5, 6.7], [22.2, 5.5]] as const;
+function dalamTelapak(panjang: number, toe: number) {
+  const s = Math.sin(toe * DEG), c = Math.cos(toe * DEG);
+  let bawah = -Infinity;
+  for (const [x, y] of TAPAK) bawah = Math.max(bawah, x * s + y * c);
+  return bawah * panjang / PANJANG_TELAPAK;
+}
+
 const limb = (o: Pt, a: number, l: number): Pt => ({ x: o.x + Math.sin(a * DEG) * l, y: o.y + Math.cos(a * DEG) * l });
 const frame = (o: Pt, a: number) => {
   const c = Math.cos(a * DEG), s = Math.sin(a * DEG);
@@ -40,10 +50,12 @@ const frame = (o: Pt, a: number) => {
 };
 
 export function solve(p: Pose, b: Body): Joints {
-  const hipDrop = (t: [number, number], toe: number) =>
-    Math.cos(t[0] * DEG) * b.thigh + Math.cos(t[1] * DEG) * b.shin + 7 + Math.max(0, Math.sin(toe * DEG) * b.foot * 0.8);
+  const pinggulF = -b.hip * 0.55, pinggulB = b.hip * 0.5;
+  const sinLean = Math.sin(p.lean * DEG), cosLean = Math.cos(p.lean * DEG);
+  const hipDrop = (x: number, t: [number, number], toe: number) =>
+    x * sinLean - 2 * cosLean + Math.cos(t[0] * DEG) * b.thigh + Math.cos(t[1] * DEG) * b.shin + dalamTelapak(b.foot, toe);
   const stand = b.thigh + b.shin + 7;
-  const y = p.g ? -Math.max(hipDrop(p.lF, p.tF), hipDrop(p.lB, p.tB)) + p.y : -stand + p.y;
+  const y = p.g ? p.y - Math.max(hipDrop(pinggulF, p.lF, p.tF), hipDrop(pinggulB, p.lB, p.tB)) : p.y - stand;
   const hip = { x: p.x, y };
   const H = frame(hip, p.lean);
   const mid = H(0, -b.spine);
@@ -53,7 +65,7 @@ export function solve(p: Pose, b: Body): Joints {
   const shF = C(-b.shoulder, 7), shB = C(b.shoulder * 0.92, 8);
   const elF = limb(shF, p.aF[0], b.upper), haF = limb(elF, p.aF[1], b.fore);
   const elB = limb(shB, p.aB[0], b.upper), haB = limb(elB, p.aB[1], b.fore);
-  const hiF = H(-b.hip * 0.55, -2), hiB = H(b.hip * 0.5, -2);
+  const hiF = H(pinggulF, -2), hiB = H(pinggulB, -2);
   const knF = limb(hiF, p.lF[0], b.thigh), anF = limb(knF, p.lF[1], b.shin);
   const knB = limb(hiB, p.lB[0], b.thigh), anB = limb(knB, p.lB[1], b.shin);
   return { hip, mid, neck, head, shF, elF, haF, shB, elB, haB, hiF, knF, anF, hiB, knB, anB, pose: p, body: b, C, H };

@@ -28,7 +28,7 @@ function lukisPusaka(cv: HTMLCanvasElement, id: PusakaId, t: number) {
   if (id === 'palapa') { c.save(); c.translate(6, 0); c.scale(0.72, 0.72); drawPerisai(c); c.restore(); } // perisainya ikut, di tengah landean
   if (id !== 'kujang') { drawPusaka(c, id, t, 0.4); return; } drawKujang(c, false, t, 0.4); c.translate(4, 38); drawKujang(c, true, t, 0.4); // sepasang: hitam di atas, putih di bawah
 }
-/** Lambang ajian, bentuknya mengikuti arti namanya: api yang menjalar, telapak, jengkal pelindung, petir, gunung terbelah, sosok yang mengabur, belibis, ledakan, sukma di samping raga, tapak maung, mata dengan sepuluh berkas. */
+/** Lambang ajian, bentuknya mengikuti arti namanya: api yang menjalar, telapak, jengkal pelindung, petir, gunung terbelah, sosok yang mengabur, belibis, ledakan, sukma di samping raga, tapak maung, mata dengan sepuluh berkas, tiga kilat berjajar. */
 export function ajianIcon(cv: HTMLCanvasElement, id: AjianId, ink = '#fff6dc', tepi = 0) { if (tepi) bertepi(cv, tepi, (c) => { c.scale(cv.width / 116, cv.width / 116); c.translate(8, 8); lambang(c, id, ink); }); else { const c = cv.getContext('2d')!; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.scale(cv.width / 100, cv.width / 100); lambang(c, id, ink); } }
 function lambang(c: C2, id: AjianId, ink: string) {
   c.lineJoin = c.lineCap = 'round'; c.fillStyle = c.strokeStyle = ink;
@@ -49,6 +49,7 @@ function lambang(c: C2, id: AjianId, ink: string) {
   else if (id === 16) { // genta bergelang naga, dengan gaungnya di kedua sisi
     c.lineWidth = 6; c.beginPath(); c.arc(50, 16, 8, Math.PI * 0.9, Math.PI * 2.1); c.stroke(); c.beginPath(); c.moveTo(22, 78); c.quadraticCurveTo(31, 66, 31, 48); c.quadraticCurveTo(32, 23, 50, 21); c.quadraticCurveTo(68, 23, 69, 48); c.quadraticCurveTo(69, 66, 78, 78); c.closePath(); c.moveTo(35, 52); c.lineTo(65, 52); c.lineTo(65.6, 58); c.lineTo(34.4, 58); c.closePath(); c.fill('evenodd'); c.beginPath(); c.arc(50, 84, 8, 0, Math.PI); c.fill();
     c.lineWidth = 5.5; for (const [r, h] of [[33, 0.5], [45, 0.62]] as const) for (const a of [0, Math.PI]) { c.beginPath(); c.arc(50, 46, r, a - h, a + h); c.stroke(); } }
+  else if (id === 17) for (const [x, y, s] of [[22, 58, 0.62], [78, 58, 0.62], [50, 50, 1]] as const) { c.save(); c.translate(x, y); c.scale(s, s); c.fill(new Path2D('M10,-44L-20,6L-3,6L-12,44L22,-10L4,-10Z')); c.restore(); }
   else { c.beginPath(); c.moveTo(60, 8); c.lineTo(26, 54); c.lineTo(47, 54); c.lineTo(36, 92); c.lineTo(76, 40); c.lineTo(54, 40); c.closePath(); c.fill(); }
 }
 

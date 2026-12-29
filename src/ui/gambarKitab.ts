@@ -4,7 +4,7 @@ import { Actor } from '../gfx/characters.ts';
 import { buaya } from '../gfx/buaya.ts';
 import { HANACARAKA } from '../gfx/laut.ts';
 import { INK, cel, mat } from '../gfx/ink.ts';
-import { bertangkai } from '../gfx/keris.ts';
+import { bertangkai, drawTombak } from '../gfx/keris.ts';
 import { lukisan } from '../gfx/pelaminan.ts';
 import { maung } from '../gfx/satwa.ts';
 import { masjid, nisan, panjiPasai } from '../gfx/pasai.ts';
@@ -12,7 +12,7 @@ import { semut } from '../gfx/semut.ts';
 import { ajianIcon, pusakaIcon } from './icons.ts';
 import { jung } from '../gfx/armada.ts';
 import { candiRatna, lesung } from '../gfx/candi.ts';
-import { FAJAR, tumpang } from '../gfx/bangunan.ts';
+import { FAJAR, tumpang, paduraksa } from '../gfx/bangunan.ts';
 import { kapalNau, panjiDemak } from '../gfx/pelabuhan.ts';
 import { kapalChola, panjiSriwijaya, stupa } from '../gfx/musi.ts';
 
@@ -25,6 +25,13 @@ export function gambarKitab(cv: HTMLCanvasElement, e: Entry) {
   if (e.ajian) { cv.width = 256; ajianIcon(cv, e.ajian, INK); return; }
   const c = cv.getContext('2d')!; c.lineJoin = c.lineCap = 'round';
   if (e.id === 'maung') { c.translate(300, 236); c.scale(1.9, 1.9); maung(c, 0.4, 'wind', 0); }
+  else if (e.id === 'kiansantang') { const a = new Actor('kiansantang'); for (let i = 0; i < 40; i++) a.update('idle', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, 1, { ...TAMPANG, keris: 'kaboa', mood: 'calm' }); }
+  else if (e.id === 'sela') { const a = new Actor('sela'); for (let i = 0; i < 40; i++) a.update('idle', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.8, 0.8); a.draw(c, 0, 0, 1, { ...TAMPANG, mood: 'calm' }); }
+  else if (e.id === 'lawangbledheg') pintuBledheg(c);
+  else if (e.id === 'kediri') paduraksa(c, 240, 248, 330, FAJAR, -1, '#ffdf9a');
+  else if (e.id === 'dandanggendis') { // duduk di ujung tombaknya, bertangan empat
+    const a = new Actor('kertajaya'); for (let i = 0; i < 40; i++) a.update('sila', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(180, 252); c.scale(0.73, 0.73);
+    const y = -102; c.save(); c.translate(0, -64); c.rotate(-Math.PI / 2); drawTombak(c, a.tinggiPinggul - y - 156); c.restore(); a.draw(c, 0, y, 1, { ...TAMPANG, catur: true, mood: 'shout' }); }
   else if (e.id === 'rawarontek') { const a = new Actor('rontek'); for (let i = 0; i < 40; i++) a.update('idle', 0.4, 0, 0, 1, 1 / 40, 0); c.translate(150, 250); c.scale(0.98, 0.98); a.draw(c, 0, 0, 1, TAMPANG); }
   else if (e.id === 'mentaok') hutan(c);
   else if (e.id === 'siwagrha') { for (const [x, h, jadi] of [[104, 190, 1], [376, 190, 1], [240, 240, 1]] as const) candiRatna(c, x, 248, h, '#5a5468', '#8d869c', jadi); }
@@ -61,6 +68,25 @@ function hutan(c: CanvasRenderingContext2D) {
     cel(c, new Path2D('M-62 -104C-84 -122 -70 -152 -48 -150 -46 -184 -12 -196 4 -180 24 -202 58 -184 52 -156 78 -152 82 -118 58 -106 40 -92 22 -104 8 -96 -14 -86 -30 -104 -42 -96 -50 -94 -58 -98 -62 -104Z'), daun[m]!, 3, -7, -8); c.restore();
   }
   cel(c, new Path2D('M236 250C238 238 236 230 232 222H300C296 230 294 238 298 250Z'), batang, 3, -4, 0); c.fillStyle = '#e8c98a'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.ellipse(266, 220, 34, 9, 0, 0, TAU); c.fill(); c.stroke(); c.lineWidth = 1.8; for (const r of [0.62, 0.3]) { c.beginPath(); c.ellipse(266, 220, 34 * r, 9 * r, 0, 0, TAU); c.stroke(); }
+}
+/** Lawang Bledheg: dua daun pintu jati, dua kepala naga berhadapan, dan sulur di sekelilingnya. */
+function pintuBledheg(c: CanvasRenderingContext2D) {
+  const jati = mat('#8a4a30', '#451e18'), daun = mat('#a85c38', '#5a2a1c'), emas = mat('#ffd873', '#a86a1f'), merah = mat('#a8342f', '#4f1220');
+  cel(c, new Path2D('M82,250 L82,34 Q180,-6 278,34 L278,250Z'), jati, 3, -6, -4);
+  for (const x of [94, 183]) { cel(c, new Path2D(`M${x},244 L${x},46 L${x + 83},46 L${x + 83},244Z`), daun, 2.2, -4, -3); c.strokeStyle = '#ffd873'; c.lineWidth = 2; c.strokeRect(x + 7, 53, 69, 184); }
+  c.save(); c.translate(180, 0);
+  for (const s of [-1, 1]) {
+    c.save(); c.scale(s, 1); c.lineCap = 'round';
+    for (const [lebar, warna] of [[13, INK], [8, '#ffd873']] as const) { c.strokeStyle = warna; c.lineWidth = lebar; c.stroke(new Path2D('M34,106 C70,110 74,150 46,158 C22,164 24,190 52,192 C74,194 74,216 56,218')); }
+    cel(c, new Path2D('M8,92 C14,70 34,62 50,68 L68,58 L62,76 L76,78 L60,88 C62,100 56,110 44,114 L22,112 L34,104 L10,102 L24,96Z'), merah, 2.4, -3, -3);
+    cel(c, new Path2D('M28,68 C30,54 40,46 52,44 C46,52 46,60 50,68Z'), emas, 2, -2, -2);
+    c.fillStyle = '#fff6b0'; c.beginPath(); c.arc(38, 80, 5.4, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(36, 80, 2.4, 0, TAU); c.fill();
+    c.strokeStyle = '#ffd873'; c.lineWidth = 2.6; c.stroke(new Path2D('M20,150 C8,134 30,126 30,140 M18,218 C2,200 30,188 30,206'));
+    c.restore();
+  }
+  cel(c, new Path2D('M-20,242 L-12,226 C-26,212 -18,194 0,194 C18,194 26,212 12,226 L20,242Z'), emas, 2.4, -4, -4);
+  cel(c, new Path2D('M0,30 L14,58 L0,74 L-14,58Z'), emas, 2.2, -3, -3);
+  c.restore();
 }
 /** Saipi Angin: satu lesatan, tiga jejak badan yang makin pudar. */
 function angin(c: CanvasRenderingContext2D) {

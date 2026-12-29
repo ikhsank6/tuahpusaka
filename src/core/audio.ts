@@ -111,8 +111,10 @@ export class Sound {
       case 'curse': case 'geni': case 'braja': case 'shield': case 'block': case 'maung': case 'dodge': case 'dash': case 'slam': case 'revive': this.sfx(e.type, pan); break;
       case 'rengkah': case 'batu': case 'halimun': case 'mliwis': case 'lebur': case 'sukma': case 'gineng': case 'dasa': case 'bayu': case 'bala': case 'lesung': case 'purnama': case 'waja': case 'cakra': case 'sumpah': case 'sumbu': case 'dentum': case 'naga': case 'letus': this.sfx(e.type, pan); break; case 'fajar': if (e.on) this.sfx('kokok', 0, 1.15); break; case 'guncang': this.sfx('batu', pan, 0.9, 0.75); break; case 'candi': this.sfx('batu', pan, 0.9); break; case 'jurus': if (e.id !== 'purnama') this.sfx(e.id === 'sundul' ? 'heavy' : e.id, pan); break;
       case 'genta': this.sfx(e.foe ? 'slam' : 'genta', pan); break; case 'dentang': this.sfx('dentang', pan, 1 - e.n * 0.16, 1 - e.n * 0.03); break; case 'kebal': if (e.apa === 'nyala') this.sfx('waja', pan, 0.8, 1.25); else if (e.apa === 'tahan') this.sfx('block', pan, 0.6, 1.5); else { this.sfx('waja', pan, 1, 0.8); this.sfx('periuk', pan, 0.8, 1.4); } break;
+      case 'bende': this.sfx('gong', pan, 0.8, 1.7); break;
+      case 'gentar': this.sfx('batu', pan, 0.8, 1.35); break;
       case 'cambuk': this.sfx('cambuk', pan, 1.1, 0.94 + Math.random() * 0.12); break; case 'tawa': this.sfx('tawa', pan); break; case 'bara': this.sfx('batu', pan, 0.8); this.sfx('geni', pan, 0.3); break; case 'bangkit': this.sfx('curse', pan); this.sfx('sukma', pan, 0.9, 0.7); break; case 'pinjam': this.sfx('gong', 0, 0.8, 1.2); break;
-      case 'bolt': this.sfx('thunder', pan); break; case 'plunge': this.sfx('slam', pan); break; case 'tusuk': this.sfx('heavy', pan, 0.8); break;
+      case 'sewu': this.sfx('thunder', pan, 1, 0.82); break; case 'bolt': this.sfx('thunder', pan); break; case 'plunge': this.sfx('slam', pan); break; case 'tusuk': this.sfx('heavy', pan, 0.8); break;
       case 'jump': case 'land': case 'guling': case 'swap': this.sfx(e.type, pan); break;
       case 'ride': this.sfx('horse', pan); break;
       case 'lepas': this.sfx('thrust', pan, 0.6, 1.6); break; case 'panah': this.sfx('thrust', pan, 0.8, 1.2); break;

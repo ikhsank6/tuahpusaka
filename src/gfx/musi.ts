@@ -116,6 +116,18 @@ export function telagaBatu(c: C2, u: number, t: number, jari: number) {
   for (const [lambat, s] of [[0.14, 0.7], [0, 1.04]] as const) { const v = Math.max(0, u - lambat); if (!v) continue; const maju = 1 - (1 - Math.min(1, v * 1.5)) ** 2, h = s * Math.min(1, v * 8) * (1 - Math.max(0, (v - 0.5) / 0.5) ** 1.6); if (h < 0.05) continue; for (const d of [-1, 1]) { c.save(); c.globalAlpha = pudar; c.translate(d * (90 + maju * (jari - 130)), 8); ombakGulung(c, d, t, h); c.restore(); } }
 }
 
+/** Akar kaboa yang mencengkeram kaki lawan: tumbuh dari tanah, melilit, lalu surut. */
+export function ikatAkar(c: C2, x: number, y: number, h: number, w: number, t: number, k: number) {
+  c.save(); c.globalAlpha = k; c.lineCap = c.lineJoin = 'round';
+  for (let i = 0; i < 5; i++) {
+    const s = (i - 2) / 2, x0 = x + s * w * 1.05, tinggi = h * (0.3 + (i % 3) * 0.09) * Math.min(1, k * 1.4), goyang = Math.sin(t * 3 + i * 1.7) * 5;
+    const p = new Path2D(); p.moveTo(x0, y + 4); p.bezierCurveTo(x0 + s * 16, y - tinggi * 0.45, x - s * w * 0.9 + goyang, y - tinggi * 0.5, x + s * w * 0.3 + goyang, y - tinggi);
+    for (const [lw, warna] of [[13, '#1c1410'], [8, '#8a6a44'], [2, '#c9a878']] as const) { c.strokeStyle = warna; c.lineWidth = lw; c.stroke(p); }
+    if (i % 2 === 0) { c.fillStyle = '#8fd06a'; c.strokeStyle = '#1c1410'; c.lineWidth = 2; c.beginPath(); c.ellipse(x + s * w * 0.3 + goyang, y - tinggi - 5, 10, 5, -0.6 + s, 0, TAU); c.fill(); c.stroke(); }
+  }
+  c.restore();
+}
+
 /** Lilitan air pada lawan yang terikat sumpah: dua gelang berputar di badannya. `k` memudar menjelang lepas. */
 export function ikatAir(c: C2, x: number, y: number, h: number, w: number, t: number, k: number) {
   c.save(); c.globalAlpha = k; c.lineCap = 'round';

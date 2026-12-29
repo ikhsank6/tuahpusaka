@@ -323,6 +323,91 @@ export function headSiliwangi(ctx: C2, o: HeadOpts) {
 }
 
 /** Gajah Mada: muka lebar, dahi terbuka, gelung kecil bercincin emas, kumis tebal yang turun di ujung. */
+/** Raden Kian Santang: muda, rambut digelung di tengkuk, iket putih berpelisir emas khas Sunda. */
+export function headKianSantang(ctx: C2, o: HeadOpts) {
+  const skin = mat('#e0aa7a', '#97604c'), hair = mat('#33303c', '#100e16'), gold = mat('#ffe08a', '#b3701f'), kain = mat('#fbf4e2', '#b2a488');
+  cel(ctx, P('M-10,-50 C-48,-52 -56,-18 -50,12 C-56,22 -66,26 -70,38 C-58,46 -40,40 -34,26 L20,-34Z'), hair, 3, -5, -5);
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 8, 2, 9.6, 6.8, '#3a2418', o, true, 0.85); eye(ctx, 33, 1, 6.6, 6.4, '#3a2418', o, false, 0.85);
+  brow(ctx, -7, -12, 18, -7, 5, '#100e16'); brow(ctx, 25, -7, 43, -12, 4.6, '#100e16');
+  mouth(ctx, 26, 35, o, 7);
+  cel(ctx, P('M-33,-8 C-38,-32 -16,-44 12,-42 C38,-40 48,-28 47,-12 C40,-24 28,-28 14,-27 C0,-26 -12,-18 -18,-4 C-22,6 -24,14 -28,20 C-32,12 -33,2 -33,-8Z'), hair, 2.2, -3, -3);
+  cel(ctx, P('M-40,-20 C-42,-52 -18,-66 8,-66 C32,-66 50,-52 49,-24 C28,-40 -14,-40 -40,-20Z'), kain, 2.8, -7, -5);
+  cel(ctx, P('M-36,-46 C-52,-56 -68,-52 -74,-40 C-62,-42 -52,-38 -46,-30 C-56,-24 -60,-12 -58,-2 C-46,-12 -38,-20 -34,-32Z'), kain, 2.4, -3, -4);
+  cel(ctx, P('M2,-64 L18,-86 L28,-62Z'), kain, 2.4, -3, -3);
+  cel(ctx, P('M-40,-22 C-14,-42 26,-42 49,-26 L48,-18 C26,-33 -12,-33 -40,-13Z'), gold, 2, -2, -3);
+}
+
+/** Ki Ageng Sela: petani setengah baya, janggut pendek beruban, iket soga. */
+export function headSela(ctx: C2, o: HeadOpts) {
+  const skin = mat('#c98f63', '#7f4c3a'), hair = mat('#4a4450', '#1c1822'), kain = mat('#8e5a34', '#47261a');
+  cel(ctx, P('M-10,-48 C-44,-48 -52,-16 -44,14 C-40,26 -34,30 -28,30 L-20,-30Z'), hair, 2.8, -5, -5);
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 8, 2.4, 9, 6, '#3a2418', o, true, 0.6); eye(ctx, 33, 1.4, 6.2, 5.6, '#3a2418', o, false, 0.6);
+  brow(ctx, -7, -12, 18, -9, 4.6, '#8d8690'); brow(ctx, 25, -9, 43, -12, 4.2, '#8d8690');
+  cel(ctx, P('M27,26 C21,22 12,24 7,29 C14,29 21,31 27,30 C33,31 40,30 45,28 C40,23 33,22 27,26Z M14,44 C24,40 36,40 42,43 C38,54 32,59 27,59 C22,57 16,52 14,44Z'), mat('#b9b2bc', '#6d6674'), 1.8, -2, -3);
+  mouth(ctx, 26, 35, o, 7);
+  cel(ctx, P('M-40,-18 C-44,-52 -20,-68 8,-68 C34,-68 52,-52 49,-22 C28,-38 -14,-38 -40,-18Z'), kain, 2.8, -7, -5);
+  cel(ctx, P('M-34,-48 C-52,-52 -64,-40 -62,-24 C-54,-34 -46,-34 -40,-30Z'), kain, 2.4, -3, -4);
+  if (!isOverride()) line(ctx, [{ x: -41, y: -24 }, { x: 2, y: -41 }, { x: 49, y: -27 }], '#e8c878', 2.6);
+}
+
+/** Ki Ajar Wilis: rambut digelung putih, ikat kain polos, janggut panjang sampai dada, mata menyipit teduh. */
+export function headAjar(ctx: C2, o: HeadOpts) {
+  const skin = mat('#c28a62', '#7a4836'), uban = mat('#f1eee6', '#a5a096'), kain = mat('#efe8d8', '#9d9482');
+  cel(ctx, P('M-10,-48 C-46,-48 -56,-10 -46,22 C-40,34 -30,36 -24,32 L-20,-30Z'), uban, 2.8, -5, -5);
+  cel(ctx, P('M-30,-58 C-48,-82 -20,-96 -6,-78 C-2,-68 -16,-58 -30,-58Z'), uban, 2.6, -3, -4);
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 8, 2.4, 8.6, 4.8, '#3a2418', o, true, 0.72); eye(ctx, 33, 1.4, 6, 4.6, '#3a2418', o, false, 0.72);
+  brow(ctx, -9, -10, 18, -11, 5, '#f1eee6'); brow(ctx, 25, -11, 45, -9, 4.6, '#f1eee6');
+  mouth(ctx, 26, 35, o, 7);
+  cel(ctx, P('M27,26 C20,21 10,24 2,36 C12,31 20,32 27,30 C34,32 42,31 50,35 C44,24 34,21 27,26Z'), uban, 1.8, -2, -3);
+  cel(ctx, P('M-16,28 C-2,42 8,44 18,42 C24,46 32,46 40,41 C46,38 50,34 52,28 C56,48 44,58 46,72 C38,70 34,80 32,90 C24,82 20,86 14,94 C10,80 2,82 -4,84 C-2,70 -10,66 -20,62 C-12,54 -18,40 -16,28Z'), uban, 2.2, -4, -5);
+  cel(ctx, P('M-40,-22 C-36,-52 -14,-64 10,-62 C34,-62 48,-48 48,-28 C26,-40 -16,-40 -40,-22Z'), kain, 2.6, -6, -4);
+}
+
+/** Dandang Gendis: kuluk emas bertingkat, kumis melintang, dan mata ketiga di dahi yang terbuka saat ia bersuara. */
+export function headKertajaya(ctx: C2, o: HeadOpts) {
+  const skin = mat('#d49c6c', '#8c5744'), hair = mat('#2e2630', '#0e0a12'), gold = mat('#ffdc7e', '#a85f18'), merah = mat('#b2334a', '#541024');
+  cel(ctx, P('M-10,-48 C-50,-50 -60,-8 -48,28 C-52,44 -60,52 -68,56 C-48,60 -30,48 -24,28 L18,-34Z'), hair, 3, -6, -6);
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 8, 2, 9.2, 5.8, '#4a1a14', o, true, 0.9); eye(ctx, 33, 1, 6.4, 5.4, '#4a1a14', o, false, 0.9);
+  brow(ctx, -10, -12, 19, -5, 7.4, '#180c12'); brow(ctx, 25, -5, 46, -13, 6.6, '#180c12');
+  mouth(ctx, 26, 35, o, 8);
+  cel(ctx, P('M27,27 C18,21 6,25 -6,19 C0,33 14,35 27,31 C40,35 50,32 54,22 C46,27 36,22 27,27Z'), hair, 2, -2, -2);
+  cel(ctx, P('M-40,-22 C-38,-50 -12,-62 12,-60 C36,-60 50,-46 50,-24 C26,-38 -16,-38 -40,-22Z'), gold, 2.8, -6, -4);
+  cel(ctx, P('M-28,-48 L-20,-76 L-4,-60 L10,-96 L24,-60 L40,-76 L44,-46 C24,-56 -6,-58 -28,-48Z'), gold, 2.8, -6, -5);
+  cel(ctx, P('M10,-88 L16,-74 L10,-64 L4,-74Z'), merah, 1.8, -2, -2);
+  cel(ctx, P('M-30,-12 C-46,-6 -48,18 -36,30 C-30,20 -30,4 -24,-6Z'), gold, 2.2, -2, -3);
+  if (o.mood === 'shout') { eye(ctx, 21, -22, 6.4, 6.6, '#ffcf3a', { ...o, blink: false, glow: '#ffcf3a' }, true, 0.6); }
+  else if (!isOverride()) { ctx.strokeStyle = col(INK); ctx.lineWidth = 2.2; ctx.stroke(P('M17,-26 Q21,-21 17,-16')); }
+}
+/** Brahmana: kepala gundul bergelung kecil di puncak, janggut pendek beruban, dan titik di dahi. */
+export function headBrahmana(ctx: C2, o: HeadOpts) {
+  const skin = mat('#c99065', '#80503a'), uban = mat('#d8d2c6', '#8c8578'), hair = mat('#3a3238', '#141016');
+  cel(ctx, P('M-16,-56 C-30,-84 6,-96 14,-70 C12,-58 -2,-52 -16,-56Z'), hair, 2.6, -3, -4);
+  faceBase(ctx, skin, true, o);
+  eye(ctx, 8, 2.4, 8.4, 5, '#3a2418', o, true, 0.6); eye(ctx, 33, 1.4, 5.8, 4.8, '#3a2418', o, false, 0.6);
+  brow(ctx, -8, -10, 18, -11, 4.6, '#6a6258'); brow(ctx, 25, -11, 44, -9, 4.2, '#6a6258');
+  mouth(ctx, 26, 35, o, 7);
+  cel(ctx, P('M-14,30 C0,44 14,46 26,44 C36,46 46,40 50,32 C50,52 40,66 24,68 C4,66 -12,50 -14,30Z'), uban, 2.2, -4, -5);
+  cel(ctx, P('M-38,-20 C-36,-52 -12,-62 10,-60 C34,-60 46,-46 46,-28 C24,-40 -14,-40 -38,-20Z'), skin, 2.6, -6, -4);
+  if (!isOverride()) { ctx.fillStyle = '#f4efe2'; ctx.beginPath(); ctx.arc(22, -24, 3.6, 0, Math.PI * 2); ctx.fill(); }
+}
+/** Sang Bledheg menjelma orang tua: kulit sewarna mendung, rambut dan janggut putih menyala ke atas, mata kuning. */
+export function headBledheg(ctx: C2, o: HeadOpts) {
+  const skin = mat('#aebdd6', '#5d6a90'), uban = mat('#f4f8ff', '#9fb0d8'), gold = mat('#ffe08a', '#b3701f');
+  cel(ctx, P('M-8,-46 L-34,-92 L-30,-64 L-62,-84 L-50,-50 L-88,-52 L-58,-26 L-92,-8 L-56,-2 L-76,30 L-44,18 L-48,48 L-24,22 L20,-34Z'), uban, 2.8, -5, -5);
+  faceBase(ctx, skin, true, o); const st = o.mood === 'angry' || o.mood === 'shout' ? 0.85 : 0.5, oo: HeadOpts = { ...o, glow: '#ffe14a' };
+  eye(ctx, 8, 2.4, 9.8, 7.4, '#ffe14a', oo, true, st); eye(ctx, 33, 1.4, 6.8, 7, '#ffe14a', oo, false, st);
+  brow(ctx, -12, -18, 18, -9 + st * 4, 7, '#f4f8ff'); brow(ctx, 25, -9 + st * 4, 48, -19, 6.4, '#f4f8ff');
+  mouth(ctx, 26, 35, o, 8);
+  cel(ctx, P('M27,26 C20,20 8,22 -4,34 C8,31 18,33 27,30 C36,33 46,30 54,32 C46,22 34,20 27,26Z'), uban, 2, -2, -3);
+  cel(ctx, P('M-22,20 C-6,40 8,44 18,42 C24,46 32,46 40,41 C48,38 52,30 54,22 C58,46 46,56 50,70 C40,66 36,74 36,84 C26,74 22,80 16,90 C10,76 2,80 -8,82 C-4,70 -12,64 -26,62 C-16,54 -24,40 -22,20Z'), uban, 2.4, -5, -6);
+  cel(ctx, P('M-30,-40 L-20,-78 L-6,-52 L6,-92 L18,-52 L34,-84 L36,-46 L54,-62 L47,-26 C28,-40 -10,-42 -36,-24Z'), uban, 2.8, -6, -5);
+  cel(ctx, P('M-40,-24 C-14,-44 26,-44 49,-28 L48,-19 C26,-34 -12,-34 -40,-15Z'), gold, 2, -2, -3);
+}
+
 export function headGajahMada(ctx: C2, o: HeadOpts) {
   const skin = mat('#bf7f55', '#74402f'), hair = mat('#322a30', '#0f0b12'), gold = mat('#ffe08a', '#b3701f');
   cel(ctx, P('M-26,-56 C-40,-78 -16,-96 4,-88 C20,-82 18,-64 4,-57Z'), hair, 2.8, -4, -5);

@@ -1,8 +1,25 @@
 /** Pesisir selatan Medang Kamulan: laut, karang, perahu yang ditinggal, dan dapur sang raja. */
 import { TAU, mix, pick, range, type Rng } from '../core/math.ts';
+import { FIRE, flame } from './fx.ts';
 import { INK, cel, mat } from './ink.ts';
 
 type C2 = CanvasRenderingContext2D;
+
+/** Awan yang tertiup angin laut, dengan celah terang di atas cakrawala. */
+const AWAN_MEDANG = [
+  new Path2D('M0,0 H1280 V152 C1120,177 1050,117 913,140 C797,161 754,213 617,212 C457,211 362,165 230,174 C142,179 82,223 0,201 Z'),
+  new Path2D('M0,214 C104,239 211,199 303,215 C412,234 429,278 585,283 C431,302 363,269 236,273 C118,275 72,301 0,296 Z'),
+  new Path2D('M1280,215 C1153,191 1121,234 1000,253 C893,270 839,254 784,280 C930,296 1006,278 1111,289 C1176,296 1228,327 1280,313 Z'),
+  new Path2D('M0,342 C150,332 223,377 389,376 C317,399 242,398 147,385 C86,376 49,382 0,387 Z M1280,357 C1160,345 1089,381 970,388 C1090,400 1192,383 1280,405 Z'),
+];
+export function awanMedang(c: C2, w: number, h: number) {
+  c.save(); c.scale(w / 1280, h / 720);
+  const g = c.createLinearGradient(0, 76, 0, 405);
+  g.addColorStop(0, '#172943'); g.addColorStop(0.55, '#334b60'); g.addColorStop(1, 'rgba(105,124,123,.42)');
+  c.fillStyle = g;
+  for (const p of AWAN_MEDANG) c.fill(p);
+  c.restore();
+}
 /** Hamparan laut dengan kilau mendatar yang memadat ke cakrawala. */
 export function laut(c: C2, r: Rng, w: number, y: number, h: number, atas: string, bawah: string, kilau: string[], n: number) {
   const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, atas); g.addColorStop(1, bawah); c.fillStyle = g; c.fillRect(0, y, w, h + 400);
@@ -35,10 +52,50 @@ export function jemuranJala(c: C2) {
 }
 /** Dapur istana di tepi laut: periuk raksasa di atas tungku batu, diapit payung raja. */
 export function dapurRaja(c: C2, r: Rng) {
-  const batu = mat('#6d7080', '#2c2d3c'), besi = mat('#565364', '#1f1c29'), emas = mat('#dba545', '#75441a'), merah = mat('#8c2330', '#3f0c1a'), kayu = mat('#6b4a34', '#2c1c1e');
+  const batu = mat('#51545e', '#212638'), besi = mat('#373c4a', '#151923'), emas = mat('#c39755', '#674629'), merah = mat('#79313a', '#3b1926'), kayu = mat('#6b4a34', '#2c1c1e');
   for (const x of [-236, 236]) { cel(c, new Path2D(`M${x - 5},8 L${x - 4},-330 L${x + 4},-330 L${x + 5},8Z`), kayu, 2.2, -2, 0); for (const [y, w, m] of [[-262, 78, merah], [-316, 54, merah], [-360, 32, emas]] as const) { cel(c, new Path2D(`M${x - w},${y} Q${x},${y - w * 0.95} ${x + w},${y} L${x + w - 5},${y + 13} Q${x},${y + 2} ${x - w + 5},${y + 13}Z`), m, 2.4, -5, -5); c.strokeStyle = '#dba545'; c.lineWidth = 2.6; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(x + i * w * 0.27, y + 9); c.lineTo(x + i * w * 0.27, y + 21); c.stroke(); } } }
-  for (const [x, w, h] of [[-128, 116, 92], [128, 124, 100], [0, 110, 52]] as const) { c.save(); c.translate(x, 0); batuKarang(c, r, w, h, batu); c.restore(); } c.fillStyle = '#ff7a3a'; c.fill(new Path2D('M-66,4 C-60,-40 -30,-26 -22,-56 C-8,-30 6,-36 14,-62 C24,-34 52,-40 64,4Z')); c.fillStyle = '#ffd98a'; c.fill(new Path2D('M-36,4 C-30,-22 -12,-16 -4,-34 C6,-14 22,-20 34,4Z'));
-  cel(c, new Path2D('M-150,-196 C-182,-120 -140,-58 -76,-46 L76,-46 C140,-58 182,-120 150,-196Z'), besi, 3.2, -14, -14); cel(c, new Path2D('M-166,-214 L166,-214 C174,-206 174,-192 166,-186 L-166,-186 C-174,-192 -174,-206 -166,-214Z'), besi, 3, 0, -8); for (const s of [-1, 1]) cel(c, new Path2D(`M${s * 150},-156 C${s * 206},-168 ${s * 206},-108 ${s * 156},-112 L${s * 154},-124 C${s * 186},-122 ${s * 184},-152 ${s * 152},-144Z`), besi, 2.6, -2, -4);
-  c.strokeStyle = '#dba545'; c.lineWidth = 4; c.stroke(new Path2D('M-140,-138 C-60,-112 60,-112 140,-138')); c.fillStyle = '#dba545'; for (let i = -4; i <= 4; i++) { c.beginPath(); c.arc(i * 30, -120 - Math.abs(i) * 3.4, 6, 0, TAU); c.fill(); }
-  c.fillStyle = 'rgba(230,222,224,.5)'; for (const [x, y, q] of [[-70, -236, 30], [-26, -258, 38], [28, -246, 34], [76, -234, 26], [0, -296, 26], [44, -300, 20]] as const) { c.beginPath(); c.arc(x, y, q, 0, TAU); c.fill(); } cel(c, new Path2D('M66,-214 L112,-330 L124,-326 L82,-210Z'), kayu, 2.2, -2, -1);
+  for (const [x, w, h] of [[-128, 116, 92], [128, 124, 100], [0, 144, 64]] as const) { c.save(); c.translate(x, 0); batuKarang(c, r, w, h, batu); c.restore(); }
+  const perut = new Path2D('M-153,-198 C-185,-118 -139,-58 -73,-46 Q0,-36 73,-46 C139,-58 185,-118 153,-198Z');
+  cel(c, perut, besi, 3.2, -14, -8);
+  c.save(); c.clip(perut);
+  const pantul = c.createLinearGradient(0, -146, 0, -42);
+  pantul.addColorStop(0, 'rgba(170,93,63,0)'); pantul.addColorStop(1, 'rgba(197,104,53,.63)');
+  c.fillStyle = pantul; c.fill(perut);
+  c.strokeStyle = 'rgba(137,150,160,.26)'; c.lineWidth = 2;
+  c.stroke(new Path2D('M-141,-180 C-157,-142 -142,-101 -118,-84 M-132,-193 C-151,-149 -131,-109 -104,-95 M146,-163 Q150,-118 124,-100'));
+  c.strokeStyle = '#8b6852'; c.lineWidth = 3;
+  c.stroke(new Path2D('M-163,-150 Q0,-114 163,-150 M-157,-129 Q0,-93 157,-129'));
+  for (let i = -4; i <= 4; i++) {
+    const x = i * 29, y = -123 - i * i * 0.92;
+    cel(c, new Path2D(`M${x},${y - 6} l7,6 l-7,6 l-7,-6 Z`), emas, 1.8, -1, -2);
+  }
+  c.restore();
+  for (const s of [-1, 1]) {
+    c.save(); c.scale(s, 1);
+    cel(c, new Path2D('M151,-158 C205,-169 213,-112 157,-110 L153,-123 C187,-123 194,-153 152,-145Z'), besi, 3, -2, -3);
+    c.restore();
+  }
+  cel(c, new Path2D('M-170,-210 Q0,-234 170,-210 L166,-191 Q0,-176 -166,-191 Z'), besi, 3, 0, -5);
+  cel(c, new Path2D('M-155,-210 Q0,-227 155,-210 Q0,-186 -155,-210Z'), mat('#2c242a', '#15161f'), 2, -12, -6);
+  c.strokeStyle = '#ac8164'; c.lineWidth = 2.3;
+  c.stroke(new Path2D('M-157,-198 Q0,-180 158,-198'));
+  cel(c, new Path2D('M66,-205 L113,-330 L126,-326 L82,-204Z'), kayu, 2.2, -2, -1);
+}
+
+/** Uap tipis dari bibir periuk dan api di sela batu tungku. */
+export function uapDapur(c: C2, t: number) {
+  c.save();
+  for (const [x, h, seed] of [[-31, 39, 3], [-2, 48, 6], [25, 44, 1]] as const) {
+    c.save(); c.translate(x, 2); flame(c, h, t, seed, FIRE); c.restore();
+  }
+  const g = c.createLinearGradient(0, -207, 0, -352);
+  g.addColorStop(0, 'rgba(234,188,145,.34)'); g.addColorStop(1, 'rgba(201,215,218,0)');
+  c.fillStyle = g;
+  for (const x of [-71, -14, 47]) {
+    const angin = 12 * Math.sin(t * 1.6 + x * 0.03);
+    c.beginPath(); c.moveTo(x - 7, -207);
+    c.bezierCurveTo(x + 28, -248, x - 40 + angin, -276, x + 45, -352);
+    c.bezierCurveTo(x - 5 + angin, -277, x + 55, -245, x + 9, -207); c.fill();
+  }
+  c.restore();
 }

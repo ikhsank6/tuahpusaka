@@ -44,7 +44,17 @@ test('Datuk meminjamkan pecut: langsung dipegang, tetapi belum menjadi milik seb
 
 test('Mak Lampir menolak mati sekali saja, sesudah itu pusaka apa pun mengakhirinya', () => {
   const w = takhta(PUNYA), b = w.boss!; w.keris.push('pecut'); w.p.keris = 'kober'; w.strikeFoe(b, 1e6, 1, tebas); assert.notEqual(b.st, 'dead'); assert.equal(b.hp, Math.round(b.max * BANGKIT.lampir)); assert.ok(w.events.some((e) => e.type === 'narasi' && e.id === 'lampirTolak'));
-  jalan(w, 1.6); w.strikeFoe(b, 1e6, 1, tebas); assert.equal(b.st, 'dead'); const ev = jalan(w, 5); assert.equal(w.over, 'clear'); assert.ok(ev.some((e) => e.type === 'hadiah' && e.pusaka === 'pecut')); assert.ok(ev.some((e) => e.type === 'warisan' && e.ajian === 8));
+  jalan(w, 1.6); w.strikeFoe(b, 1e6, 1, tebas); assert.equal(b.st, 'dead'); const ev = jalan(w, 5); assert.equal(w.over, 'clear'); assert.ok(ev.some((e) => e.type === 'hadiah' && e.pusaka === 'pecut'));
+});
+
+test('Ki Ajar ditemui di awal lereng, dan Lebur Saketi direbut dari muridnya sesudah ia rebah untuk kedua kalinya', () => {
+  const temu = STAGES.merapi.temu!.find((q) => q.who === 'ajar')!, w = new World('merapi', undefined, 5, PUNYA); w.started = true; w.p.x = temu.x - 20; w.p.y = w.floor(w.p.x);
+  assert.ok(jalan(w, 1, () => ({ ...idleCmd(), mx: 1 })).some((e) => e.type === 'dialog' && e.id === 'ajarTemu'));
+  const enc = STAGES.merapi.encounters[0]!; assert.ok(enc.waves.flat().some((q) => q.pun?.nama === 'Sura Lodra' && q.pun.ajian === 8));
+  w.spawn(enc.waves[1]![0]!, 1700); const murid = w.foes.at(-1)!; assert.ok(!w.ajian.has(8));
+  jalan(w, 1); w.p.inv = 1e9; w.strikeFoe(murid, 1e6, 1, tebas); assert.ok(!w.ajian.has(8), 'ia masih akan bangkit');
+  jalan(w, BANGKIT.lama + 1.5); w.strikeFoe(murid, 1e6, 1, tebas); const ev = jalan(w, 0.2);
+  assert.ok(w.ajian.has(8)); assert.ok(ev.some((e) => e.type === 'narasi' && e.id === 'ajarBebas'));
 });
 
 test('pecut mengakhiri Mak Lampir tanpa sempat bangkit', () => {

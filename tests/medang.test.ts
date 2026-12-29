@@ -39,6 +39,32 @@ test('buaya yang menyelam mengejar dari bawah, tak tersentuh, dan caplokannya bi
   const diam = adegan(idleCmd); assert.ok(diam.kebal); assert.ok(diam.luka > 0, 'diam pun selamat'); assert.equal(adegan((t) => ({ ...idleCmd(), mx: t > 1.3 ? -1 : 0 })).luka, 0, 'riaknya terlihat, tetapi tidak sempat dihindari');
 });
 
+test('tanda caplokan menetap sampai rahang muncul, lalu buaya yang terengah memberi kesempatan membalas', () => {
+  const { w, b } = bajul();
+  w.p.x = 6350; b.hp = b.max * 0.251; pakai(b, 'selam');
+  jalan(w, 1.32);
+  const tanda = w.marks.find((m) => m.kind === 'moncong');
+  assert.ok(tanda);
+  assert.equal(tanda.x, b.x);
+  w.p.x -= tanda.w + 130;
+  jalan(w, 0.2);
+  assert.equal(b.x, tanda.x);
+  const ev = jalan(w, 0.4);
+  assert.ok(ev.some((e) => e.type === 'gigit' && e.x === tanda.x));
+  assert.ok(!w.marks.includes(tanda));
+  assert.equal(b.anim, 'caplok');
+  assert.ok(b.animT > 0.1);
+
+  jalan(w, 2.35);
+  assert.equal(b.anim, 'kneel');
+  assert.ok(!w.kebal(b));
+  w.strikeFoe(b, b.max * 0.01, 1, tebas);
+  assert.ok(b.hp < b.max * 0.25);
+  const setelah = jalan(w, 0.27);
+  assert.equal(b.anim, 'kneel');
+  assert.ok(!setelah.some((e) => e.type === 'gigit'));
+});
+
 test('ombak datang dari kedua tepi dan dapat dilompati', () => {
   const adegan = (lompat: boolean) => { const { w, b } = bajul(); w.shots = []; w.marks = []; w.p.x = 6350; w.p.vx = 0; w.p.inv = 0; w.p.hp = w.p.maxHp; b.x = 6900; pakai(b, 'ombak'); const sisi = new Set<number>(); for (let i = 0; i < 4.6 / DT; i++) { const s = w.shots.find((q) => q.kind === 'ombak' && Math.sign(q.vx) === Math.sign(w.p.x - q.x) && Math.abs(q.x - w.p.x) < 150); for (const q of w.shots) if (q.kind === 'ombak') sisi.add(Math.sign(q.vx)); w.step(DT, { ...idleCmd(), jump: lompat && !!s && w.p.ground, jumpHeld: lompat }); if (b.act !== 'ombak' || b.st !== 'cast') { b.cd = 1e9; b.x = 6900; } } return { luka: w.taken, sisi: sisi.size }; };
   const diam = adegan(false); assert.equal(diam.sisi, 2); assert.ok(diam.luka > 0); assert.equal(adegan(true).luka, 0);

@@ -10,7 +10,7 @@ import '@fontsource/noto-sans-kawi/kawi-400.css';
 import { Sound } from './core/audio.ts';
 import { Input } from './core/input.ts';
 import { SENTUH, kunciZoom, layar, layarPenuh, penuh, ukur } from './core/layar.ts';
-import { AJIAN, GELAR, HADIAH, PENJAGA, PUSAKA, SEMUA_AJIAN, SUSUN_AWAL, genggaman, pasang, tempati, type AjianId } from './game/data.ts';
+import { AJIAN, BAJUL, GELAR, HADIAH, PENJAGA, PUSAKA, SEMUA_AJIAN, SUSUN_AWAL, genggaman, pasang, tempati, type AjianId } from './game/data.ts';
 import { DIALOG, SORAK, SPEAKER, entry } from './game/lore.ts';
 import { STAGES, URUT, ajianBabak, type StageId } from './game/stages.ts';
 import { World, type Ev, type Save } from './game/world.ts';
@@ -45,7 +45,16 @@ const host: Host = {
   get settings() { return store.settings; }, get hero() { return store.hero; }, set hero(v) { store.hero = v; }, get stage() { return store.stage; }, set stage(v) { store.stage = v; }, get records() { return store.records; }, get pusaka() { return store.pusaka; }, terbuka, ajian: () => (mode === 'title' ? kuasa() : [...w.ajian]), get busana() { return busana(); }, pasang(i, id) { store.susun = input.susun = pasang(store.susun, i, id); persist(); snd.siapkan(`${store.hero}-aji${id}`); }, suara: (n) => snd.say(n),
   canContinue: () => (store.cont ? STAGES[store.cont.stage].name : null),
   changed() { apply(); persist(); if (mode === 'title') R.begin(w, store.hero, busana()); }, start() { if (ui.beralih) return; if (SENTUH) void layarPenuh(); ui.adegan(() => { store.cont = null; run = fresh(); enter(store.stage); }); }, resume() { if (mode === 'pause') { if (SENTUH) void layarPenuh(); go('play'); } },
-  retry() { if (ui.beralih) return; if (SENTUH) void layarPenuh(); const c = store.cont, go2 = (f: () => void) => (mode === 'title' ? ui.adegan(f) : f()); if (c) { if (mode !== 'end') bank(); run = { ...c.run, ...(mode === 'title' ? {} : run) }; go2(() => enter(c.stage, c.save)); } else { run = fresh(); enter(store.stage); } },
+  retry() {
+    if (ui.beralih) return;
+    if (SENTUH) void layarPenuh();
+    const c = store.cont;
+    if (!c) { run = fresh(); enter(store.stage); return; }
+    run = mode === 'pause' ? totalRun() : c.run;
+    store.cont = { ...c, run };
+    if (mode === 'title') ui.adegan(() => enter(c.stage, c.save));
+    else enter(c.stage, c.save);
+  },
   quit() { ui.adegan(title); }, dirikan() { ui.adegan(() => { R.focus = null; snd.hush(); snd.siapkan(...rekaman('pendirian')); ui.penobatan(DIALOG.pendirian!); }); }, advance, skip() { queue = []; snd.hush(); done(); }, next(id) { ui.adegan(() => { store.stage = id; store.cont = null; run = fresh(); enter(id); }); }, tap() { void snd.unlock(); snd.sfx('tap'); }, pukul: (x, gain, laju) => snd.sfx('gong', x, gain, laju), bunyi: (nama, x, gain, laju) => snd.sfx(nama, x, gain, laju), kipas: () => snd.sfx('dash', 0, 0.5, 0.7),
 };
 const ui = new UI(host, input);
@@ -57,12 +66,19 @@ function naik() { R.angkat = mode === 'talk' ? (layar.H <= 560 ? 190 : 150) : 0;
 function title(opening = false) { w = new World('gelanggang'); w.stage = { ...w.stage, keraton: true, platforms: [], stones: [], length: 2400 }; w.started = true; w.p.x = 760; w.p.y = w.floor(760); w.p.keris = genggaman(store.pusaka); R.begin(w, store.hero, busana()); go('title'); R.cam.x = R.focus!.x; R.cam.z = R.focus!.z; R.cam.y = R.angkat - 20; ui.play(false); ui.set('judul'); if (!opening) snd.playMusic('lirih'); snd.ambience('hutan'); fade = 0; persist(); }
 function enter(id: StageId, from?: Save) {
   store.stage = id; w = new World(id, from, 7 + attempt++ * 31, store.pusaka, kuasa()); baru = rebut = null; snd.hush(); R.focus = null; R.begin(w, store.hero, w.stage.endless ? busana() : undefined); ui.reset(); overT = 0; idle = 0; fade = 0; acc = 0; queue = []; after = null;
-  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ mataram: 'malam', tumapel: 'hujan', singhasari: 'laut', majapahit: 'hutan', sancang: 'hutan', sriwijaya: 'laut', pasai: 'laut', demak: 'laut', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', medang: 'laut', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
+  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ mataram: 'malam', tumapel: 'hujan', kediri: 'hutan', singhasari: 'laut', majapahit: 'hutan', sancang: 'hutan', santang: 'hutan', sela: 'hutan', sriwijaya: 'laut', pasai: 'laut', demak: 'laut', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', medang: 'laut', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
 }
 /** Ajian baru menempati kelopak yang masih kosong. Bila keempatnya terisi, pemain sendiri yang memilih apa yang ditukar. */
 function terima(id: AjianId) { if (store.ajian.includes(id)) return; const s = tempati(store.susun, new Set(store.ajian), id); store.ajian.push(id); store.coba = id; if (s) store.susun = input.susun = s; persist(); snd.siapkan(`${store.hero}-aji${id}`); }
 function card() { const s = w.stage; ui.news(s.name, `${s.no}. ${s.sub}`, AKSARA[s.id]); }
-function bank() { run.time += w.time; run.taken += w.taken; run.kills += w.kills; run.combo = Math.max(run.combo, w.maxCombo); }
+/** Salinan statistik sampai langkah ini, tanpa menghitung ulang saat percobaan diteruskan. */
+function totalRun(deaths = run.deaths): Run {
+  return { time: run.time + w.time, taken: run.taken + w.taken, kills: run.kills + w.kills, deaths, combo: Math.max(run.combo, w.maxCombo) };
+}
+function simpanTitik(statistik: Run) {
+  store.cont = { stage: w.stage.id, save: w.save(), run: statistik };
+  persist();
+}
 
 /** Nama rekaman satu percakapan untuk penjaga yang sedang dimainkan. */
 const rekaman = (id: string) => DIALOG[id]!.map((l, i) => (l.who === 'hero' ? `${store.hero}-${id}-${i}` : `${id}-${i}`));
@@ -74,13 +90,13 @@ function done() { if (mode !== 'talk') return; const f = after; after = null; if
 /** Ucapan yang lewat sebagai catatan: narator, isi hati penjaga, atau seruan tokoh di tengah laga. */
 function narasi(id: string) { snd.siapkan(...rekaman(id)); ui.catat(...DIALOG[id]!.map((l, i) => ({ teks: l.text, judul: l.who === 'hero' ? PENJAGA[store.hero] : SPEAKER[l.who], suara: l.who === 'hero' ? `${store.hero}-${id}-${i}` : `${id}-${i}` }))); }
 function finish() {
-  bank(); const s = w.stage, m = Math.floor(run.time / 60), sec = Math.floor(run.time % 60), empu = !run.deaths && run.taken < 60 && run.combo >= 25, dekar = run.deaths <= 1 && run.taken < 180;
+  run = totalRun(); const s = w.stage, m = Math.floor(run.time / 60), sec = Math.floor(run.time % 60), empu = !run.deaths && run.taken < 60 && run.combo >= 25, dekar = run.deaths <= 1 && run.taken < 180;
   const rank = empu ? 'Empu' : dekar ? 'Pendekar' : 'Murid', note = empu ? 'Tanpa rebah, nyaris tanpa luka.' : dekar ? 'Gelar Empu menunggu: tanpa rebah, luka di bawah 60, kombo 25.' : 'Gelar Pendekar menunggu: rebah paling banyak sekali, luka di bawah 180.';
   const syarat = [{ nama: 'Tanpa rebah', nilai: String(run.deaths), ya: !run.deaths }, { nama: 'Luka di bawah 60', nilai: String(Math.round(run.taken)), ya: run.taken < 60 }, { nama: 'Kombo 25', nilai: String(run.combo), ya: run.combo >= 25 }];
   const tamat = s.id === TAMAT, r: Result = { rank: tamat ? GELAR : rank, aksara: tamat ? 'ꦱꦏ꧀ꦠꦶꦩꦤ꧀ꦢꦿꦒꦸꦤ' : { Empu: 'ꦲꦼꦩ꧀ꦥꦸ', Pendekar: 'ꦥꦼꦤ꧀ꦝꦼꦏꦂ', Murid: 'ꦩꦸꦫꦶꦢ꧀' }[rank], note: tamat ? `Kau bertarung seperti seorang ${rank}.` : note, next: URUT[URUT.indexOf(s.id) + 1] ?? null, tamat, hadiah: baru, ajian: rebut, muat: !rebut || store.susun.includes(rebut), syarat, catat: `${run.kills} musuh dikalahkan dalam ${m ? `${m} menit ` : ''}${sec} detik.` };
   const old = ['Murid', 'Pendekar', 'Empu'], prev = store.records[s.id]; if (!prev || old.indexOf(rank) > old.indexOf(prev)) store.records[s.id] = tamat ? GELAR : rank; store.cont = null; persist(); go('end'); const tutup = () => ui.end(false, r); if (baru) ui.bukaPeti(baru, w.tingkat, tutup); else tutup();
 }
-function fallen() { bank(); run.deaths++; if (w.stage.endless) { store.best = Math.max(store.best, w.endlessN); store.records.gelanggang = `Gelombang ${store.best}`; store.cont = null; persist(); go('end'); ui.endless(w.endlessN, store.best); } else { store.cont = { stage: w.stage.id, save: w.save(), run }; persist(); go('end'); ui.end(true, null); } }
+function fallen() { run = totalRun(run.deaths + 1); if (w.stage.endless) { store.best = Math.max(store.best, w.endlessN); store.records.gelanggang = `Gelombang ${store.best}`; store.cont = null; persist(); go('end'); ui.endless(w.endlessN, store.best); } else { simpanTitik(run); go('end'); ui.end(true, null); } }
 
 function onEvent(e: Ev) {
   R.event(e, w); snd.event(e, w, R.cam.x, store.hero);
@@ -93,25 +109,53 @@ function onEvent(e: Ev) {
   else if (e.type === 'cast') { if (e.ajian === store.coba) { store.coba = null; persist(); } }
   else if (e.type === 'punggawa') { if (!e.tumbang) { snd.playMusic('bos'); ui.news(e.arwah ? 'Arwah' : 'Punggawa', e.arwah ? 'Dibangkitkan Mak Lampir' : e.jaga ? 'Penjaga sebuah ajian' : w.stage.endless ? 'Ia kembali' : 'Tukang jagal sang raja'); } else snd.playMusic('tarung'); }
   else if (e.type === 'kepung') ui.news(e.on ? 'Kepungan' : 'Kepungan patah', e.on ? 'Bertahanlah sampai bilahnya habis' : 'Yang tersisa tercerai ke dalam hutan');
-  else if (e.type === 'arena') { snd.playMusic(e.on ? (w.bossOn ? 'bos' : 'tarung') : w.stage.endless ? 'tarung' : 'lirih'); if (e.on && !w.stage.endless) { store.cont = { stage: w.stage.id, save: w.save(), run: { ...run } }; persist(); } if (!e.on) { if (!w.stage.encounters[w.enc - 1]?.tahan) ui.news('Jalan terbuka'); store.seen = true; } }
+  else if (e.type === 'arena') { snd.playMusic(e.on ? (w.bossOn ? 'bos' : 'tarung') : w.stage.endless ? 'tarung' : 'lirih'); if (e.on && !w.stage.endless) simpanTitik(totalRun()); if (!e.on) { if (!w.stage.encounters[w.enc - 1]?.tahan) ui.news('Jalan terbuka'); store.seen = true; } }
   else if (e.type === 'heal') diminum = true; else if (e.type === 'wave') ui.news(`Gelombang ${e.n}`); else if (e.type === 'dead') overT = 1.5; else if (e.type === 'kill' && e.kind in HADIAH) snd.playMusic('lirih');
 }
 
 /** Petunjuk kendi hanya muncul sampai ramuan pertama diminum. */
 let diminum = false;
 function hint(): string {
+  if (w.over || w.p.st === 'down') return '';
+  const sentuh = input.device === 'touch', pad = input.device === 'pad', g = ui.ikon.bind(ui), K = (k: string) => `<kbd>${k}</kbd>`;
+  const ganti = sentuh ? g('ganti') : K(pad ? 'Y' : 'Q'), serang = sentuh ? g('serang') : K(pad ? 'X' : 'J');
+  const hindar = sentuh ? g('hindar') : K(pad ? 'B' : 'L'), bawah = sentuh ? 'Tuas ke bawah' : pad ? 'Stik ke bawah' : K('S');
+  const tombolAjian = (i: number) => sentuh ? 'Sentuh kelopak yang menyala' : pad ? `LB + ${'XABY'[i]}` : K(String(i + 1));
+  const id = w.stage.id, bos = w.boss;
+
+  if (bos?.def === BAJUL && bos.st === 'cast' && bos.act === 'selam') {
+    if (bos.anim === 'kneel') return `Buaya kehabisan napas. ${serang} sekarang!`;
+    if (bos.anim === 'selam') return 'Buaya menyelam. Menjauh dari lingkaran merah.';
+  }
+  if (id === 'pasai' && bos && bos.kulit > 0 && w.p.keris !== 'rencong') {
+    return w.keris.includes('rencong') ? `Kulitnya kebal. Pakai ${ganti} untuk beralih ke Rencong Pasai.` : 'Kulitnya kebal. Gunakan ajian atau tunggu kilau kulitnya padam.';
+  }
+  if (w.fajar <= 0 && w.lesung.some((l) => l.cd <= 0 && Math.abs(l.x - w.p.x) < 460) && w.foes.some((f) => (f.kind === 'jin' || f.kind === 'bandung') && f.st !== 'dead')) {
+    const sasaran = bos?.kind === 'bandung' ? 'Bandung terhuyung saat fajar.' : 'Jin takut fajar.';
+    return `Tebas lesung sampai ayam berkokok. ${sasaran}`;
+  }
   if (!diminum && w.ramuan.length && w.p.hp < w.p.maxHp) return 'Lewati kendi ramuan untuk memulihkan nyawa. Hanya ada satu sebelum tiap tokoh.';
   const c = store.coba, i = c ? store.susun.indexOf(c) : -1;
-  if (c && w.foes.length && !w.foes.some((f) => f.st === 'rontek')) { if (i < 0) return `${AJIAN[c].name} belum kaubawa. Taruh lewat Jeda, lalu Ajian.`; if (w.p.energy >= AJIAN[c].cost) return `${input.device === 'touch' ? 'Sentuh kelopak yang menyala' : input.device === 'pad' ? `LB + ${'XABY'[i]}` : `<kbd>${i + 1}</kbd>`} untuk ${AJIAN[c].name}. ${AJIAN[c].hint}.`; }
-  if (w.lawan || w.foes.some((f) => f.st === 'rontek')) return ''; const t = input.device === 'touch', g = ui.ikon.bind(ui), K = (k: string) => `<kbd>${k}</kbd>`, id = w.stage.id;
-  if (w.fajar <= 0 && w.lesung.some((l) => l.cd <= 0 && Math.abs(l.x - w.p.x) < 460) && w.foes.some((f) => (f.kind === 'jin' || f.kind === 'bandung') && f.st !== 'dead')) return `Tebas lesung tiga kali sampai ayam berkokok. Jin takut fajar.`;
-  if (id === 'pasai' && w.boss && w.boss.kulit > 0 && w.boss.st !== 'dead' && w.p.keris !== 'rencong') return w.keris.includes('rencong') ? `Kulitnya kebal. ${t ? g('ganti') : K('Q')} ke Rencong Pasai, bilahnya menembus.` : 'Kulitnya kebal. Tunggu ilmunya padam, atau pecahkan dengan Brajamusti.';
+  if (c && w.foes.length && !w.foes.some((f) => f.st === 'rontek')) { if (i < 0) return `${AJIAN[c].name} belum kaubawa. Taruh lewat Jeda, lalu Ajian.`; if (w.p.energy >= AJIAN[c].cost) return `${tombolAjian(i)} untuk ${AJIAN[c].name}. ${AJIAN[c].hint}.`; }
+  if (w.lawan || w.foes.some((f) => f.st === 'rontek')) return '';
   if (id === 'demak' && w.meriam.some((m) => m.cd <= 0 && m.sumbu <= 0 && Math.abs(m.x - w.p.x) < 420) && w.foes.some((f) => f.st !== 'dead')) return 'Tebas meriam dua kali. Pelurunya menyapu ke arah hadapmu.';
-  if (id === 'demak' && w.enc <= 1 && w.foes.some((f) => f.kind === 'bedil' && f.st !== 'dead')) return `Peluru bedil lurus: ${t ? 'tarik tuas ke bawah' : K('S')} untuk merunduk, atau lompati.`;
-  if (id !== 'mataram') return w.keris.length > 1 && w.enc === 0 && w.p.x > 700 && !w.arena ? `${t ? g('ganti') : K('Q')} menukar pusaka` : '';
-  if (w.enc > 1) return ''; if (!w.arena) return w.enc > 0 ? '' : w.p.x < 380 ? `${t ? 'Geser tuas' : `${K('A')} ${K('D')}`} untuk berjalan, ${t ? g('lompat') : input.device === 'pad' ? K('A') : K('Spasi')} melompat` : `${t ? 'Tarik tuas ke bawah' : K('S')} untuk menunduk, ${t ? g('hindar') : K('L')} berguling`;
-  if (w.enc === 0) return w.wave <= 0 ? `${t ? g('serang') : K('J')} menebas. Tekan beruntun sampai empat kali.` : `${t ? g('hindar') : K('L')} tepat sebelum kena: dunia melambat, kau tidak.`;
-  return w.wave <= 0 ? `Tenaga terisi dari tebasan. ${t ? 'Sentuh kelopak api' : K('1')} untuk Segara Geni.` : `${t ? `Tuas ke atas, lalu ${g('serang')}` : input.device === 'pad' ? 'Atas + X' : K('H')} mengangkat musuh ke udara.`;
+  if (id === 'demak' && w.enc <= 1 && w.foes.some((f) => f.kind === 'bedil' && f.st !== 'dead')) return `Peluru bedil lurus. ${bawah} untuk merunduk, atau lompati peluru.`;
+  if (id !== 'mataram') return w.keris.length > 1 && w.enc === 0 && w.p.x > 700 && !w.arena ? `${ganti} menukar pusaka` : '';
+  if (w.enc > 1) return '';
+  if (!w.arena) {
+    if (w.enc > 0) return '';
+    if (w.p.x < 380) {
+      const jalan = sentuh ? 'Geser tuas' : pad ? 'Stik kiri' : `${K('A')} ${K('D')}`;
+      return `${jalan} untuk berjalan, ${sentuh ? g('lompat') : K(pad ? 'A' : 'Spasi')} melompat`;
+    }
+    return `${bawah} untuk menunduk, ${hindar} berguling`;
+  }
+  if (w.enc === 0) return w.wave <= 0 ? `${serang} menebas. Tekan beruntun sampai empat kali.` : `${hindar} tepat sebelum kena untuk memperlambat lawan.`;
+  if (w.wave <= 0) {
+    const api = input.susun.indexOf(1);
+    return `Tenaga terisi dari tebasan. ${api < 0 ? 'Kelopak menyala saat ajian siap.' : `${tombolAjian(api)} untuk Segara Geni.`}`;
+  }
+  return `${sentuh ? `Tuas ke atas, lalu ${serang}` : pad ? 'Atas + X' : K('H')} mengangkat musuh ke udara.`;
 }
 
 input.onPause = () => { if (mode === 'play' && !w.over) { go('pause'); ui.set('jeda'); } else if (mode === 'talk') host.skip(); else if (ui.top === 'peti') ui.terusPeti(); else if (ui.top === 'penobatan') ui.terusNobat(); else if (ui.back()) { /* kembali satu layar */ } else if (mode === 'pause') go('play'); };

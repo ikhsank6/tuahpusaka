@@ -96,6 +96,7 @@ export function bulan(c: C2, x: number, y: number, u: number, t: number, warna: 
   if (penuh) glow(c, 0, 0, 150, warna, 0.42 + Math.sin(t * 22) * 0.08); c.restore();
 }
 
+const kilatKecil = new Path2D('M4,-44 L-10,-8 L6,-4 L-8,34');
 /** Lambang yang terkumpul selama rapalan ajian kelima dan seterusnya. */
 export function rapalan(c: C2, id: AjianId, u: number, t: number) {
   const warna = AJIAN[id].color, k = easeOut(u); c.lineJoin = 'round';
@@ -118,6 +119,10 @@ export function rapalan(c: C2, id: AjianId, u: number, t: number) {
     for (const d of [-1, 1]) for (let i = 0; i < 3; i++) glow(c, d * (70 + i * 38), 96, 30 + Math.sin(t * 14 + i) * 5, warna, 0.6 * unit(u * 3 - i * 0.3));
   } // tombak bala yang bangkit dari tanah, mengapit badan
   else if (id === 16) { c.save(); c.translate(0, 26 + 20 * k); c.scale(0.14 + 0.2 * k, 0.14 + 0.2 * k); genta(c, Math.sin(t * 26) * 0.2 * k); c.restore(); c.strokeStyle = '#fff2c0'; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const v = (u * 2.4 + i / 3) % 1; c.save(); c.globalAlpha *= 1 - v; c.lineWidth = 6 * (1 - v) + 1; for (const m of [0, Math.PI]) { c.beginPath(); c.arc(0, 0, 40 + v * 70, m - 0.7, m + 0.7); c.stroke(); } c.restore(); } } // genta kecil bergetar di ujung pusaka
+  else if (id === 17) for (let i = 0; i < 9; i++) { // kilat-kilat kecil berkumpul ke ujung pusaka
+    c.save(); c.rotate(i * TAU / 9 + t * 2.4 + Math.floor(t * 20) % 2 * 0.12); c.translate(0, -(128 - 74 * k + (i % 3) * 18)); c.scale(0.5 + 0.35 * k, 0.5 + 0.35 * k);
+    c.strokeStyle = INK; c.lineWidth = 11; c.stroke(kilatKecil); c.strokeStyle = warna; c.lineWidth = 6; c.stroke(kilatKecil); c.strokeStyle = '#fffdf2'; c.lineWidth = 2; c.stroke(kilatKecil); c.restore();
+  }
   else if (id === 14) for (let i = 0; i < 6; i++) { // lempeng baja merapat ke badan
     const a = i * TAU / 6 + (1 - k) * 2.4; c.save(); c.translate(Math.cos(a) * (46 + 96 * (1 - k)), Math.sin(a) * (64 + 96 * (1 - k))); c.rotate(a * (1 - k)); lempeng(c, 24, warna); c.restore();
   }
