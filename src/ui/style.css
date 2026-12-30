@@ -106,13 +106,13 @@ button.lempir:hover, .lempir:focus-visible, .lempir:has(input[type=radio]:checke
   gap: 4px;
   min-height: clamp(44px, calc(var(--lh) * 8), 62px);
   margin: 0;
-  padding: 3px 7px;
+  padding: 3px 5px;
   transform: none;
 }
 #pilih .babak:has(:checked) { box-shadow: inset 0 0 0 3px var(--soga); }
-#pilih .babak .jawa { flex: none; font-size: clamp(16px, calc(var(--lw) * 2), 26px); line-height: 1.15; white-space: nowrap; }
+#pilih .babak .jawa { flex: none; font-size: clamp(15px, calc(var(--lw) * 1.65), 26px); line-height: 1.15; white-space: nowrap; }
 #pilih .babak > span:nth-of-type(2) { min-width: 0; }
-#pilih .babak b { display: block; font: 400 clamp(13px, calc(var(--lw) * 1.6), 20px)/1.1 var(--judul); overflow-wrap: break-word; }
+#pilih .babak b { display: block; font: 400 clamp(13px, calc(var(--lw) * 1.4), 20px)/1.1 var(--judul); overflow-wrap: break-word; }
 #pilih .babak small, #pilih .babak em { display: none; }
 #pilih .babak:has(:disabled) { cursor: not-allowed; background-color: #8d6d3d; }
 #pilih .babak:has(:disabled) :is(b, .jawa) { color: #1a1016; opacity: .82; }
