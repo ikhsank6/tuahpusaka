@@ -3,6 +3,8 @@ import type { Ev, World } from '../game/world.ts';
 
 export interface Volumes { music: number; sfx: number; voice: number }
 interface Manifest { files: string[] }
+const BUKA = ['intro', 'lirih', 'tap', 'dash'];
+const LAGA = ['tarung', 'bos', 'warn', 'jump', 'land', 'guling', 'swap', 'slash1', 'slash2', 'heavy', 'thrust', 'hit1', 'hit2', 'hurt', 'block', 'dodge', 'gong', 'revive', 'kill'];
 /** nama dasar -> [volume, variasi nada, jeda minimum antar bunyi (dtk)] */
 const SFX: Record<string, [number, number, number]> = {
   warn: [0.45, 0, 0.25], land: [0.54, 0.1, 0.085], jump: [0.66, 0.09, 0.05], guling: [0.64, 0.1, 0.08], swap: [0.55, 0.05, 0.1],
@@ -16,6 +18,7 @@ export class Sound {
   private ctx: AudioContext | null = null; private bus: Record<keyof Volumes, GainNode> | null = null; private master!: GainNode; private buf = new Map<string, AudioBuffer>(); private last = new Map<string, number>();
   private music: { name: string; src: AudioBufferSourceNode; g: GainNode } | null = null; private amb: { name: string; src: AudioBufferSourceNode; g: GainNode } | null = null; private speech: AudioBufferSourceNode | null = null; private wantMusic = ''; private wantAmb = '';
   vol: Volumes = { music: 0.55, sfx: 0.8, voice: 1 }; muted = false; have = new Set<string>(); private an: AnalyserNode | null = null; private wave = new Uint8Array(256);
+  private berkas = new Set<string>(); private basis = ''; private dekoder?: OfflineAudioContext; private disiapkan = new Map<string, Promise<void>>();
 
   async load(base: string, onProgress: (done: number, all: number) => void) {
     if (typeof OfflineAudioContext === 'undefined') return;
@@ -26,20 +29,35 @@ export class Sound {
       list = ((await r.json()) as Manifest).files;
       if (!Array.isArray(list) || !list.length) return;
     } catch { return; }
-    // Dekode saat memuat, terlepas dari kapan ketukan pertama membuka keluaran audio.
-    const decoder = new OfflineAudioContext(1, 1, 44100);
-    let n = 0; onProgress(0, list.length);
-    await Promise.all(list.map(async (f) => {
-      try {
-        const r = await fetch(`${base}audio/${f}.mp3`);
-        if (!r.ok) return;
-        this.buf.set(f, await decoder.decodeAudioData(await r.arrayBuffer()));
-        this.have.add(f);
-      } catch { /* satu berkas rusak tidak menghentikan pemuatan yang lain */ }
-      finally { onProgress(++n, list.length); }
+    this.berkas = new Set(list);
+    this.basis = `${base}audio/`;
+    this.dekoder = new OfflineAudioContext(1, 1, 44100);
+    const awal = BUKA.filter(n => this.berkas.has(n));
+    let selesai = 0;
+    onProgress(0, awal.length);
+    await Promise.all(awal.map(async n => {
+      await this.ambil(n);
+      onProgress(++selesai, awal.length);
     }));
-    this.playMusic(this.wantMusic);
-    this.ambience(this.wantAmb);
+  }
+  private ambil(nama: string): Promise<void> | undefined {
+    if (!this.berkas.has(nama) || this.buf.has(nama)) return;
+    let tugas = this.disiapkan.get(nama);
+    if (!tugas) {
+      const dekoder = this.dekoder!;
+      tugas = fetch(`${this.basis}${nama}.mp3`).then(async r => {
+        if (!r.ok) return;
+        this.buf.set(nama, await dekoder.decodeAudioData(await r.arrayBuffer()));
+        this.have.add(nama);
+        if (this.wantMusic === nama) this.playMusic(nama);
+        if (this.wantAmb === nama) this.ambience(nama);
+      }).catch(() => { /* Berkas yang rusak dilewati. */ });
+      this.disiapkan.set(nama, tugas);
+    }
+    return tugas;
+  }
+  siapkanLaga(...ajian: number[]) {
+    for (const nama of [...LAGA, ...ajian.map(n => `tarik${n}`)]) void this.ambil(nama);
   }
   /** Jika autoplay dibatasi, ketukan atau tombol pertama melanjutkan konteks yang sama. */
   async unlock() {
@@ -62,13 +80,22 @@ export class Sound {
   sleep(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
 
   sfx(name: string, x = 0, gain = 1, laju = 1) {
-    const { ctx: c, bus } = this, b = this.buf.get(name); if (!c || !bus || !b) return; const [v, det, gap] = SFX[name] ?? [0.7, 0, 0.03], t = c.currentTime; if (t - (this.last.get(name) ?? -9) < gap) return; this.last.set(name, t);
+    const { ctx: c, bus } = this, b = this.buf.get(name);
+    if (!b) {
+      const saat = performance.now();
+      void this.ambil(name)?.then(() => {
+        if (this.buf.has(name) && performance.now() - saat < 120) this.sfx(name, x, gain, laju);
+      });
+      return;
+    }
+    if (!c || !bus) return; const [v, det, gap] = SFX[name] ?? [0.7, 0, 0.03], t = c.currentTime; if (t - (this.last.get(name) ?? -9) < gap) return; this.last.set(name, t);
     const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = b; s.playbackRate.value = laju * (1 + (Math.random() * 2 - 1) * det); g.gain.value = v * gain; p.pan.value = Math.max(-0.8, Math.min(0.8, x)); s.connect(g).connect(p).connect(bus.sfx); s.start();
   }
   private track(name: string, to: GainNode, vol: number, fade: number, loop = true) { const c = this.ctx!, src = c.createBufferSource(), g = c.createGain(); src.buffer = this.buf.get(name)!; src.loop = loop; g.gain.value = 0; g.gain.setTargetAtTime(vol, c.currentTime, fade); src.connect(g).connect(to); src.start(); return { name, src, g }; }
   private stop(o: { src: AudioBufferSourceNode; g: GainNode } | null, fade: number) { if (!o || !this.ctx) return; const t = this.ctx.currentTime; o.g.gain.setTargetAtTime(0, t, fade); o.src.stop(t + fade * 6); }
   playMusic(name: string) {
     this.wantMusic = name;
+    void this.ambil(name);
     if (!this.ctx || !this.bus || this.music?.name === name) return;
     this.stop(this.music, 0.5);
     const opening = name === 'intro';
@@ -83,7 +110,7 @@ export class Sound {
       };
     }
   }
-  ambience(name: string) { this.wantAmb = name; if (!this.ctx || !this.bus || this.amb?.name === name) return; this.stop(this.amb, 0.5); this.amb = this.buf.has(name) ? this.track(name, this.bus.sfx, 0.5, 0.8) : null; }
+  ambience(name: string) { this.wantAmb = name; void this.ambil(name); if (!this.ctx || !this.bus || this.amb?.name === name) return; this.stop(this.amb, 0.5); this.amb = this.buf.has(name) ? this.track(name, this.bus.sfx, 0.5, 0.8) : null; }
   // Suara tokoh. Lamanya diketahui dari daftar, berkasnya baru diambil saat akan dipakai, jadi pembuka tetap cepat dan memori ponsel aman.
   private lama: Record<string, number> = {}; private akar = ''; private rekaman = new Map<string, Promise<AudioBuffer | null>>(); private giliran = 0;
   async daftarSuara(base: string) { try { const r = await fetch(`${base}audio/suara/daftar.json`); if (r.ok) { this.lama = (await r.json()) as Record<string, number>; this.akar = `${base}audio/suara/`; } } catch { /* tanpa rekaman, percakapan tetap terbaca */ } }

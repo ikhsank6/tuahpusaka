@@ -92,6 +92,36 @@ test('Siliwangi lenyap lalu muncul di belakang pemain, Penangsang diikuti kembar
   const d = duel('sutawijaya', 'dasa'); d.w.p.inv = 1e9; jalan(d.w, 0.8); assert.ok(d.e.dasa > 0); const t0 = d.e.t; d.e.st = 'stun'; d.e.t = 0; d.w.step(DT, idleCmd()); assert.ok(d.e.t > DT * 1.3, `${t0}`);
 });
 
+test('sapuan Plered memberi tanda dan membuka celah ketika berhasil dihindari', () => {
+  const diam = duel('sutawijaya', 'dasa', 160);
+  const hindar = duel('sutawijaya', 'dasa', 160);
+  for (const { w, e } of [diam, hindar]) {
+    e.phase = 2;
+    w.p.inv = 0;
+    assert.ok(jalan(w, 1.03).some(ev => ev.type === 'warn'));
+    assert.equal(e.act, 'balasPlered');
+    assert.equal(w.taken, 0);
+  }
+  const { w, e } = hindar, hp = e.hp;
+  w.strikeFoe(e, 20, 1, pukul);
+  assert.equal(e.hp, hp);
+  w.p.vx = 0;
+  jalan(diam.w, 0.85);
+  assert.ok(diam.w.taken > 0);
+
+  let berguling = false;
+  for (let i = 0; i < 240 && e.st !== 'rest'; i++) {
+    const dash: boolean = !berguling && e.t > 0.53 && e.st === 'wind';
+    berguling ||= dash;
+    w.step(DT, { ...idleCmd(), dash, mx: dash ? 1 : 0 });
+  }
+  assert.equal(w.taken, 0);
+  assert.equal(e.st, 'rest');
+  assert.equal(e.count, 0);
+  w.strikeFoe(e, 20, 1, pukul);
+  assert.ok(e.hp < hp);
+});
+
 test('ajian baru mengisi kelopak yang kosong; bila penuh, pemain yang memilih', () => {
   const punya = new Set<AjianId>([1]); let s = tempati(SUSUN_AWAL, punya, 2)!; punya.add(2); s = tempati(s, punya, 5)!; punya.add(5); assert.deepEqual(s.filter((q) => punya.has(q)), [1, 2, 5]);
   s = tempati(s, punya, 7)!; punya.add(7); assert.deepEqual(new Set(s), new Set([1, 2, 5, 7])); assert.equal(tempati(s, punya, 6), null);

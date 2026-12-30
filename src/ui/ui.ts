@@ -5,10 +5,10 @@ import type { Volumes } from '../core/audio.ts';
 import { arah, bisaPenuh, layar, layarPenuh, penuh } from '../core/layar.ts';
 import { TAU, clamp, damp } from '../core/math.ts';
 import { bingkaiWajah } from './bingkai.ts';
-import { AJIAN, DIKENAKAN, GELAR, HADIAH, HEROES, SEMUA_AJIAN, PACU, PENJAGA, PUSAKA, RAMUAN, TOKOH, genggaman, kenaikan, type AjianId, type Bos } from '../game/data.ts';
+import { AJIAN, BAJUL, DIKENAKAN, GELAR, HADIAH, HEROES, SEMUA_AJIAN, PACU, PENJAGA, PUSAKA, RAMUAN, TOKOH, genggaman, kenaikan, type AjianId, type Bos } from '../game/data.ts';
 import { KITAB, SPEAKER, entry, type Entry, type Line, type Who } from '../game/lore.ts';
 import { STAGES, URUT, ajianBabak, type StageId } from '../game/stages.ts';
-import type { World } from '../game/world.ts';
+import { JEDA_HINDAR, type SebabAjian, type World } from '../game/world.ts';
 import { Actor, CHARS, drawPortrait, type Busana, type CharId, type HeroId, type Look } from '../gfx/characters.ts';
 import { bertangkai, type PusakaId } from '../gfx/keris.ts';
 import { gambarKitab } from './gambarKitab.ts';
@@ -105,7 +105,8 @@ export class UI {
   }
   /** Menu tidak pernah digulir: isi yang masih kebesaran di layar kecil dikecilkan sampai utuh dalam satu layar. */
   private muat() {
-    const f = this.top && this.s[this.top], isi = f && f.querySelector<HTMLElement>('.dalam, .kiri, .kanan, .hasil, .rincianPeti, .cakep'); if (!f || !isi) return; const g = getComputedStyle(f), ruang = f.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom) - (this.top === 'pilih' ? 16 : 0);
+    if (this.top === 'pilih') return;
+    const f = this.top && this.s[this.top], isi = f && f.querySelector<HTMLElement>('.dalam, .kiri, .hasil, .rincianPeti, .cakep'); if (!f || !isi) return; const g = getComputedStyle(f), ruang = f.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom);
     const cukup = (z: number) => { isi.style.zoom = z === 1 ? '' : z.toFixed(3); const r = isi.getBoundingClientRect(); return (layar.putar ? r.width : r.height) <= ruang + 1; };
     if (!cukup(1)) { let muat = 0.6, lebih = 1; for (let i = 0; i < 6; i++) { const z = (muat + lebih) / 2; if (cukup(z)) muat = z; else lebih = z; } cukup(muat); } if (this.top === 'akhir') this.gantung();
   }
@@ -225,7 +226,7 @@ export class UI {
       </div>
       <div class="sisiLawan">
         ${KOMBO}
-        <div class="kawung">${[1, 2, 3, 4].map((n) => `<button tabindex="-1" data-n="${n}"><canvas width="128" height="128"></canvas><span class="jedaAji gores" aria-hidden="true" hidden></span></button>`).join('')}${[1, 2, 3, 4].map((n) => `<b class="gores">${n}</b>`).join('')}</div>
+        <div class="kawung">${[1, 2, 3, 4].map((n) => `<button tabindex="-1" data-n="${n}"><canvas width="128" height="128"></canvas><span class="jedaAji gores" aria-hidden="true" hidden></span></button>`).join('')}${[1, 2, 3, 4].map((n) => `<b class="gores">${n}</b>`).join('')}<p class="umpanAjian" role="status"></p></div>
       </div>
     </div><div class="pusaka"></div>${MAJU}<div class="petunjuk" hidden></div><div class="kabar gores" aria-live="polite"></div>`;
     const pacu = el('button', 'pacu', `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42 Q8 30 21 22 L12 26 5 23 Q9 11 23 9 L21 3 30 8 36 4 35 13 43 25 38 30 29 26 Q23 30 36 42Z" fill="currentColor" stroke="#241426" stroke-width="2"/><path d="M12 19 Q19 12 24 14 M29 15 L34 17 M30 25 L39 20 M12 38 Q16 31 22 30" stroke="#241426" stroke-linecap="round" stroke-width="2.5"/></svg><b class="gores">5</b>`);
@@ -237,12 +238,42 @@ export class UI {
     });
     this.q('.kendaliAtas').prepend(pacu);
     this.ukuran.observe(this.q('.catatan .bentang'));
-    this.face = this.q('.diri canvas'); this.aji = [...this.hud.querySelectorAll<HTMLButtonElement>('.kawung button')]; this.aji.forEach((b, i) => { b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.input.press(`a${(i + 1) as 1 | 2 | 3 | 4}`); }); });
+    this.face = this.q('.diri canvas'); this.aji = [...this.hud.querySelectorAll<HTMLButtonElement>('.kawung button')]; this.aji.forEach((b, i) => { b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!this.input.live || b.disabled) return;
+      const a = `a${(i + 1) as 1 | 2 | 3 | 4}` as const;
+      this.input.press(a); this.input.release(a);
+    }); });
     for (const id of ['lurus', 'gada', 'gandring', 'candrasa', 'trisula', 'rencong', 'palapa', 'kujang', 'kaboa', 'sabdawesi', 'cakra', 'nagasasra', 'bende', 'kober', 'plered', 'pecut'] as PusakaId[]) { const c = el('canvas'); c.width = 380; c.height = 152; pusakaIcon(c, id); this.pus.set(id, c); this.q('.pusaka').append(c); } this.touch();
   }
   private touch() {
-    const T = this.sentuh; T.innerHTML = '<div class="tuas"><i></i></div>' + ([['serang', 'Serang'], ['lompat', 'Lompat'], ['hindar', 'Berguling'], ['ganti', 'Ganti pusaka']] as const).map(([c, n]) => `<button class="${c}" tabindex="-1" aria-label="${n}"><canvas width="184" height="184"></canvas></button>`).join('');
-    for (const [c, a] of [['serang', 'attack'], ['lompat', 'jump'], ['hindar', 'dash'], ['ganti', 'swap']] as const) { const b = this.q<HTMLElement>(`.${c}`, T); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); this.input.press(a); }); for (const n of ['pointerup', 'pointercancel'] as const) b.addEventListener(n, () => this.input.release(a)); }
+    const T = this.sentuh;
+    T.innerHTML = '<div class="tuas"><i></i></div>';
+    for (const [c, a, nama, teks] of [
+      ['serang', 'attack', 'Serang', 'Serang'], ['lompat', 'jump', 'Lompat', 'Lompat'],
+      ['hindar', 'dash', 'Berguling', 'Hindar'], ['ganti', 'swap', 'Ganti pusaka', 'Pusaka'],
+    ] as const) {
+      const b = el('button', c, `<canvas width="184" height="184"></canvas><span aria-hidden="true">${teks}</span>`);
+      b.tabIndex = -1;
+      b.setAttribute('aria-label', nama);
+      T.append(b);
+      let id = -1;
+      b.addEventListener('pointerdown', e => {
+        if (!this.input.live || id !== -1) return;
+        e.preventDefault();
+        id = e.pointerId;
+        b.setPointerCapture(id);
+        b.classList.add('ditekan');
+        this.input.press(a);
+      });
+      const lepas = (e: PointerEvent) => {
+        if (e.pointerId !== id) return;
+        id = -1;
+        b.classList.remove('ditekan');
+        this.input.release(a);
+      };
+      for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(n, lepas);
+    }
     const z = this.q<HTMLElement>('.tuas', T), k = z.firstElementChild as HTMLElement; let id = -1;
     const mv = (e: PointerEvent) => {
       const r = k.getBoundingClientRect(), jari = r.width * .41;
@@ -250,7 +281,7 @@ export class UI {
       const m = Math.max(1, Math.hypot(x, y)); x /= m; y /= m;
       k.style.setProperty('--x', `${x * r.width * .28}px`); k.style.setProperty('--y', `${y * r.width * .28}px`); this.input.stick(x, y);
     };
-    z.addEventListener('pointerdown', (e) => { if (id >= 0) return; e.preventDefault(); id = e.pointerId; z.setPointerCapture(id); mv(e); }); z.addEventListener('pointermove', (e) => { if (e.pointerId === id) mv(e); }); for (const n of ['pointerup', 'pointercancel'] as const) z.addEventListener(n, (e) => { if (e.pointerId !== id) return; id = -1; k.style.setProperty('--x', '0px'); k.style.setProperty('--y', '0px'); this.input.stick(0, 0); });
+    z.addEventListener('pointerdown', (e) => { if (!this.input.live || id >= 0) return; e.preventDefault(); id = e.pointerId; z.setPointerCapture(id); mv(e); }); z.addEventListener('pointermove', (e) => { if (e.pointerId === id) mv(e); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) z.addEventListener(n, (e) => { if (e.pointerId !== id) return; id = -1; k.style.setProperty('--x', '0px'); k.style.setProperty('--y', '0px'); this.input.stick(0, 0); });
   }
   private records() {
     const h = this.host, r = this.s.pilih; for (const st of Object.values(STAGES)) {
@@ -420,7 +451,13 @@ export class UI {
   }
 
   // ───────────── HUD
-  play(on: boolean, tenang = false) { this.hud.hidden = !on; this.sentuh.classList.toggle('diam', tenang); this.sentuh.hidden = !(on && this.input.device === 'touch'); document.body.classList.toggle('pakai-sentuh', this.input.device === 'touch'); }
+  play(on: boolean, tenang = false) {
+    this.hud.hidden = !on;
+    this.sentuh.classList.toggle('diam', tenang);
+    this.sentuh.hidden = !(on && this.input.device === 'touch');
+    document.body.classList.toggle('pakai-sentuh', this.input.device === 'touch');
+    if (!on || tenang) this.hapusUmpanAjian();
+  }
   layout(x: number, y: number, w: number, h: number) {
     const batas = { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` };
     Object.assign(this.hud.style, batas); Object.assign(this.sentuh.style, batas);
@@ -429,7 +466,22 @@ export class UI {
   }
   private put(k: string, v: string, fn: (v: string) => void) { if (this.memo[k] !== v) { this.memo[k] = v; fn(v); } }
   news(a: string, b = '', jawa = '') { const k = this.q<HTMLElement>('.kabar'); k.classList.remove('masuk'); void k.offsetWidth; k.innerHTML = `<div class="plat">${jawa ? TEMBUS : ''}${jawa ? `<span class="jawa" aria-hidden="true">${jawa}</span>` : ''}${a}${b ? `<small>${b}</small>` : ''}</div>`; k.classList.add('masuk'); k.onanimationend = (ev) => { if (ev.target === k) k.classList.remove('masuk'); }; this.kabarSampai = performance.now() + (b ? 1700 : 1000); }
-  reset() { this.memo = {}; this.lag = this.bossLag = 1; this.calm = 0; this.lawanTampil = ''; this.q<HTMLElement>('.tanding').hidden = true; this.q('.kabar').classList.remove('masuk'); this.q('.kabar').innerHTML = ''; this.kabarSampai = 0; this.hapusCatatan(); this.tombol(); }
+  reset() { this.memo = {}; this.lag = this.bossLag = 1; this.calm = 0; this.lawanTampil = ''; this.q<HTMLElement>('.tanding').hidden = true; this.q('.kabar').classList.remove('masuk'); this.q('.kabar').innerHTML = ''; this.kabarSampai = 0; this.hapusUmpanAjian(); this.hapusCatatan(); this.tombol(); }
+
+  private umpanAjianT = 0;
+  gagalAjian(sebab: SebabAjian) {
+    const teks = {
+      tenaga: 'Tenaga kurang', jeda: 'Ajian belum siap',
+      tanah: 'Rapal setelah mendarat', sibuk: 'Tunggu gerakan selesai',
+    }[sebab];
+    const e = this.q('.umpanAjian');
+    if (e.textContent !== teks) e.textContent = teks;
+    this.umpanAjianT = 1.45;
+  }
+  hapusUmpanAjian() {
+    this.umpanAjianT = 0;
+    this.q('.umpanAjian').textContent = '';
+  }
 
   update(w: World, dt: number, hint: string, go: boolean, jurus = false) {
     if ((this.input.device === 'touch') !== document.body.classList.contains('pakai-sentuh')) this.play(true);
@@ -443,14 +495,27 @@ export class UI {
       const ikon = this.q<HTMLElement>('.pancer', me);
       ikon.dataset.sisa = v; ikon.title = v === '0' ? 'Pancasona sudah terpakai' : 'Pancasona masih tersedia'; ikon.setAttribute('aria-label', ikon.title);
     });
+    if (this.umpanAjianT > 0 && (this.umpanAjianT -= dt) <= 0) this.hapusUmpanAjian();
     // jalan tenang: kelopak dan pusaka menepi supaya pemandangan terbuka
-    this.calm = w.arena || p.st !== 'free' || p.energy < this.lastEn || hint ? 0 : this.calm + dt; this.lastEn = p.energy; this.put('tn', String(this.calm > 3.5), (v) => this.hud.classList.toggle('tenang', v === 'true'));
+    this.calm = w.arena || p.st !== 'free' || p.energy < this.lastEn || hint || this.umpanAjianT ? 0 : this.calm + dt; this.lastEn = p.energy; this.put('tn', String(this.calm > 3.5), (v) => this.hud.classList.toggle('tenang', v === 'true'));
+    if (this.input.device === 'touch') {
+      const hindar = this.q<HTMLElement>('.hindar', this.sentuh);
+      const menunggu = !p.ground && !p.airDash ? 'tanah' : p.dashCd > 0 ? 'jeda' : '';
+      const penuh = 1 - p.dashCd / (p.roll ? JEDA_HINDAR.guling : JEDA_HINDAR.lesat);
+      this.put('isiHindar', (menunggu === 'tanah' ? 0 : penuh).toFixed(3), v => hindar.style.setProperty('--isiHindar', v));
+      this.put('jedaHindar', menunggu, v => {
+        hindar.classList.toggle('menunggu', !!v);
+        hindar.setAttribute('aria-label', v === 'tanah' ? 'Hindar, siap setelah mendarat' : v ? 'Hindar, sedang mengisi' : 'Hindar');
+      });
+    }
     this.aji.forEach((b, i) => {
       const id = this.input.susun[i]!, a = AJIAN[id], has = w.ajian.has(id), k = Math.min(1, p.energy / a.cost);
       const jeda = has && a.pelindung ? Math.ceil(w.jedaPelindung) : 0, on = has && k >= 1 && !jeda;
-      this.put(`a${i}`, `${id}:${has}:${jeda}`, () => {
-        b.classList.toggle('kunci', !has); b.disabled = !has || jeda > 0;
-        b.setAttribute('aria-label', jeda ? `${a.name}, siap dalam ${jeda} detik` : a.name);
+      this.put(`a${i}`, `${id}:${has}:${jeda}:${on}`, () => {
+        b.classList.toggle('kunci', !has); b.disabled = !has;
+        b.setAttribute('aria-disabled', String(!on));
+        const status = !has ? ', terkunci' : jeda ? `, siap dalam ${jeda} detik` : on ? '' : ', tenaga kurang';
+        b.setAttribute('aria-label', a.name + status);
         const hitung = this.q<HTMLElement>('.jedaAji', b); hitung.hidden = !jeda; hitung.textContent = jeda ? String(jeda) : '';
         (this.hud.querySelectorAll('.kawung b')[i] as HTMLElement).hidden = !has;
       });
@@ -470,7 +535,19 @@ export class UI {
       this.put('pacu', (berkuda ? 1 - p.t / PACU.duration : Math.min(1, p.energy / PACU.cost)).toFixed(2), v => pacu.style.setProperty('--isi', v));
     }
     this.put('ps', w.keris.join() + p.keris, () => { for (const [id, c] of this.pus) { c.hidden = !w.keris.includes(id); c.classList.toggle('aktif', id === p.keris); } this.calm = 0; this.pegang = p.keris; this.berikut = w.keris[(w.keris.indexOf(p.keris) + 1) % w.keris.length]!; this.q<HTMLElement>('.ganti', this.sentuh).hidden = w.keris.length < 2; this.tombol(); }); this.jalankanCatatan(dt);
-    const B = w.lawan, Z = w.kepung, bs = this.q<HTMLElement>('.bos'); this.put('b', B ? String(B.id) : Z ? 'kepung' : '', (v) => { bs.hidden = !v; this.q<HTMLElement>('.tanding').hidden = !B; bs.classList.toggle('waktu', !B); this.q('b', bs).textContent = B ? B.def.name : 'Bertahan sampai fajar'; const wajah = bs.querySelector('canvas')!; wajah.hidden = !B || !this.wajah(wajah, B.kind); this.bossLag = 1; }); if (B || Z) { const k = B ? Math.max(0, B.hp / B.max) : Math.max(0, Z!.sisa / Z!.penuh); this.bossLag = Math.max(k, this.bossLag - dt * 0.3); X('bh', '.isian', k, bs); X('bk', '.kilap', k, bs); X('bl', '.lag', this.bossLag, bs); }
+    const B = w.lawan, Z = w.kepung, bs = this.q<HTMLElement>('.bos');
+    this.put('b', B ? String(B.id) : Z ? 'kepung' : '', v => {
+      bs.hidden = !v;
+      this.q<HTMLElement>('.tanding').hidden = !B;
+      bs.classList.toggle('waktu', !B);
+      this.bossLag = 1;
+    });
+    this.put('bentuk', B ? `${B.kind}:${B.def.name}` : '', () => {
+      this.q('b', bs).textContent = B?.def.name ?? 'Bertahan sampai fajar';
+      const wajah = bs.querySelector('canvas')!;
+      wajah.hidden = !B || B.def === BAJUL || !this.wajah(wajah, B.kind);
+    });
+    if (B || Z) { const k = B ? Math.max(0, B.hp / B.max) : Math.max(0, Z!.sisa / Z!.penuh); this.bossLag = Math.max(k, this.bossLag - dt * 0.3); X('bh', '.isian', k, bs); X('bk', '.kilap', k, bs); X('bl', '.lag', this.bossLag, bs); }
     // VS menghentak sekali per tokoh, begitu panggung terlihat (bukan selagi ia masih bicara), lalu menetap
     if (B?.def.boss && !w.stage.endless && this.lawanTampil !== B.def.name && this.hud.style.visibility !== 'hidden') { this.lawanTampil = B.def.name; this.tanding(); }
     const km = this.q<HTMLElement>('.kombo'); this.put('k', w.combo > 1 ? String(w.combo) : '', (v) => {

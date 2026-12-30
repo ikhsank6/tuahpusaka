@@ -86,6 +86,33 @@ test('ajian penguat diri bisa dirapal di udara, yang bertumpu di tanah tidak', (
   }
 });
 
+test('percobaan merapal yang gagal memberi satu alasan sesuai keadaan pemain', () => {
+  const tenaga = lapangan();
+  tenaga.p.energy = 0;
+  const jeda = lapangan();
+  jeda.jedaPelindung = 1;
+  const udara = lapangan();
+  jalan(udara, 0.15, i => ({ jump: i === 0, jumpHeld: true }));
+  const sibuk = lapangan();
+  sibuk.p.st = 'hurt';
+  const kasus = [[tenaga, 1, 'tenaga'], [jeda, 3, 'jeda'], [udara, 1, 'tanah'], [sibuk, 1, 'sibuk']] as const;
+  for (const [w, ajian, sebab] of kasus) {
+    rapal(w, ajian, 0.24);
+    assert.deepEqual(w.events.flatMap(e => e.type === 'fizzle' ? [[e.ajian, e.sebab]] : []), [[ajian, sebab]]);
+    assert.ok(!w.events.some(e => e.type === 'cast'));
+  }
+});
+
+test('ajian tanah yang diketuk menjelang mendarat tetap masuk antrean rapalan', () => {
+  const w = lapangan();
+  w.p.ground = false;
+  w.p.y -= 35;
+  w.p.vy = 250;
+  rapal(w, 1, 0.24);
+  assert.ok(w.events.some(e => e.type === 'cast' && e.ajian === 1));
+  assert.ok(!w.events.some(e => e.type === 'fizzle'));
+});
+
 /** Tekan J tiap kali tebasan sebelumnya sudah boleh disambung. */
 const rangkai = (w: World, n: number, akhir: Partial<Cmd>) => { for (let i = 0; i < n; i++) jalan(w, 0.24, (k) => (k ? {} : { attack: true })); w.step(DT, { ...diam, ...akhir }); };
 

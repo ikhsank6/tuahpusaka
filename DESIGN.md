@@ -111,15 +111,16 @@ Pengecualiannya empat, masing-masing dengan alasan:
 - Pengumuman tidak berpapan. Yang boleh melatari hanya gunungan tembus pandang (46%). Keterbacaan dijaga garis tepi jelaga pada huruf.
 - Satu keterangan tampil di satu tempat. Wajah dan nama lawan sudah ada di panelnya, jadi pengumuman tidak mengulangnya.
 - Garis miring (jajar genjang) adalah bentuk anime yang dipakai: sel tenaga, pita nama, garis judul. Wajik dipakai untuk tingkat kesaktian dan tombol jeda.
-- Di layar sentuh, empat kelopak tersusun dua baris di bawah tombol jeda. Serang ada di kanan bawah, lompat di atasnya, berguling di kirinya, dan ganti pusaka di atas berguling. Petunjuk mengisi ruang di antara tuas dan tombol aksi. Pada lebar arena sampai 740 px, ruang potret lawan dipakai untuk namanya.
+- Di layar sentuh, empat kelopak tersusun dua baris tepat di atas tombol aksi, dengan Pacu Kuda di sebelah kirinya. Lompat dan Hindar berdampingan tepat di atas Serang. Ganti pusaka ada di kiri Serang, dengan jarak yang lebih lebar. Petunjuk mengisi ruang di antara tuas dan tombol aksi. Pada lebar arena sampai 740 px, ruang potret lawan dipakai untuk namanya.
+- Lingkar Hindar terisi selama jeda. Pesan singkat di dekat kelopak memberi alasan saat ajian gagal. Dalam pertarungan pertama di Prambanan, petunjuk mengikuti ancang-ancang lawan dan mengajak pemain membalas setelah hindaran tepat.
 - Tanda VS menempati celah di antara ujung kedua keris selama lawan bernama hidup, jadi tidak memakan tempat baru. V emas milik penjaga, S merah milik lawan. Tanpa alas dan tanpa api.
 - Periksa dengan `(await import('/tools/uji.js')).lawan('demak')`, yang membekukan layar saat VS sudah tampil.
 
 ## Tata letak menu
 
 - Layar pembuka mengikuti cara ponsel dipegang, jadi gerbangnya tampil tegak. Sesudah itu semuanya lanskap dan memenuhi layar: ponsel yang dipegang tegak diputar lewat CSS.
-- Tidak ada layar yang bisa digulir. Isi disusun supaya muat di 844 x 390; `muat()` di `src/ui/ui.ts` mengecilkan sisanya. Periksa dengan `tools/lembar.js` setiap kali isi menu berubah.
-- Tombol aksi di layar sentuh berupa gambar gerakannya, bening, tanpa tulisan. Namanya tetap ada untuk pembaca layar.
+- Tidak ada layar yang bisa digulir. Pilih Babak menyesuaikan jumlah kolom dan menyediakan tempat untuk tombol Kembali dan Mulai. `muat()` di `src/ui/ui.ts` menyesuaikan menu lainnya. Periksa dengan `tools/lembar.js` setiap kali isi menu berubah.
+- Tombol aksi di layar sentuh menampilkan gambar gerakan dan nama singkat di tepi bawah. Nama lengkap tersedia untuk pembaca layar.
 - Cerita tidak pernah menghentikan langkah. Percakapan penuh hanya terjadi di hadapan tokoh; selebihnya lewat catatan yang menutup sendiri.
 - Tombol percakapan ada di bawah ucapan, sejajar: Lewati lalu Lanjut.
 - Tulisan tombol satu atau dua kata. Tujuan lengkapnya ada di label pembaca layar.

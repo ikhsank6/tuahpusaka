@@ -273,13 +273,13 @@ export const DIALOG: Record<string, Line[]> = {
   ],
   sutaBefore: [
     { who: 'sutawijaya', text: 'Setan Kober di tanganmu. Jadi Penangsang sudah rebah dua kali.', mood: 'calm', dir: 'confident' },
-    { who: 'hero', text: 'Tinggal satu pusaka yang belum pulang. Tombak Kiai Plered.', mood: 'calm' },
+    { who: 'hero', text: 'Aku datang menjemput Tombak Kiai Plered. Perjalananku belum usai.', mood: 'calm' },
     { who: 'sutawijaya', text: 'Aku masih belia saat menghadapi adipati itu. Jangan harap aku gentar kepadamu!', mood: 'shout', dir: 'shouting' },
   ],
   sutaMid: [{ who: 'sutawijaya', text: 'Kuda betina, sungai, amarah. Aku menang karena membaca lawan. Kau sudah kubaca!', mood: 'shout', dir: 'shouting' }],
   sutaAfter: [
     { who: 'sutawijaya', text: 'Tombak ini membukakan jalan bagi Mataram. Sekarang giliranmu memanggulnya.', mood: 'hurt', dir: 'weak but proud' },
-    { who: 'hero', text: 'Semua pusaka sudah pulang, masing-masing dengan ceritanya.', mood: 'calm' },
+    { who: 'hero', text: 'Tombak Kiai Plered sudah kembali. Kini aku menuju lereng Merapi.', mood: 'calm' },
     { who: 'narator', text: 'Hutan ditebang, kerajaan berdiri, pusaka berpindah tangan. Yang tinggal adalah ceritanya, dan kini kau yang menjaganya.' },
   ],
   introMerapi: [{ who: 'narator', text: 'Lereng Merapi. Konon Mak Lampir mendirikan kerajaan gaib di sini.', dir: 'hushed' }],
