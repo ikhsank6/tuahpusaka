@@ -24,6 +24,7 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'hero', text: 'Candi untuk memaksa orang tidak perlu rampung.', mood: 'angry' },
     { who: 'bandung', text: 'Jin! Selesaikan dia dulu, baru batunya!', mood: 'shout', dir: 'shouting' },
   ],
+  bandungTanpaLesung: [{ who: 'bandung', text: 'Berhenti di situ! Tinggal satu candi lagi sebelum fajar.', mood: 'angry', dir: 'furious' }],
   bandungMid: [{ who: 'bandung', text: 'Fajar itu palsu! Bangun, kalian semua!', mood: 'shout', dir: 'shouting' }],
   bandungAfter: [
     { who: 'bandung', text: 'Sembilan ratus sembilan puluh sembilan.', mood: 'hurt', dir: 'weak, broken' },
@@ -276,6 +277,7 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'hero', text: 'Aku datang menjemput Tombak Kiai Plered. Perjalananku belum usai.', mood: 'calm' },
     { who: 'sutawijaya', text: 'Aku masih belia saat menghadapi adipati itu. Jangan harap aku gentar kepadamu!', mood: 'shout', dir: 'shouting' },
   ],
+  sutaPusakaLain: [{ who: 'sutawijaya', text: 'Jejak Penangsang membawamu ke hutan ini. Apa yang kau cari?', mood: 'calm', dir: 'confident' }],
   sutaMid: [{ who: 'sutawijaya', text: 'Kuda betina, sungai, amarah. Aku menang karena membaca lawan. Kau sudah kubaca!', mood: 'shout', dir: 'shouting' }],
   sutaAfter: [
     { who: 'sutawijaya', text: 'Tombak ini membukakan jalan bagi Mataram. Sekarang giliranmu memanggulnya.', mood: 'hurt', dir: 'weak but proud' },

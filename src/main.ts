@@ -11,7 +11,7 @@ import { Sound } from './core/audio.ts';
 import { Input } from './core/input.ts';
 import { SENTUH, kunciZoom, layar, layarPenuh, penuh, ukur } from './core/layar.ts';
 import { AJIAN, BAJUL, GELAR, HADIAH, PENJAGA, PUSAKA, SEMUA_AJIAN, SUSUN_AWAL, WARISAN, genggaman, pasang, tempati, type AjianId } from './game/data.ts';
-import { DIALOG, SORAK, SPEAKER, entry } from './game/lore.ts';
+import { DIALOG, SORAK, SPEAKER, entry, type Line } from './game/lore.ts';
 import { STAGES, URUT, ajianBabak, type StageId } from './game/stages.ts';
 import { World, type Ev, type Save } from './game/world.ts';
 import type { HeroId, Look } from './gfx/characters.ts';
@@ -38,7 +38,7 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); 
 
 const canvas = document.getElementById('scene') as HTMLCanvasElement, input = new Input(), snd = new Sound(), R = new Renderer(canvas);
 input.susun = store.susun;
-let w = new World('mataram'), mode: 'title' | 'play' | 'talk' | 'pause' | 'end' = 'title', fade = 0, acc = 0, idle = 0, overT = 0, run: Run = { time: 0, taken: 0, kills: 0, deaths: 0, combo: 0 }, queue: { id: string; i: number }[] = [], after: (() => void) | null = null, attempt = 0, baru: PusakaId | null = null, rebut: AjianId | null = null;
+let w = new World('mataram'), mode: 'title' | 'play' | 'talk' | 'pause' | 'end' = 'title', fade = 0, acc = 0, idle = 0, overT = 0, run: Run = { time: 0, taken: 0, kills: 0, deaths: 0, combo: 0 }, queue: { baris: Line; audio: string }[] = [], after: (() => void) | null = null, attempt = 0, baru: PusakaId | null = null, rebut: AjianId | null = null;
 /** Babak terakhir dalam cerita. Sesudahnya penjaga bergelar Sakti Mandraguna dan mengenakan busana raja di judul dan di gelanggang. */
 const TAMAT: StageId = 'medang', busana = () => (store.pusaka.includes('mahkota') ? 'raja' as const : undefined);
 const fresh = (): Run => ({ time: 0, taken: 0, kills: 0, deaths: 0, combo: 0 });
@@ -86,14 +86,27 @@ function simpanTitik(statistik: Run) {
 }
 
 /** Nama rekaman satu percakapan untuk penjaga yang sedang dimainkan. */
-const rekaman = (id: string) => DIALOG[id]!.map((l, i) => (l.who === 'hero' ? `${store.hero}-${id}-${i}` : `${id}-${i}`));
-function talk(id: string) { ui.hapusCatatan(); snd.hush(); snd.siapkan(...rekaman(id)); queue.push({ id, i: 0 }); if (mode !== 'talk') { go('talk'); speak(); } }
-function speak() { const q = queue[0]; if (!q) { done(); return; } const l = DIALOG[q.id]![q.i]!; ui.say(l); snd.say(l.who === 'hero' ? `${store.hero}-${q.id}-${q.i}` : `${q.id}-${q.i}`); }
-function advance() { const q = queue[0]; if (!q) return; if (!ui.typed) { ui.finish(); return; } snd.hush(); if (++q.i >= DIALOG[q.id]!.length) queue.shift(); speak(); }
+const namaRekaman = (id: string, i: number, l: Line) => l.who === 'hero' ? `${store.hero}-${id}-${i}` : `${id}-${i}`;
+const rekaman = (id: string) => DIALOG[id]!.map((l, i) => namaRekaman(id, i, l));
+function talk(id: string) {
+  const awal = id === 'bandungBefore' && !w.lesungDipukul ? 'bandungTanpaLesung'
+    : id === 'sutaBefore' && w.p.keris !== 'kober' ? 'sutaPusakaLain' : id;
+  const daftar = DIALOG[id]!.map((l, i) => {
+    const sumber = i === 0 ? awal : id, baris = i === 0 ? DIALOG[awal]![0]! : l;
+    return { baris, audio: namaRekaman(sumber, i, baris) };
+  });
+  ui.hapusCatatan();
+  snd.hush();
+  snd.siapkan(...daftar.map(q => q.audio));
+  queue.push(...daftar);
+  if (mode !== 'talk') { go('talk'); speak(); }
+}
+function speak() { const q = queue[0]; if (!q) { done(); return; } ui.say(q.baris); snd.say(q.audio); }
+function advance() { if (!queue.length) return; if (!ui.typed) { ui.finish(); return; } snd.hush(); queue.shift(); speak(); }
 function done() { if (mode !== 'talk') return; const f = after; after = null; if (f) f(); else go('play'); }
 
 /** Ucapan yang lewat sebagai catatan: narator, isi hati penjaga, atau seruan tokoh di tengah laga. */
-function narasi(id: string) { snd.siapkan(...rekaman(id)); ui.catat(...DIALOG[id]!.map((l, i) => ({ teks: l.text, judul: l.who === 'hero' ? PENJAGA[store.hero] : SPEAKER[l.who], suara: l.who === 'hero' ? `${store.hero}-${id}-${i}` : `${id}-${i}` }))); }
+function narasi(id: string) { snd.siapkan(...rekaman(id)); ui.catat(...DIALOG[id]!.map((l, i) => ({ teks: l.text, judul: l.who === 'hero' ? PENJAGA[store.hero] : SPEAKER[l.who], suara: namaRekaman(id, i, l) }))); }
 function finish() {
   run = totalRun(); const s = w.stage, m = Math.floor(run.time / 60), sec = Math.floor(run.time % 60), empu = !run.deaths && run.taken < 60 && run.combo >= 25, dekar = run.deaths <= 1 && run.taken < 180;
   const rank = empu ? 'Empu' : dekar ? 'Pendekar' : 'Murid', note = empu ? 'Tanpa rebah, nyaris tanpa luka.' : dekar ? 'Gelar Empu menunggu: tanpa rebah, luka di bawah 60, kombo 25.' : 'Gelar Pendekar menunggu: rebah paling banyak sekali, luka di bawah 180.';
@@ -133,7 +146,9 @@ function hint(): string {
 
   if (bos?.def === BAJUL && bos.st === 'cast' && bos.act === 'selam') {
     if (bos.anim === 'kneel') return `Buaya kehabisan napas. ${serang} sekarang!`;
-    if (bos.anim === 'selam') return 'Buaya menyelam. Menjauh dari lingkaran merah.';
+    if (bos.anim === 'selam') return w.marks.some(m => m.kind === 'moncong' && m.t >= 0 && m.t < m.dur)
+      ? 'Keluar dari lingkaran merah!'
+      : 'Buaya memburu dari bawah. Terus bergerak.';
   }
   if (bos?.act === 'balasPlered' && bos.st === 'wind') return `Tombak akan menyapu ke depan. ${hindar} saat tombak mendekat.`;
   if (bos?.act === 'balasPlered' && bos.st === 'rest' && !bos.count) return `Sapuan luput. ${serang} saat tombaknya turun!`;
@@ -178,11 +193,12 @@ function hint(): string {
   return `${sentuh ? `Tuas ke atas, lalu ${serang}` : pad ? 'Atas + X' : K('H')} mengangkat musuh ke udara.`;
 }
 
-input.onPause = () => { if (mode === 'play' && !w.over) { go('pause'); ui.set('jeda'); } else if (mode === 'talk') host.skip(); else if (ui.top === 'peti') ui.terusPeti(); else if (ui.top === 'penobatan') ui.terusNobat(); else if (ui.back()) { /* kembali satu layar */ } else if (mode === 'pause') go('play'); };
+function jeda() { go('pause'); ui.set('jeda'); }
+input.onPause = () => { if (mode === 'play' && w.cutin > 0) return; if (mode === 'play' && !w.over) jeda(); else if (mode === 'talk') host.skip(); else if (ui.top === 'peti') ui.terusPeti(); else if (ui.top === 'penobatan') ui.terusNobat(); else if (ui.back()) { /* kembali satu layar */ } else if (mode === 'pause') go('play'); };
 input.onMute = () => { store.settings.muted = !store.settings.muted; apply(); persist(); const b = document.querySelector<HTMLInputElement>('#atur [name=muted]'); if (b) b.checked = store.settings.muted; };
 addEventListener('pointerdown', (e) => { if (ui.beralih) return; if (e.pointerType === 'touch') { input.device = 'touch'; if (mode === 'play') ui.play(true); } void snd.unlock(); }, { capture: true }); addEventListener('keydown', () => { void snd.unlock(); });
 addEventListener('pointerup', e => { if (e.pointerType === 'touch') void snd.unlock(); });
-document.addEventListener('visibilitychange', () => { snd.sleep(document.hidden); if (document.hidden && mode === 'play') input.onPause(); });
+document.addEventListener('visibilitychange', () => { snd.sleep(document.hidden); if (document.hidden && mode === 'play' && !w.over) jeda(); });
 
 let quality = 1;
 function layout() {
@@ -206,7 +222,7 @@ function frame(now: number) {
     R.angkatTombol = input.device === 'touch' ? ui.lukis('serang') : input.device === 'pad' ? 'Atas + X' : 'H'; if (w.over === 'dead' && mode === 'play' && (overT -= dt) <= 0) fallen(); idle = w.arena || Math.abs(w.p.vx) > 40 || w.over ? 0 : idle + dt; ui.update(w, dt, hint(), idle > 2.6 || (!w.arena && w.enc > 0 && idle > 0.9), R.namaJurus);
   } else if (mode === 'title') { w.p.animT += dt; w.p.anim = 'idle'; w.p.inv = 0; }
   if (mode === 'talk') { w.p.animT += dt; for (const f of w.foes) f.animT += dt; const look: Look = { keris: w.p.keris, mood: 'calm', power: 0.4, seam: 0 }; ui.talk(dt, snd.speaking ? snd.level() : 0, look); }
-  ui.tick(dt); fade = Math.min(1, fade + dt * 1.8); if (mode !== 'pause' && mode !== 'end' && ui.top !== 'pilih' && ui.top !== 'kitab' && ui.top !== 'muat') R.frame(w, dt, mode === 'play', fade);
+  ui.tick(dt); fade = Math.min(1, fade + dt * 1.8); R.sentuh = input.device === 'touch'; if (mode !== 'pause' && mode !== 'end' && ui.top !== 'pilih' && ui.top !== 'kitab' && ui.top !== 'muat') R.frame(w, dt, mode === 'play', fade);
 }
 
 /** Pembuka: gerbang kerajaan tertutup selama memuat, terbuka ketika siap, lalu menunggu sentuhan atau tombol apa pun. */

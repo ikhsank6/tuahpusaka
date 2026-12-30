@@ -113,6 +113,20 @@ test('ajian tanah yang diketuk menjelang mendarat tetap masuk antrean rapalan', 
   assert.ok(!w.events.some(e => e.type === 'fizzle'));
 });
 
+test('tombol selama seruan pamungkas tidak mengantrekan aksi ke sesudah animasi', () => {
+  const w = lapangan();
+  w.keris.push('gada');
+  w.step(DT, { ...diam, ajian: 4, attack: true });
+  assert.ok(w.cutin > 0);
+  w.step(DT, { ...diam, swap: true, jump: true, dash: true, ajian: 1 });
+  jalan(w, 2.7);
+  assert.equal(w.p.keris, 'lurus');
+  assert.deepEqual(w.events.filter(e => e.type === 'cast').map(e => e.ajian), [4]);
+  assert.ok(!w.events.some(e => e.type === 'swap' || e.type === 'jump' || e.type === 'guling'));
+  w.step(DT, { ...diam, swap: true });
+  assert.equal(w.p.keris, 'gada');
+});
+
 /** Tekan J tiap kali tebasan sebelumnya sudah boleh disambung. */
 const rangkai = (w: World, n: number, akhir: Partial<Cmd>) => { for (let i = 0; i < n; i++) jalan(w, 0.24, (k) => (k ? {} : { attack: true })); w.step(DT, { ...diam, ...akhir }); };
 

@@ -93,7 +93,7 @@ const PLERED_BALAS = { ambang: 1.65, jangkauan: 395 } as const;
 const AURA: Partial<Record<EnemyKind, string>> = { pamor: '#ffbe48', arok: '#ff5a1c', kertajaya: '#e2364f', gajahmada: '#2fd6b4', siliwangi: '#ffe2a0', kiansantang: '#9fd86a', arga: '#8f9dff', bledheg: '#8fc4ff', penangsang: '#9a4dff', sutawijaya: '#4fc3ff', bandung: '#ff8f5e', jin: '#7fd8c8', ikemese: '#aebfd8', lampir: '#ff6f91', cengkar: '#f0915a', chola: '#ff5a5a', beraim: '#ff8fd0' };
 const over = (ax0: number, ay0: number, ax1: number, ay1: number, bx0: number, by0: number, bx1: number, by1: number) => ax0 < bx1 && ax1 > bx0 && ay0 < by1 && ay1 > by0;
 
-export interface Save { enc: number; x: number; ajian: AjianId[]; read: string[]; keris: PusakaId[]; held: PusakaId; panca: boolean }
+export interface Save { enc: number; x: number; ajian: AjianId[]; read: string[]; keris: PusakaId[]; held: PusakaId; panca: boolean; lesungDipukul?: boolean }
 
 export class World {
   stage: Stage; r: Rng; time = 0; events: Ev[] = [];
@@ -111,6 +111,7 @@ export class World {
   jedaPelindung = 0;
   checkpoint = { enc: 0, x: 120 };
   lesung: Lesung[] = []; /** sisa detik fajar palsu; 0 berarti masih malam */ fajar = 0; meriam: Meriam[] = [];
+  lesungDipukul: boolean;
 
   /** `punya`: pusaka yang sudah direbut. Tanpa satu pun, pemain memegang keris biasa. */
   constructor(id: StageId, from?: Save, seed = 7, punya: PusakaId[] = warisan(id), kuasa: AjianId[] = bekalAjian(id)) {
@@ -119,6 +120,7 @@ export class World {
     this.keris = [...(from?.keris ?? (genggam.length ? genggam : ['lurus' as const]))]; this.ajian = new Set<AjianId>([1, ...(from?.ajian ?? []), ...kuasa]);
     this.milik = new Set(punya.filter((q) => q !== 'lurus')); this.tingkat = this.milik.size; const nyawa = NYAWA + SAKTI.nyawa * this.tingkat;
     if (from) { this.enc = from.enc; this.checkpoint = { enc: from.enc, x: from.x }; this.read = new Set(from.read); this.started = true; }
+    this.lesungDipukul = from?.lesungDipukul ?? false;
     const x = from?.x ?? (this.stage.endless ? 850 : 120);
     this.p = {
       x, y: this.stage.ground(x), vx: 0, vy: 0, face: 1, ground: true, st: 'free', t: 0, hp: nyawa, maxHp: nyawa, energy: 50, keris: from?.held ?? this.keris[this.keris.length - 1]!, hits7: 0, black: false,
@@ -126,7 +128,7 @@ export class World {
     };
   }
 
-  save(): Save { return { ...this.checkpoint, ajian: [...this.ajian], read: [...this.read], keris: [...this.keris], held: this.p.keris, panca: true }; }
+  save(): Save { return { ...this.checkpoint, ajian: [...this.ajian], read: [...this.read], keris: [...this.keris], held: this.p.keris, panca: true, ...(this.lesungDipukul ? { lesungDipukul: true } : {}) }; }
   floor(x: number) { return this.stage.ground(x); }
   get bisaPacu() { return this.keris.includes(HADIAH.sutawijaya); }
   get boss() { return this.foes.find((e) => e.def.boss && e.st !== 'dead'); }
@@ -140,12 +142,12 @@ export class World {
   private ev(e: Ev) { this.events.push(e); }
 
   step(dt: number, c: Cmd) {
+    if (this.cutin > 0) { this.cutin = Math.max(0, this.cutin - dt); return; }
     const b = this.buf;
     if (c.attack) { b.attack = 0.17; b.upAttack = c.up; b.downAttack = c.down; }
     if (c.ride && this.bisaPacu) b.ride = 0.2;
     if (c.jump) b.jump = 0.13; if (c.dash) b.dash = 0.13; if (c.swap) b.swap = 0.2; if (c.ajian) { b.ajian = c.ajian; b.ajT = 0.2; }
     if (!this.started) { this.started = true; if (this.stage.intro) this.ev({ type: 'narasi', id: this.stage.intro }); }
-    if (this.cutin > 0) { this.cutin -= dt; return; }
     if (this.hitstop > 0) { this.hitstop -= dt; return; }
     const ajianHabisWaktu = b.ajT > 0 && b.ajT <= dt ? b.ajian : 0;
     b.ride -= dt; b.attack -= dt; b.jump -= dt; b.dash -= dt; b.swap -= dt; b.ajT -= dt;
@@ -288,7 +290,12 @@ export class World {
         else if (p.energy < a.cost) this.gagalAjian(id, 'tenaga');
         else {
           p.energy -= a.cost; if (c.mx) p.face = sign(c.mx); p.ajian = id; p.move = null; this.setP('cast'); this.anim(a.clip, true); p.vx = 0;
-          if (a.pamungkas) { this.cutin = 1.15; p.inv = 2.6; this.ev({ type: 'cutin', ajian: id }); }
+          if (a.pamungkas) {
+            b.attack = b.jump = b.dash = b.swap = b.ride = 0;
+            this.cutin = 1.15;
+            p.inv = 2.6;
+            this.ev({ type: 'cutin', ajian: id });
+          }
           this.ev({ type: 'cast', ajian: id, x: p.x, y: p.y });
         }
       } else if (c.up && p.ground && p.st === 'atk' && p.move && GROUND_CHAIN.includes(p.move) && !p.fired && p.t < 0.08) {
@@ -438,6 +445,7 @@ export class World {
   }
   /** Tiga hantaman membuat ayam mengira pagi: jin tercerai, tokoh yang memanggil mereka terhuyung. Gada dihitung dua. */
   private pukulLesung(l: Lesung) {
+    this.lesungDipukul = true;
     const p = this.p, y = this.floor(l.x); l.n = Math.min(LESUNG.pukul, l.n + (p.keris === 'gada' ? 2 : 1)); this.hitstop = Math.max(this.hitstop, 0.05); this.ev({ type: 'lesung', x: l.x, y: y - 50, dir: p.face });
     if (l.n < LESUNG.pukul) return;
     l.n = 0; this.fajar = LESUNG.fajar; for (const q of this.lesung) q.cd = LESUNG.fajar + LESUNG.jeda; this.ev({ type: 'fajar', x: l.x, y, on: true });

@@ -68,6 +68,7 @@ export class Renderer {
   /** waktu tiap lesung terakhir dipukul, untuk guncangannya */ private ketuk = new Map<number, number>();
   private drops = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 0.6 })); private motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), k: Math.random() * TAU }));
   opt: Options = { shake: true, flash: true }; focus: { x: number; z: number } | null = null; /** bagian lebar dunia yang tampak; kurang dari 1 di ponsel tegak */ view = 1; /** dunia naik saat bercakap, supaya tokoh tidak tertutup lembar dialog */ angkat = 0; /** tombol untuk mengangkat Buto Rontek: tulisan, atau gambar tombol sentuh */ angkatTombol: string | HTMLCanvasElement = 'H';
+  sentuh = false;
 
   constructor(out: HTMLCanvasElement) { this.c = this.cv.getContext('2d', { alpha: false })!; this.post = new Post(out); }
 
@@ -204,7 +205,20 @@ export class Renderer {
     const temu = this.angkat && !B ? w.stage.temu?.find((q) => Math.abs(q.x - p.x) < 200) : undefined; if (temu) tx = temu.x + 170; // yang diajak bicara di tengah, tidak tertutup wajah besarnya
     if (this.angkat && w.bossDone && this.siti && this.tamu) tx = Math.max(p.x, this.siti.x, this.tamu.x) - 150; // ketiganya di kiri wajah besar
     if (B) tz = 0.98; if (w.slow > 0.4) tz += 0.06; if (this.focus) { tx = this.focus.x; tz = this.focus.z; ty = -20; } ty += this.angkat;
-    const full = VW / 2 / this.cam.z, half = full * this.view; if (a && !this.focus) tx = a.x1 - a.x0 > half * 2 ? clamp(tx, a.x0 + half - 40, a.x1 - half + 40) : (a.x0 + a.x1) / 2; tx = clamp(tx, half, Math.max(half, w.stage.length - half));
+    const bingkaiSentuh = this.sentuh && live && B && !this.focus;
+    if (bingkaiSentuh) {
+      // Tuas menempati dekat kiri. Kelopak dan aksi perlu ruang lebih lebar di kanan.
+      const badan = Math.max(125, B.def.w);
+      const kiri = Math.min(p.x - 85, B.x - badan), kanan = Math.max(p.x + 85, B.x + badan);
+      const lebar = VW * this.view, ruangKiri = 0.34, ruangKanan = 0.19;
+      tz = clamp(lebar * (ruangKiri + ruangKanan) / (kanan - kiri), 0.84, tz);
+      const terlihat = lebar / tz, dari = kanan - terlihat * ruangKanan, sampai = kiri + terlihat * ruangKiri;
+      tx = dari <= sampai ? clamp(tx, dari, sampai) : (dari + sampai) / 2;
+    }
+    const full = VW / 2 / this.cam.z, half = full * this.view;
+    if (a && !this.focus && !bingkaiSentuh) tx = a.x1 - a.x0 > half * 2 ? clamp(tx, a.x0 + half - 40, a.x1 - half + 40) : (a.x0 + a.x1) / 2;
+    const luar = bingkaiSentuh ? half * 0.28 : 0;
+    tx = clamp(tx, half - luar, Math.max(half, w.stage.length - half) + luar);
     this.cam.x = damp(this.cam.x, tx, live ? 5.5 : 3, dt); this.cam.y = damp(this.cam.y, ty, 5, dt); this.cam.z = damp(this.cam.z, tz, 4, dt);
     const sh = this.opt.shake ? fx.s.amp : 0, ox = (Math.sin(this.t * 91) + Math.sin(this.t * 57)) * sh * 0.5 + (this.opt.shake ? fx.s.punchX : 0), oy = (Math.sin(this.t * 83 + 1) + Math.sin(this.t * 61)) * sh * 0.5, z = this.cam.z, S = this.scale;
     // langit & paralaks

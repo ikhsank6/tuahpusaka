@@ -32,6 +32,14 @@ test('lesung perlu jeda sebelum bisa membangunkan ayam lagi', () => {
   ayun(w); assert.equal(w.lesung[0]!.n, 0); jalan(w, LESUNG.fajar + LESUNG.jeda); assert.equal(w.fajar, 0); w.p.x = 5500; /* ayunan membawanya maju */ ayun(w); assert.equal(w.lesung[0]!.n, 1);
 });
 
+test('percobaan memukul lesung diingat sesudah melanjutkan penyimpanan', () => {
+  const w = halaman('lurus');
+  assert.equal(w.lesungDipukul, false);
+  assert.equal(new World('mataram', w.save()).lesungDipukul, false);
+  ayun(w);
+  assert.equal(new World('mataram', w.save()).lesungDipukul, true);
+});
+
 test('gada terhitung dua pada lesung', () => {
   const w = halaman('gada'); ayun(w); assert.equal(w.lesung[0]!.n, 2); const ev = ayun(w); assert.ok(ev.some((e) => e.type === 'fajar' && e.on));
 });

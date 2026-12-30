@@ -119,7 +119,7 @@ Pengecualiannya empat, masing-masing dengan alasan:
 ## Tata letak menu
 
 - Layar pembuka mengikuti cara ponsel dipegang, jadi gerbangnya tampil tegak. Sesudah itu semuanya lanskap dan memenuhi layar: ponsel yang dipegang tegak diputar lewat CSS.
-- Tidak ada layar yang bisa digulir. Pilih Babak menyesuaikan jumlah kolom dan menyediakan tempat untuk tombol Kembali dan Mulai. `muat()` di `src/ui/ui.ts` menyesuaikan menu lainnya. Periksa dengan `tools/lembar.js` setiap kali isi menu berubah.
+- Tidak ada layar yang bisa digulir. Pilih Babak menampilkan enam babak per halaman di layar ringkas. Kembali, Ajian, dan Mulai ada di bagian bawah. Di Kitab Pusaka, panel baca menyesuaikan ruang sendiri agar tombol navigasi tetap utuh. Periksa dengan `tools/lembar.js` setiap kali isi menu berubah.
 - Tombol aksi di layar sentuh menampilkan gambar gerakan dan nama singkat di tepi bawah. Nama lengkap tersedia untuk pembaca layar.
 - Cerita tidak pernah menghentikan langkah. Percakapan penuh hanya terjadi di hadapan tokoh; selebihnya lewat catatan yang menutup sendiri.
 - Tombol percakapan ada di bawah ucapan, sejajar: Lewati lalu Lanjut.
