@@ -2,7 +2,7 @@
 
 [Mainkan di GitHub Pages](https://ikhsank6.github.io/tuahpusaka/)
 
-Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Anjani, atau Jaka mendatangi lima belas bayangan masa lalu, dari Bandung Bondowoso di Prambanan, laksamana armada Chola di Sriwijaya, Ken Arok, Dandang Gendis di Daha, Tun Beraim Bapa di Samudra Pasai, Gajah Mada, Prabu Siliwangi, Raden Kian Santang, seorang raja karangan di Parangwesi, dan petir tangkapan Ki Ageng Sela sampai Sutawijaya, memulangkan pusaka mereka satu per satu, dengan Mak Lampir di Merapi sebagai yang kelima belas. Lawan terakhir menunggu di pesisir Medang Kamulan: Prabu Dewata Cengkar, raja pemakan manusia dari dongeng Aji Saka. Yang mengalahkannya bergelar Sakti Mandraguna dan mendirikan kerajaannya sendiri.
+Gim aksi 2D bergaya anime yang berjalan di peramban. Panji, Anjani, atau Jaka mendatangi enam belas bayangan masa lalu, dari Bandung Bondowoso di Prambanan, laksamana armada Chola di Sriwijaya, Prabu Jayabaya di Pamenang, Ken Arok, Dandang Gendis di Daha, Tun Beraim Bapa di Samudra Pasai, Gajah Mada, Prabu Siliwangi, Raden Kian Santang, seorang raja karangan di Parangwesi, dan petir tangkapan Ki Ageng Sela sampai Sutawijaya, memulangkan pusaka mereka satu per satu, dengan Mak Lampir di Merapi sebagai yang keenam belas. Lawan terakhir menunggu di pesisir Medang Kamulan: Prabu Dewata Cengkar, raja pemakan manusia dari dongeng Aji Saka. Yang mengalahkannya bergelar Sakti Mandraguna dan mendirikan kerajaannya sendiri.
 
 Seluruh gambar dilukis lewat kode (Canvas 2D dan WebGL), tanpa berkas gambar.
 
@@ -50,20 +50,21 @@ Permainan dimulai dengan keris biasa dan satu ajian, Segara Geni. Sisanya direbu
 |---|---|---|---|---|
 | I. Prambanan | | Bandung Bondowoso, sesudah bertemu Rara Jonggrang | Gada Prabu Baka, Balasewu | Batu candi jatuh di jalan. Pukul lesung tiga kali supaya jin mengira fajar tiba |
 | II. Tepi Musi | | Laksamana Chola, sesudah bertemu nakhoda Sriwijaya | Cakra Ratna, Telaga Batu | Ombak didayung dari tepi gelanggang, panah jatuh dari kapal |
-| III. Bara Lulumbang | Penunggu Lulumbang: Brajamusti | Ken Arok | Keris Mpu Gandring, Rengkah Gunung | Keris kutukan jatuh di jalan |
-| IV. Daha, Kediri | Gubar Baleman dan Mahisa Walungan, tanpa ajian | Dandang Gendis, sesudah bertemu seorang brahmana | Candrasa Panjalu, tanpa ajian | Tombak jatuh di jalan. Saat sang raja duduk di ujung tombaknya, lompat lalu tebas, atau pakai ajian |
-| V. Singhasari | | Panglima Ike Mese, sesudah bertemu Raden Wijaya | Trisula Sang Prabu, Bayu Bajra | Hujan panah dari armada Yuan |
-| VI. Samudra Pasai | | Tun Beraim Bapa, sesudah bertemu Sultanah Nahrasiyah | Rencong Pasai, Genta Donya | Semut raksasa menggigit berkelompok. Ilmu kebal sang pangeran hanya ditembus rencong |
-| VII. Lapangan Bubat | Bekel Bhayangkara: Lembu Sekilan | Gajah Mada, sesudah bertemu Hayam Wuruk | Tombak Emas Gajah Mada, Gelap Ngampar | Perisai surya menahan tebasan, petir menyambar di jalan |
-| VIII. Maung Sancang | Maung Tua Sancang: Aji Gineng | Prabu Siliwangi | Kujang Kembar Siliwangi, Ajian Halimun | Cakar gaib menyambar di jalan |
-| IX. Kian Santang | Jawara Godog, tanpa ajian | Raden Kian Santang | Tongkat Kaboa, Petir Siliwangi | Petir menyambar di jalan. Saat tongkatnya tertancap, lompati guncangannya |
-| X. Parangwesi | Penjaga Gerbang Aksara, tanpa ajian | Prabu Arga Wisesa | Pedang Sabdawesi, Sabda Aksara | Tombak dan petir di jalan. Saat aksara berpusar di tempatmu, lari keluar atau hindari sebelum meledak |
-| XI. Sunda Kelapa | | Kapitan Portugis, sesudah bertemu Fatahillah | Keris Nagasasra, Tameng Waja | Tebas meriam dua kali untuk menembakkannya |
-| XII. Lawang Bledheg | Jawara Sawah, tanpa ajian | Sang Bledheg, sesudah bertemu Ki Ageng Sela | Bende Kiai Becak, Bledek Sewu | Petir menyambar di sawah. Saat petirnya berbaris, berdirilah di celahnya |
-| XIII. Sungai Merah Jipang | Senapati Bengawan: Mliwis Putih | Arya Penangsang | Keris Setan Kober, Ngrogoh Sukma | Kuda menerjang di antara pertarungan |
-| XIV. Alas Mentaok | Bertahan sampai fajar | Sutawijaya | Tombak Kiai Plered, Ajian Dasendria | Tombak jatuh di jalan, lalu kepungan 42 detik |
-| XV. Kerajaan Merapi | Sura Lodra, sesudah bertemu Ki Ajar Wilis: Lebur Saketi. Tiga punggawa lama yang dibangkitkan lagi | Mak Lampir, sesudah bertemu Datuk Panglima Kumbang | Pecut Amarasuli, tanpa ajian | Punggawa dan Mak Lampir bangkit sekali, bara jatuh di jalan |
-| XVI. Medang Kamulan | Jagal Medang, tanpa ajian | Prabu Dewata Cengkar, sesudah bertemu Aji Saka | Mahkota Medang | Ombak menerjang di jalan, buaya muncul dari tanah basah |
+| III. Pamenang | Senapati Janggala, tanpa ajian | Prabu Jayabaya | Teken Jayabaya, tanpa ajian | Panah dan tombak jatuh di jalan. Sang prabu membaca arah gerakmu: kilatnya jatuh di tempat yang sedang kautuju |
+| IV. Bara Lulumbang | Penunggu Lulumbang: Brajamusti | Ken Arok | Keris Mpu Gandring, Rengkah Gunung | Keris kutukan jatuh di jalan |
+| V. Daha, Kediri | Gubar Baleman dan Mahisa Walungan, tanpa ajian | Dandang Gendis, sesudah bertemu seorang brahmana | Candrasa Panjalu, tanpa ajian | Tombak jatuh di jalan. Saat sang raja duduk di ujung tombaknya, lompat lalu tebas, atau pakai ajian |
+| VI. Singhasari | | Panglima Ike Mese, sesudah bertemu Raden Wijaya | Trisula Sang Prabu, Bayu Bajra | Hujan panah dari armada Yuan |
+| VII. Samudra Pasai | | Tun Beraim Bapa, sesudah bertemu Sultanah Nahrasiyah | Rencong Pasai, Genta Donya | Semut raksasa menggigit berkelompok. Ilmu kebal sang pangeran hanya ditembus rencong |
+| VIII. Lapangan Bubat | Bekel Bhayangkara: Lembu Sekilan | Gajah Mada, sesudah bertemu Hayam Wuruk | Tombak Emas Gajah Mada, Gelap Ngampar | Perisai surya menahan tebasan, petir menyambar di jalan |
+| IX. Maung Sancang | Maung Tua Sancang: Aji Gineng | Prabu Siliwangi | Kujang Kembar Siliwangi, Ajian Halimun | Cakar gaib menyambar di jalan |
+| X. Kian Santang | Jawara Godog, tanpa ajian | Raden Kian Santang | Tongkat Kaboa, Petir Siliwangi | Petir menyambar di jalan. Saat tongkatnya tertancap, lompati guncangannya |
+| XI. Parangwesi | Penjaga Gerbang Aksara, tanpa ajian | Prabu Arga Wisesa | Pedang Sabdawesi, Sabda Aksara | Tombak dan petir di jalan. Saat aksara berpusar di tempatmu, lari keluar atau hindari sebelum meledak |
+| XII. Sunda Kelapa | | Kapitan Portugis, sesudah bertemu Fatahillah | Keris Nagasasra, Tameng Waja | Tebas meriam dua kali untuk menembakkannya |
+| XIII. Lawang Bledheg | Jawara Sawah, tanpa ajian | Sang Bledheg, sesudah bertemu Ki Ageng Sela | Bende Kiai Becak, Bledek Sewu | Petir menyambar di sawah. Saat petirnya berbaris, berdirilah di celahnya |
+| XIV. Sungai Merah Jipang | Senapati Bengawan: Mliwis Putih | Arya Penangsang | Keris Setan Kober, Ngrogoh Sukma | Kuda menerjang di antara pertarungan |
+| XV. Alas Mentaok | Bertahan sampai fajar | Sutawijaya | Tombak Kiai Plered, Ajian Dasendria | Tombak jatuh di jalan, lalu kepungan 42 detik |
+| XVI. Kerajaan Merapi | Sura Lodra, sesudah bertemu Ki Ajar Wilis: Lebur Saketi. Tiga punggawa lama yang dibangkitkan lagi | Mak Lampir, sesudah bertemu Datuk Panglima Kumbang | Pecut Amarasuli, tanpa ajian | Punggawa dan Mak Lampir bangkit sekali, bara jatuh di jalan |
+| XVII. Medang Kamulan | Jagal Medang, tanpa ajian | Prabu Dewata Cengkar, sesudah bertemu Aji Saka | Mahkota Medang | Ombak menerjang di jalan, buaya muncul dari tanah basah |
 | Gelanggang Tanpa Akhir | Semua punggawa, bergiliran tiap lima gelombang | | | Gelombang tidak berhenti |
 
 Kelopak ajian hanya empat. Pilih isinya lewat tombol **Ajian**, dari layar jeda, pilih babak, atau layar kemenangan. Pancasona tidak memakan kelopak: ia membangkitkan penjaga sekali dalam satu percobaan.
@@ -127,6 +128,7 @@ Kesulitannya diukur dengan bot: `node tools/ukur.ts` menamatkan tiap babak berka
 Tiap halaman Kitab Pusaka di dalam gim menyebut dasar ceritanya: naskah, babad, lakon wayang, atau tradisi lisan.
 
 - Legenda Rara Jonggrang dan seribu candi tidak ada di Prasasti Siwagrha (856), yang umumnya dihubungkan dengan peresmian Prambanan. Gada Prabu Baka rekaan kami.
+- Sri Jayabhaya memerintah Panjalu sekitar 1135 sampai 1159. Prasasti Hantang (1135) memuat seruan Panjalu Jayati sesudah perang melawan Janggala, dan Kakawin Bharatayuddha digubah Mpu Sedah dan Mpu Panuluh pada masanya (1157). Ramalan Jangka Jayabaya berasal dari naskah yang ditulis berabad-abad kemudian. Teken Jayabaya, pertemuannya dengan penjaga, dan ucapannya di gim ini rekaan kami.
 - Kediri runtuh pada 1222. Menurut Pararaton, Dandang Gendis menyuruh para brahmana menyembahnya, duduk di ujung tombak, dan tampak bertangan empat serta bermata tiga; ia umum disamakan dengan Kertajaya. Gubar Baleman dan Mahisa Walungan gugur di Ganter. Candrasa Panjalu dan penyerahannya oleh brahmana karangan kami.
 - Armada Yuan tiba pada 1293, sesudah Kertanagara gugur dan Singhasari jatuh ke tangan Jayakatwang. Trisula Sang Prabu rekaan kami.
 - Sunda Kelapa direbut pada 1527. Siapa sebenarnya Fatahillah masih diperdebatkan. Hubungan Keris Nagasasra dengan Demak berasal dari tradisi dan cerita silat; bagian ketika Fatahillah meminjamkannya rekaan kami.
@@ -156,7 +158,7 @@ npm run suara                # hanya merekam baris yang berkasnya belum ada
 npm run suara -- sakaTemu-0  # merekam baris tertentu saja
 ```
 
-Semua baris sudah bersuara. Bila menambah baris baru yang belum direkam, catat namanya di `BISU` dalam `src/game/lore.ts`; ia tampil sebagai teks sampai rekamannya ada.
+Delapan baris babak Pamenang belum direkam. Bila menambah baris baru yang belum direkam, catat namanya di `BISU` dalam `src/game/lore.ts`; ia tampil sebagai teks sampai rekamannya ada.
 
 Kunci API hanya dipakai skrip itu dan tidak ikut ke dalam gim. Hapus satu berkas di `public/audio/suara/` untuk merekam ulang barisnya. Periksa ketentuan paket ElevenLabs sebelum memakai rekamannya secara komersial.
 

@@ -23,6 +23,12 @@ export const GOLD = mat('#ffd873', '#a8691f');
 export const at = (p: Pt, x: number, y: number): Pt => ({ x: p.x + x, y: p.y + y });
 export const mid = (a: Pt, b: Pt, t = 0.5): Pt => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
 
+/** Potret bahu ke atas untuk tokoh yang hanya butuh kulit dan warna kainnya. */
+export function headBust(ctx: C2, skin: Mat, cloth: Mat) {
+  cel(ctx, new Path2D('M-18,30 L-18,62 C-70,66 -110,84 -116,150 L124,150 C120,92 88,70 34,62 L32,40Z'), skin, 3, -10, -4);
+  cel(ctx, new Path2D('M-116,150 C-112,92 -74,74 -40,68 C-24,100 -8,130 2,150Z M124,150 C120,100 92,78 58,70 C50,100 40,130 34,150Z'), cloth, 3, -8, -6);
+}
+
 /** Goresan tipis di dalam bentuk: sela jari, lipatan, mata kaki. */
 function gores(ctx: C2, p: Path2D, lw: number) {
   if (isOverride()) return;

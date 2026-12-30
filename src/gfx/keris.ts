@@ -3,10 +3,10 @@ import { INK, cel, col, isOverride, limbPath, mat, poly, line } from './ink.ts';
 import { drawMahkota } from './mahkota.ts';
 
 type C2 = CanvasRenderingContext2D;
-export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'cakra' | 'rencong' | 'kaboa' | 'sabdawesi' | 'bende' | 'candrasa' | 'mahkota';
+export type PusakaId = 'lurus' | 'kujang' | 'gandring' | 'kober' | 'plered' | 'palapa' | 'pecut' | 'trisula' | 'gada' | 'nagasasra' | 'cakra' | 'rencong' | 'kaboa' | 'sabdawesi' | 'bende' | 'candrasa' | 'mahkota' | 'teken';
 
 /** Pusaka bertangkai panjang; ukuran gambar dan gerak menangnya berbeda dari bilah genggam. */
-export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa' || id === 'trisula' || id === 'kaboa';
+export const bertangkai = (id?: PusakaId | null) => id === 'plered' || id === 'palapa' || id === 'trisula' || id === 'kaboa' || id === 'teken';
 
 export const PUSAKA_LOOK = {
   // Senjata awal: keris lurus biasa, tanpa kinatah dan tanpa daya.
@@ -129,6 +129,17 @@ export function drawKaboa(ctx: C2, t: number, power = 0) {
   cel(ctx, poly([[90, -6], [100, -6.6], [100, 6.6], [90, 6]]), mat('#ffd873', '#a86a1f'), 1.4, 0, -3);
   if (isOverride()) return;
   ctx.save(); ctx.clip(KABOA_KEPALA); ctx.strokeStyle = '#2c1e14'; ctx.lineWidth = 1.4; ctx.stroke(new Path2D('M100,0 C116,-6 124,4 138,-3 C148,-8 158,-2 170,-1 M110,8 C120,2 132,10 144,5 M118,-13 C124,-7 136,-10 144,-15')); ctx.restore();
+}
+const BULAN = new Path2D('M106,-7 C116,-10 124,-16 130,-24 C132,-10 142,-6 152,-6 C156,-2 156,2 152,6 C142,6 132,10 130,24 C124,16 116,10 106,7Z');
+/** Teken Jayabaya: tongkat cendana lurus berselut emas, kepalanya bulan sabit memeluk sebutir permata. */
+export function drawTeken(ctx: C2, t: number, power = 0) {
+  halo(ctx, BULAN, '#ffe9a8', t, power);
+  const kayu = mat('#a0704a', '#4a2c1c'), emas = mat('#ffd873', '#a86a1f');
+  cel(ctx, limbPath({ x: -92, y: 0 }, { x: 108, y: 0 }, 2.8, 3.8), kayu, 1.9, 0, -2);
+  for (const x of [-90, -44, 40, 100]) cel(ctx, poly([[x - 3, -4.8], [x + 3, -5], [x + 3, 5], [x - 3, 4.8]]), emas, 1.3, 0, -2);
+  for (let i = 0; i < 2; i++) { const w = Math.sin(t * 4.1 + i * 1.6) * 3; cel(ctx, new Path2D(`M${98 - i * 4},2 C${90 - i * 6 + w},12 ${86 - i * 8 - w},20 ${78 - i * 9 + w},${28 - i * 5} C${86 - i * 8 - w},${22 - i * 5} ${94 - i * 6},12 ${103 - i * 4},3Z`), mat('#2f7a5a', '#123a2e'), 1.3, 0, -2); }
+  cel(ctx, BULAN, emas, 2, -2, -5);
+  const permata = new Path2D(); permata.arc(142, 0, 6.5, 0, TAU); cel(ctx, permata, mat('#fffbe6', '#e0b860'), 1.6, -2, -3);
 }
 /** Bende Kiai Becak: gong kecil berpencu, diikat pada gagang kayu berbalut kain. */
 export function drawBende(ctx: C2, t: number, power = 0) {
@@ -262,6 +273,7 @@ export function drawPusaka(ctx: C2, id: PusakaId, t: number, power = 0) {
   if (id === 'palapa') return drawPalapa(ctx, t, power);
   if (id === 'trisula') return drawTrisula(ctx, t, power);
   if (id === 'kaboa') return drawKaboa(ctx, t, power);
+  if (id === 'teken') return drawTeken(ctx, t, power);
   if (id === 'sabdawesi') return drawSabdawesi(ctx, t, power);
   if (id === 'candrasa') return drawCandrasa(ctx, t, power);
   if (id === 'bende') return drawBende(ctx, t, power);
@@ -313,11 +325,16 @@ export function drawBusur(ctx: C2, tarik: number) {
   ctx.strokeStyle = col('#efe4c8'); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-6, -62); ctx.lineTo(nok, 0); ctx.lineTo(-6, 62); ctx.stroke();
   for (const s of [-1, 1]) cel(ctx, new Path2D(`M2,${s * 2} C14,${s * 22} 12,${s * 44} -2,${s * 56} C-8,${s * 62} -6,${s * 68} 4,${s * 70} C-12,${s * 70} -14,${s * 60} -8,${s * 52} C4,${s * 40} 6,${s * 22} -4,${s * 6}Z`), mat('#a0522c', '#55261a'), 2, 0, -3);
   cel(ctx, limbPath({ x: 0, y: -8 }, { x: 0, y: 8 }, 4.4, 4.4), mat('#3a2a24', '#171010'), 1.8, -1, 0);
-  if (tarik > 0.05) {
-    ctx.strokeStyle = col('#8a5a34'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(nok, 0); ctx.lineTo(nok + 66, 0); ctx.stroke();
-    cel(ctx, poly([[nok + 62, -5], [nok + 78, 0], [nok + 62, 5]]), mat('#e4e6ee', '#6b7390'), 1.6, 0, -2);
-    cel(ctx, poly([[nok + 2, -1], [nok + 12, -7], [nok + 20, -1], [nok + 20, 1], [nok + 12, 7], [nok + 2, 1]]), mat('#f4f0e6', '#a8a39c'), 1.2, 0, -2);
-  }
+  drawAnakBusur(ctx, tarik);
+}
+
+/** Anak panah yang terpasang di tali; dipisah supaya bisa digambar lagi di atas tangan pemegang busur. */
+export function drawAnakBusur(ctx: C2, tarik: number) {
+  if (tarik <= 0.05) return;
+  const nok = -4 - tarik * 46;
+  ctx.strokeStyle = col('#8a5a34'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(nok, 0); ctx.lineTo(nok + 66, 0); ctx.stroke();
+  cel(ctx, poly([[nok + 62, -5], [nok + 78, 0], [nok + 62, 5]]), mat('#e4e6ee', '#6b7390'), 1.6, 0, -2);
+  cel(ctx, poly([[nok + 3, -0.8], [nok + 7, -4], [nok + 20, -3], [nok + 24, 0], [nok + 20, 3], [nok + 7, 4], [nok + 3, 0.8]]), mat('#e2b98a', '#8a5a34'), 1.1, 0, -1);
 }
 
 /** Anak panah terbang, +x arah luncur; titik asalnya di tengah batang. */

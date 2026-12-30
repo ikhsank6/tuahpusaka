@@ -35,8 +35,8 @@ export interface Host {
 type Name = 'muat' | 'judul' | 'pilih' | 'kitab' | 'cara' | 'atur' | 'jeda' | 'dialog' | 'peti' | 'akhir' | 'penobatan' | 'bekal';
 const NAMES: Name[] = ['muat', 'judul', 'pilih', 'kitab', 'cara', 'atur', 'jeda', 'dialog', 'peti', 'akhir', 'penobatan', 'bekal'];
 /** Suara khas tiap pusaka saat kesaktiannya terlihat. */
-const BUNYI: Record<PusakaId, string> = { lurus: 'swap', gandring: 'geni', palapa: 'shield', kujang: 'maung', kober: 'curse', plered: 'thrust', pecut: 'cambuk', mahkota: 'shield', trisula: 'thrust', rencong: 'thrust', gada: 'batu', cakra: 'cakra', nagasasra: 'naga', kaboa: 'batu', bende: 'shield', candrasa: 'batu', sabdawesi: 'thrust' };
-export const AKSARA: Record<StageId, string> = { mataram: '꧑', sriwijaya: '꧒', tumapel: '꧓', kediri: '꧔', singhasari: '꧕', pasai: '꧖', majapahit: '꧗', sancang: '꧘', santang: '꧙', parangwesi: '꧑꧐', demak: '꧑꧑', sela: '꧑꧒', jipang: '꧑꧓', mentaok: '꧑꧔', merapi: '꧑꧕', medang: '꧑꧖', gelanggang: '꧑꧗' };
+const BUNYI: Record<PusakaId, string> = { lurus: 'swap', gandring: 'geni', palapa: 'shield', kujang: 'maung', kober: 'curse', plered: 'thrust', pecut: 'cambuk', mahkota: 'shield', trisula: 'thrust', rencong: 'thrust', gada: 'batu', cakra: 'cakra', nagasasra: 'naga', kaboa: 'batu', bende: 'shield', candrasa: 'batu', sabdawesi: 'thrust', teken: 'genta' };
+export const AKSARA: Record<StageId, string> = { mataram: '꧑', sriwijaya: '꧒', pamenang: '꧓', tumapel: '꧔', kediri: '꧕', singhasari: '꧖', pasai: '꧗', majapahit: '꧘', sancang: '꧙', santang: '꧑꧐', parangwesi: '꧑꧑', demak: '꧑꧒', sela: '꧑꧓', jipang: '꧑꧔', mentaok: '꧑꧕', merapi: '꧑꧖', medang: '꧑꧗', gelanggang: '꧑꧘' };
 /** Bagian Kitab Pusaka, urut seperti tombolnya. */
 const BAGIAN = ['Pusaka', 'Ajian', 'Kisah'], bagianKitab = (k: Entry) => (k.pusaka ? 'Pusaka' : k.ajian || k.id === 'pancasona' || k.id === 'saipi' ? 'Ajian' : 'Kisah');
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', html = '') => { const e = document.createElement(t); if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -260,7 +260,7 @@ export class UI {
       const a = `a${(i + 1) as 1 | 2 | 3 | 4}` as const;
       this.input.press(a); this.input.release(a);
     }); });
-    for (const id of ['lurus', 'gada', 'gandring', 'candrasa', 'trisula', 'rencong', 'palapa', 'kujang', 'kaboa', 'sabdawesi', 'cakra', 'nagasasra', 'bende', 'kober', 'plered', 'pecut'] as PusakaId[]) { const c = el('canvas'); c.width = 380; c.height = 152; pusakaIcon(c, id); this.pus.set(id, c); this.q('.pusaka').append(c); } this.touch();
+    for (const id of ['lurus', 'gada', 'teken', 'gandring', 'candrasa', 'trisula', 'rencong', 'palapa', 'kujang', 'kaboa', 'sabdawesi', 'cakra', 'nagasasra', 'bende', 'kober', 'plered', 'pecut'] as PusakaId[]) { const c = el('canvas'); c.width = 380; c.height = 152; pusakaIcon(c, id); this.pus.set(id, c); this.q('.pusaka').append(c); } this.touch();
   }
   private touch() {
     const T = this.sentuh;

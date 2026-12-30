@@ -1,6 +1,6 @@
 import { approach, clamp, damp, lerp, rng, sign, type Rng } from '../core/math.ts';
 import type { PusakaId } from '../gfx/keris.ts';
-import { PETIRSILI, SABDA, SABDABOS, TOREH, AIR_CHAIN, AJIAN, BAJUL, BALASEWU, BLEDEKSEWU, BANGKIT, BENDE, CAKRA, CANDRASA, TAHTA, DIKENAKAN, ENEMIES, GENTA, GROUND_CHAIN, GUNCANG, HADIAH, JEDA_PELINDUNG, JURUS, KABOA, KEBAL, KILAT, LAHAP, LAMA, LESUNG, MERIAM, NAGA, NYAWA, PACU, PANAH, PANCASONA, PELURU, PUNGGAWA, PUSAKA, RAMUAN, RENCONG, MOVES, NEGERI, SAKTI, SHIELD_DURATION, TAHAN, TAMENG, TANGGUH, TANGKIS, TELAGA, WAJA, WARISAN, type AjianId, type Arc, type Bos, type Box, type EnemyDef, type EnemyKind, type Move, type MoveId, type Strike } from './data.ts';
+import { PETIRSILI, SABDA, SABDABOS, TOREH, AIR_CHAIN, AJIAN, BAJUL, BALASEWU, BLEDEKSEWU, BANGKIT, BENDE, CAKRA, CANDRASA, WASKITA, TAHTA, DIKENAKAN, ENEMIES, GENTA, GROUND_CHAIN, GUNCANG, HADIAH, JEDA_PELINDUNG, JURUS, KABOA, KEBAL, KILAT, LAHAP, LAMA, LESUNG, MERIAM, NAGA, NYAWA, PACU, PANAH, PANCASONA, PELURU, PUNGGAWA, PUSAKA, RAMUAN, RENCONG, MOVES, NEGERI, SAKTI, SHIELD_DURATION, TAHAN, TAMENG, TANGGUH, TANGKIS, TELAGA, WAJA, WARISAN, type AjianId, type Arc, type Bos, type Box, type EnemyDef, type EnemyKind, type Move, type MoveId, type Strike } from './data.ts';
 import { STAGES, URUT, bekalAjian, endlessWave, warisan, type Encounter, type Punggawa, type Spawn, type Stage, type StageId } from './stages.ts';
 
 export interface Cmd { mx: number; up: boolean; down: boolean; attack: boolean; attackHeld: boolean; jump: boolean; jumpHeld: boolean; dash: boolean; swap: boolean; ride: boolean; ajian: 0 | AjianId }
@@ -90,7 +90,7 @@ const G = 2300, GULING = 0.36;
 /** Serangan yang dibawa binatang; Aji Gineng membuatnya lewat begitu saja. */
 const HEWAN = new Set<Shot['kind']>(['maung', 'crow', 'horse']);
 const PLERED_BALAS = { ambang: 1.65, jangkauan: 395 } as const;
-const AURA: Partial<Record<EnemyKind, string>> = { pamor: '#ffbe48', arok: '#ff5a1c', kertajaya: '#e2364f', gajahmada: '#2fd6b4', siliwangi: '#ffe2a0', kiansantang: '#9fd86a', arga: '#8f9dff', bledheg: '#8fc4ff', penangsang: '#9a4dff', sutawijaya: '#4fc3ff', bandung: '#ff8f5e', jin: '#7fd8c8', ikemese: '#aebfd8', lampir: '#ff6f91', cengkar: '#f0915a', chola: '#ff5a5a', beraim: '#ff8fd0' };
+const AURA: Partial<Record<EnemyKind, string>> = { pamor: '#ffbe48', selendang: '#ff6a50', jayabaya: '#ffe9a8', arok: '#ff5a1c', kertajaya: '#e2364f', gajahmada: '#2fd6b4', siliwangi: '#ffe2a0', kiansantang: '#9fd86a', arga: '#8f9dff', bledheg: '#8fc4ff', penangsang: '#9a4dff', sutawijaya: '#4fc3ff', bandung: '#ff8f5e', jin: '#7fd8c8', ikemese: '#aebfd8', lampir: '#ff6f91', cengkar: '#f0915a', chola: '#ff5a5a', beraim: '#ff8fd0' };
 const over = (ax0: number, ay0: number, ax1: number, ay1: number, bx0: number, by0: number, bx1: number, by1: number) => ax0 < bx1 && ax1 > bx0 && ay0 < by1 && ay1 > by0;
 
 export interface Save { enc: number; x: number; ajian: AjianId[]; read: string[]; keris: PusakaId[]; held: PusakaId; panca: boolean; lesungDipukul?: boolean }
@@ -551,6 +551,7 @@ export class World {
     if (o.blade) {
       if (p.keris === 'kober') { dmg *= 1 + (1 - p.hp / p.maxHp) * 0.6; this.echoes.push({ t: 0.13, id: e.id, dmg: dmg * 0.32 }); if (p.hp < p.maxHp * 0.5) { p.hp = Math.min(p.maxHp, p.hp + dmg * 0.035); } }
       else if (p.keris === 'plered') { if (Math.abs(e.x - p.x) > 165) { dmg *= 1.45; o = { ...o, heavy: true }; } }
+      else if (p.keris === 'teken') { if (e.st === 'wind') { dmg *= WASKITA; o = { ...o, heavy: true }; } }
       else if (p.keris === 'rencong') { if (p.move && (MOVES[p.move] as Move).thrust) dmg *= RENCONG.tikam; }
       else if (p.keris === 'kujang') { if (p.black) dmg *= 1.3; else p.energy = Math.min(100, p.energy + 3); }
       else if (p.keris === 'gandring' && ++p.hits7 >= 7) { p.hits7 = 0; this.curse(e, dir); }
@@ -838,11 +839,11 @@ export class World {
       const busy = this.foes.filter((o) => o !== e && (o.st === 'wind' || o.st === 'act')).length;
       if (e.cd <= 0 && dist < e.def.range && busy < (this.stage.endless ? (this.endlessN > 8 ? 3 : 2) : this.babak > 3 ? 3 : 2) && Math.abs(this.p.y - e.y) < 200) {
         const strikes = e.def.strikes;
-        this.begin(e, e.kind === 'pamor' || (e.pun && e.kind !== 'turangga' && strikes.length > 1) ? strikes : e.pun && e.def.beast ? [strikes[0]!, strikes[0]!] : [strikes[Math.floor(this.r() * strikes.length)]!]);
+        this.begin(e, e.kind === 'pamor' || e.kind === 'selendang' || e.kind === 'jemparing' || (e.pun && e.kind !== 'turangga' && strikes.length > 1) ? strikes : e.pun && e.def.beast ? [strikes[0]!, strikes[0]!] : [strikes[Math.floor(this.r() * strikes.length)]!]);
         return;
       }
     }
-    const want = e.kind === 'turangga' ? 425 : e.kind === 'pemanah' || e.kind === 'pemanahchola' || e.kind === 'bedil' ? 430 : e.def.boss ? e.def.range * 0.9 : e.cd > 0.5 ? e.def.range * 1.5 : e.def.range * 0.72;
+    const want = e.kind === 'turangga' ? 425 : e.kind === 'pemanah' || e.kind === 'jemparing' || e.kind === 'pemanahchola' || e.kind === 'bedil' ? 430 : e.def.boss ? e.def.range * 0.9 : e.cd > 0.5 ? e.def.range * 1.5 : e.def.range * 0.72;
     const go = dist > want + 24 ? dir : dist < want - 60 ? -dir * 0.6 : 0;
     e.vx = approach(e.vx, go * sp, 1500 * dt);
     this.play(e, Math.abs(e.vx) < 24 ? 'idle' : e.def.boss || Math.abs(e.vx) > 165 ? 'run' : 'walk');
@@ -870,6 +871,7 @@ export class World {
   private bossPick(e: Enemy, dist: number) {
     const p2 = e.phase === 2, far = dist > 220, opts = ({
       arok: [['combo', dist < 260 ? 4 : 0.6], ['leap', far ? 3 : 1], ['wave', far ? 2 : 0.6], ['rengkah', p2 ? 2.4 : 1.2], ['tujuh', p2 ? 2.2 : 0]],
+      jayabaya: [['combo', dist < 290 ? 4 : 0.6], ['ramal', p2 ? 3 : 2], ['leap', far ? 2.2 : 0.8], ['blink', far ? 1.8 : 0.8], ['laskar', this.foes.some((o) => o !== e && o.st !== 'dead') ? 0 : p2 ? 1.6 : 1]],
       kertajaya: [['combo', dist < 280 ? 4 : 0.6], ['tahta', p2 ? 3 : 2], ['leap', far ? 2.4 : 0.9], ['crows', far ? 2 : 1]],
       ikemese: [['combo', dist < 270 ? 4 : 0.5], ['bidik', far ? 3 : 1], ['badai', p2 ? 2.4 : 1.2], ['kuda', p2 ? 2 : 1], ['laskar', this.foes.some((o) => o !== e && o.st !== 'dead') ? 0 : p2 ? 1.6 : 1.1], ['blink', p2 ? 2.2 : 0.6]],
       beraim: [['combo', dist < 270 ? 4 : 0.5], ['kebal', e.kulit > 0 ? 0 : p2 ? 2.6 : 2], ['genta', far ? 2.6 : 1.2], ['leap', far ? 2.4 : 0.9], ['laskar', this.foes.some((o) => o !== e && o.st !== 'dead') ? 0 : p2 ? 1.7 : 1.1]],
@@ -898,7 +900,7 @@ export class World {
     if (act === 'leap') { e.anim = 'windSlam'; e.tx = e.x; }
     if (act === 'blink') { e.anim = 'windB'; }
     if (act === 'santap' || act === 'selam' || act === 'ekor') { e.anim = act === 'santap' ? 'rentang' : act; e.ty = 0; this.ev({ type: 'summon', x: e.x, y: e.y - e.def.h * 0.6, kind: e.kind, dir: e.face, act }); return; }
-    if (act !== 'leap' && act !== 'blink') { e.anim = e.kind === 'gajahmada' || e.kind === 'sutawijaya' || e.kind === 'lampir' || e.kind === 'kiansantang' || e.kind === 'bledheg' || e.kind === 'kertajaya' ? 'seruTombak' : 'summon'; this.ev({ type: 'summon', x: e.x, y: e.y - 200, kind: e.kind, dir: e.face, act }); }
+    if (act !== 'leap' && act !== 'blink') { e.anim = e.kind === 'gajahmada' || e.kind === 'sutawijaya' || e.kind === 'lampir' || e.kind === 'kiansantang' || e.kind === 'bledheg' || e.kind === 'kertajaya' || e.kind === 'jayabaya' ? 'seruTombak' : 'summon'; this.ev({ type: 'summon', x: e.x, y: e.y - 200, kind: e.kind, dir: e.face, act }); }
   }
 
   private bossAct(e: Enemy, dt: number, dir: number) {
@@ -1006,11 +1008,15 @@ export class World {
     } else if (e.act === 'gelap') { // sumpah yang menggelegar: petir memburu tempat pemain berdiri
       e.vx = 0; e.face = dir; const n = p2 ? 5 : 3; if (e.count < n && e.t > 0.55 + e.count * 0.34) { e.count++; this.marks.push({ x: clamp(p.x + p.vx * 0.3, a.x0 + 20, a.x1 - 20), t: 0, dur: 0.64, kind: 'petir', dir: 1, w: 62 }); }
       if (e.t > 1.05 + n * 0.34) done();
+    } else if (e.act === 'ramal') { // jangka: kilat jatuh di tempat yang sedang dituju pemain, bukan di tempatnya berdiri
+      e.vx = 0; e.face = dir; const n = p2 ? 4 : 3;
+      if (e.count < n && e.t > 0.55 + e.count * 0.5) { e.count++; const tuju = (x: number) => this.marks.push({ x: clamp(x, a.x0 + 20, a.x1 - 20), t: 0, dur: 0.7, kind: 'petir', dir: 1, w: 62 }); tuju(p.x + p.vx * 0.7); if (p2 && Math.abs(p.vx) > 120) tuju(p.x); }
+      if (e.t > 1.05 + n * 0.5) done(1.1);
     } else if (e.act === 'sumpah') { // sepuluh negeri, sepuluh tombak: dua barisan, dengan celah selebar satu langkah
       e.vx = 0; e.face = dir; if (e.count < 2 && e.t > 0.7 + e.count * 1.15) { for (let i = 0; i < 5; i++) this.marks.push({ x: clamp(p.x + p.vx * 0.15 + (i - 2) * 152, a.x0 + 20, a.x1 - 20), t: -i * 0.05, dur: 0.86, kind: 'tombak', dir: 1, w: 44, nama: NEGERI[e.count * 5 + i] }); e.count++; }
       if (e.t > 3) done(1.2);
     } else if (e.act === 'laskar') { // memanggil dua anak buah: Bhayangkara, atau prajurit dan pemanah Tartar
-      e.vx = 0; e.face = dir; if (!e.count && e.t > 0.6) { e.count = 1; const regu: EnemyKind[] = e.kind === 'bandung' ? ['jin', p2 ? 'jin' : 'pengging'] : e.kind === 'kapitan' ? ['serdadu', p2 ? 'bedil' : 'serdadu'] : e.kind === 'beraim' ? ['hulubalang', p2 ? 'hulubalang' : 'semut'] : e.kind === 'chola' ? ['prajuritchola', p2 ? 'pemanahchola' : 'prajuritchola'] : e.kind === 'ikemese' ? ['tartar', p2 ? 'pemanah' : 'tartar'] : ['bhayangkara', 'bhayangkara']; regu.forEach((k, i) => this.spawn({ k, dx: (i ? 1 : -1) * 430 }, p.x)); }
+      e.vx = 0; e.face = dir; if (!e.count && e.t > 0.6) { e.count = 1; const regu: EnemyKind[] = e.kind === 'bandung' ? ['jin', p2 ? 'jin' : 'pengging'] : e.kind === 'kapitan' ? ['serdadu', p2 ? 'bedil' : 'serdadu'] : e.kind === 'beraim' ? ['hulubalang', p2 ? 'hulubalang' : 'semut'] : e.kind === 'chola' ? ['prajuritchola', p2 ? 'pemanahchola' : 'prajuritchola'] : e.kind === 'ikemese' ? ['tartar', p2 ? 'pemanah' : 'tartar'] : e.kind === 'jayabaya' ? ['tamtama', p2 ? 'jemparing' : 'selendang'] : ['bhayangkara', 'bhayangkara']; regu.forEach((k, i) => this.spawn({ k, dx: (i ? 1 : -1) * 430 }, p.x)); }
       if (e.t > 1.1) done(1.1);
     } else if (e.act === 'tawa') { // tawanya meledak ke segala arah, lalu menjalar di tanah ke dua sisi
       e.vx = 0; e.face = dir; const n = p2 ? 2 : 1;

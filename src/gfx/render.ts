@@ -35,6 +35,7 @@ interface Ghost { img: HTMLCanvasElement; x: number; y: number; t: number; life:
 const BOS: Record<Bos, { c: string; terang: string; rgb: string }> = {
   kertajaya: { c: '#e2364f', terang: '#ffb0b8', rgb: '226,54,79' },
   arok: { c: '#ff6a1f', terang: '#ff8a3a', rgb: '255,90,20' }, gajahmada: { c: '#2fd6b4', terang: '#9ff5e0', rgb: '47,214,180' }, siliwangi: { c: '#ffd873', terang: '#ffe9a8', rgb: '255,206,110' }, kiansantang: { c: '#9fd86a', terang: '#dcffb8', rgb: '159,216,106' }, arga: { c: '#8f9dff', terang: '#d4daff', rgb: '143,157,255' }, bledheg: { c: '#7fb8ff', terang: '#e8f4ff', rgb: '127,184,255' }, penangsang: { c: '#9a4dff', terang: '#c98aff', rgb: '140,60,255' }, sutawijaya: { c: '#4fc3ff', terang: '#a8e6ff', rgb: '70,180,255' }, lampir: { c: '#ff6f91', terang: '#ffb8c8', rgb: '255,100,140' }, cengkar: { c: '#f0915a', terang: '#ffd0a0', rgb: '240,140,80' }, ikemese: { c: '#aebfd8', terang: '#e0eaff', rgb: '170,190,230' },
+  jayabaya: { c: '#f2d890', terang: '#fff6d0', rgb: '242,216,144' },
   bandung: { c: '#ff8f5e', terang: '#ffc09a', rgb: '255,143,94' }, kapitan: { c: '#ff7a4a', terang: '#ffb48e', rgb: '255,122,74' }, chola: { c: '#ff5a5a', terang: '#ffb0a0', rgb: '255,90,90' }, beraim: { c: '#ff8fd0', terang: '#ffc9e8', rgb: '255,143,208' },
 };
 const aura = (k: EnemyKind) => { const b = k in BOS ? (k as Bos) : 'arok'; return { ...BOS[b], keris: HADIAH[b] as PusakaId }; };

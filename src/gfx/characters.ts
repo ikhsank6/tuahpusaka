@@ -1,16 +1,17 @@
 import { TAU, clamp } from '../core/math.ts';
 import { PENJAGA, type HeroId } from '../game/data.ts';
 import { BASE, CLIPS } from './clips.ts';
-import { headArok, headBegal, headBhayangkara, headDatuk, headGajahMada, headBandung, headFatahillah, headChola, headNakhoda, headBeraim, headHulubalang, headArga, headNahrasiyah, headPeranggi, headJin, headJonggrang, headGelung, headHayamWuruk, headIkeMese, headJaka, headKertanagara, headLampir, headPanji, headPenangsang, headPrajurit, headAnjani, headRontek, headKianSantang, headBledheg, headSela, headAjar, headKertajaya, headBrahmana, headSiliwangi, headMongol, headSiti, headSutawijaya, headWijaya, type HeadOpts, type Mood } from './heads.ts';
+import { headArok, headBegal, headBhayangkara, headDatuk, headGajahMada, headBandung, headFatahillah, headChola, headNakhoda, headBeraim, headHulubalang, headArga, headNahrasiyah, headPeranggi, headJin, headJonggrang, headGelung, headHayamWuruk, headIkeMese, headJayabaya, headJaka, headKertanagara, headLampir, headPanji, headPenangsang, headPrajurit, headAnjani, headRontek, headKianSantang, headBledheg, headSela, headAjar, headKertajaya, headBrahmana, headSiliwangi, headMongol, headSiti, headSutawijaya, headWijaya, type HeadOpts, type Mood } from './heads.ts';
 import { INK, cel, isOverride, limb2, limbPath, line, mat, poly, ribbon, setOverride, smoothPath, type Mat } from './ink.ts';
 import { bladePath, drawBusur, drawBedil, drawGolok, drawKujang, drawPedang, drawPerisai, drawPusaka, drawSabel, drawTali, drawTameng, drawTombak, drawTongkat } from './keris.ts';
-import { GOLD, JAKA_SKIN, PANJI_SKIN, ANJANI_SKIN, at, band, brute, gagang, gagangKujangJauh, hero, human, kakiDenganTelapak, kuku, lenganBelakang, lenganDenganTangan, male, mid, parang, perisaiDi, sarung, selendang, skirt, weapon, type C2, type CharDef, type Look } from './raga.ts';
+import { GOLD, JAKA_SKIN, PANJI_SKIN, ANJANI_SKIN, at, band, brute, gagang, gagangKujangJauh, hero, human, kakiDenganTelapak, kuku, lenganBelakang, lenganDenganTangan, male, mid, parang, perisaiDi, sarung, selendang, skirt, weapon, headBust, type C2, type CharDef, type Look } from './raga.ts';
+import { jagabaya, jemparing, pendekarSelendang, tamtama } from './laskar.ts';
 import { RAJA, cengkar, headAjisaka } from './raja.ts';
 import { glow } from './fx.ts';
 import { Chain, blend, sample, solve, urai, type Body, type Joints, type Pose, type Pt } from './rig.ts';
 
 export type { HeroId, Look };
-export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'prajuritdaha' | 'rontek' | 'arok' | 'kertajaya' | 'brahmana' | 'siliwangi' | 'kiansantang' | 'arga' | 'bledheg' | 'sela' | 'ajar' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'tartar' | 'pemanah' | 'ikemese' | 'pengging' | 'jin' | 'bandung' | 'jonggrang' | 'serdadu' | 'bedil' | 'kapitan' | 'fatahillah' | 'wijaya' | 'kertanagara' | 'prajuritchola' | 'pemanahchola' | 'chola' | 'nakhoda' | 'gajahmada' | 'hayamwuruk' | 'lampir' | 'siti' | 'datuk' | 'ajisaka' | 'cengkar' | 'hulubalang' | 'beraim' | 'nahrasiyah';
+export type CharId = HeroId | 'begal' | 'begal2' | 'pamor' | 'prajurit' | 'prajuritdaha' | 'selendang' | 'jemparing' | 'tamtama' | 'jagabaya' | 'rontek' | 'arok' | 'kertajaya' | 'brahmana' | 'siliwangi' | 'kiansantang' | 'arga' | 'bledheg' | 'sela' | 'ajar' | 'penangsang' | 'sutawijaya' | 'bhayangkara' | 'tartar' | 'pemanah' | 'ikemese' | 'pengging' | 'jin' | 'bandung' | 'jonggrang' | 'serdadu' | 'bedil' | 'kapitan' | 'fatahillah' | 'wijaya' | 'kertanagara' | 'prajuritchola' | 'pemanahchola' | 'chola' | 'nakhoda' | 'gajahmada' | 'hayamwuruk' | 'lampir' | 'siti' | 'datuk' | 'ajisaka' | 'cengkar' | 'hulubalang' | 'beraim' | 'nahrasiyah' | 'jayabaya';
 /** Pakaian pengganti untuk pemain. `raja` dikenakan pada penobatan di akhir cerita. */
 export type Busana = 'raja';
 
@@ -223,7 +224,7 @@ const jaka: CharDef = {
   },
 };
 /** Kuda-kuda berjaga milik sendiri, menggantikan klip diam bersama. */
-const SIAGA: Partial<Record<CharId, string>> = { pamor: 'jagaPamor', jaka: 'jagaJaka', lampir: 'jagaLampir', cengkar: 'jagaCengkar' };
+const SIAGA: Partial<Record<CharId, string>> = { pamor: 'jagaPamor', jaka: 'jagaJaka', lampir: 'jagaLampir', cengkar: 'jagaCengkar', selendang: 'jagaSelendang', jemparing: 'jagaJemparing', tamtama: 'jagaTamtama', jagabaya: 'jagaJagabaya' };
 
 function soldier(o: { skin: Mat; cloth: Mat; pants: Mat; sash: Mat; vest?: Mat; motif: string; headFn: (c: C2, h: HeadOpts) => void; wpn: (c: C2, j: Joints) => void; tangan?: (c: C2) => void; lengan?: Mat; sepatu?: Mat; zirah?: boolean; punggung?: (c: C2, j: Joints) => void }): CharDef {
   return {
@@ -262,10 +263,6 @@ function soldier(o: { skin: Mat; cloth: Mat; pants: Mat; sash: Mat; vest?: Mat; 
     },
     portrait(ctx, h) { headBust(ctx, o.skin, o.vest ?? o.skin); o.headFn(ctx, h); },
   };
-}
-function headBust(ctx: C2, skin: Mat, cloth: Mat) {
-  cel(ctx, new Path2D('M-18,30 L-18,62 C-70,66 -110,84 -116,150 L124,150 C120,92 88,70 34,62 L32,40Z'), skin, 3, -10, -4);
-  cel(ctx, new Path2D('M-116,150 C-112,92 -74,74 -40,68 C-24,100 -8,130 2,150Z M124,150 C120,100 92,78 58,70 C50,100 40,130 34,150Z'), cloth, 3, -8, -6);
 }
 
 const kulitPamor = mat('#e89b69', '#a55339'), sabukPamor = mat('#302634', '#110e19');
@@ -553,6 +550,11 @@ const kertajaya = bangsawan({
 const brahmana = bangsawan({
   body: { ...male, spine: 28, chest: 37, shoulder: 18, head: 25 }, skin: mat('#c99065', '#80503a'), kain: mat('#c98a3c', '#6e4216'), motif: '#f4d79a', celana: mat('#d9b878', '#8c6c3c'), jubah: mat('#f0e6cc', '#a89a7c'), tepi: '#b08a4a', selempang: mat('#e0a03c', '#88561a'), rambut: mat('#3a3238', '#141016'), headFn: headBrahmana,
 });
+/** Raja Panjalu: jubah hijau tua, kain sawo matang, teken bersabit di tangan. */
+const jayabaya = bangsawan({
+  body: { ...male, spine: 31, chest: 41, shoulder: 21, head: 25 }, skin: mat('#dca577', '#9a6049'), kain: mat('#6a3f2a', '#2e1810'), motif: '#f2d890', celana: mat('#f0e6cc', '#a89a7c'), jubah: mat('#236a52', '#0d2e26'), tepi: '#ffd873', selempang: mat('#f4ecd4', '#ada081'), baju: mat('#8a3a2c', '#431812'), rambut: mat('#2a2530', '#0e0b12'), headFn: headJayabaya, dada: true,
+  senjata: (c, t, p) => { c.scale(1.12, 1.12); drawPusaka(c, 'teken', t, 0.35 + p); },
+});
 const sutawijaya = bangsawan({
   body: { ...male, spine: 30, chest: 40, shoulder: 20, head: 25 }, skin: mat('#e6b287', '#a56a50'), kain: mat('#6a4a2c', '#2c1a16'), motif: '#f0d9a4', celana: mat('#1c2f4a', '#0b1526'), jubah: mat('#1c6f86', '#0b3048'), tepi: '#ffd873', selempang: mat('#e9f2f6', '#8fa6b8'), baju: mat('#1f4a63', '#0c2136'), rambut: mat('#33404f', '#101722'), headFn: headSutawijaya,
   senjata: (c, t, p) => { c.scale(1.08, 1.08); drawPusaka(c, 'plered', t, 0.4 + p); },
@@ -709,7 +711,7 @@ const beraim = bangsawan({
 const nahrasiyah = putri({ S: mat('#efc19a', '#bd7f62'), baju: mat('#1f6a66', '#0c3034'), kain: mat('#8a2f4a', '#43142c'), selendang: mat('#ffe08a', '#b3701f'), kerudung: mat('#f7ead2', '#b89a86'), headFn: headNahrasiyah });
 
 export const CHARS: Record<CharId, CharDef> = {
-  beraim, nahrasiyah,
+  jayabaya, beraim, nahrasiyah, selendang: pendekarSelendang, jemparing, tamtama, jagabaya,
   hulubalang: soldier({ skin: mat('#c08a60', '#7a4a38'), cloth: mat('#c9a24f', '#77512a'), lengan: mat('#2e3a4e', '#131a28'), vest: mat('#2e3a4e', '#131a28'), pants: mat('#241c2c', '#0d0912'), sash: mat('#a8324a', '#4e1024'), motif: '#a8324a', headFn: headHulubalang, wpn: (c) => drawTombak(c, 128), tangan: tamengBundar }),
   chola, nakhoda,
   prajuritchola: soldier({ skin: KULIT_CHOLA, cloth: mat('#efe6d2', '#a89c86'), pants: mat('#7a2a24', '#380f0c'), sash: mat('#b2332f', '#5a1522'), motif: '#b2332f', headFn: (c, o) => headChola(c, o, 0), wpn: (c) => drawTombak(c, 132), tangan: tamengBundar }),

@@ -4,7 +4,7 @@ import type { PusakaId } from '../gfx/keris.ts';
 export type Who = 'narator' | 'hero' | 'wijaya' | 'kertanagara' | 'hayamwuruk' | 'datuk' | 'siti' | 'ajisaka' | 'jonggrang' | 'fatahillah' | 'nakhoda' | 'nahrasiyah' | 'sela' | 'ajar' | 'brahmana' | Bos;
 export interface Line { who: Who; text: string; mood?: 'calm' | 'angry' | 'hurt' | 'shout'; dir?: string }
 
-export const SPEAKER: Record<Who, string> = { narator: '', hero: '', sela: 'Ki Ageng Sela', brahmana: 'Brahmana Daha', kertajaya: 'Prabu Dandang Gendis', ajar: 'Ki Ajar Wilis', bledheg: 'Sang Bledheg', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', kiansantang: 'Bayangan Raden Kian Santang', arga: 'Prabu Arga Wisesa', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', nahrasiyah: 'Bayangan Sultanah Nahrasiyah', beraim: 'Bayangan Tun Beraim Bapa', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
+export const SPEAKER: Record<Who, string> = { narator: '', hero: '', sela: 'Ki Ageng Sela', brahmana: 'Brahmana Daha', kertajaya: 'Prabu Dandang Gendis', jayabaya: 'Bayangan Prabu Jayabaya', ajar: 'Ki Ajar Wilis', bledheg: 'Sang Bledheg', jonggrang: 'Rara Jonggrang', bandung: 'Bayangan Bandung Bondowoso', arok: 'Bayangan Ken Arok', ikemese: 'Bayangan Panglima Ike Mese', wijaya: 'Raden Wijaya', kertanagara: 'Bayangan Prabu Kertanagara', gajahmada: 'Bayangan Gajah Mada', hayamwuruk: 'Bayangan Prabu Hayam Wuruk', siliwangi: 'Bayangan Prabu Siliwangi', kiansantang: 'Bayangan Raden Kian Santang', arga: 'Prabu Arga Wisesa', fatahillah: 'Bayangan Fatahillah', nakhoda: 'Bayangan Nakhoda Sriwijaya', chola: 'Bayangan Laksamana Chola', nahrasiyah: 'Bayangan Sultanah Nahrasiyah', beraim: 'Bayangan Tun Beraim Bapa', kapitan: 'Bayangan Kapitan Portugis', penangsang: 'Bayangan Arya Penangsang', sutawijaya: 'Bayangan Danang Sutawijaya', lampir: 'Mak Lampir', datuk: 'Datuk Panglima Kumbang', siti: 'Siti Lampir', cengkar: 'Prabu Dewata Cengkar', ajisaka: 'Aji Saka' };
 
 /** Cerita penuh hanya terjadi di hadapan tokoh (`...Before`, `...After`). `intro...` dan `...Mid` tampil sebagai catatan yang tidak menghentikan permainan.
  *  `dir` adalah arahan akting untuk pembuat suara; tidak tampil di layar. */
@@ -68,6 +68,24 @@ export const DIALOG: Record<string, Line[]> = {
     { who: 'arok', text: 'Senja itu aku sedang makan. Keris ini juga yang mengakhiriku. Ambillah, sebelum ia memilih raja berikutnya.', mood: 'hurt', dir: 'weak' },
     { who: 'hero', text: 'Kubawa. Kutukannya berhenti di sini.', mood: 'calm' },
     { who: 'narator', text: 'Nama Mpu Gandring hanya kita kenal dari Pararaton, kitab yang ditulis jauh sesudahnya. Selebihnya, ia hidup di mulut orang yang bercerita.' },
+  ],
+  introPamenang: [
+    { who: 'narator', text: 'Pamenang, Panjalu. Prasasti Hantang tahun 1135 memuat dua kata: Panjalu Jayati, Panjalu menang.', dir: 'hushed' },
+    { who: 'hero', text: 'Menang atas siapa? Prajurit Janggala masih berkeliaran di jalan.', mood: 'calm' },
+  ],
+  jayabayaBefore: [
+    { who: 'jayabaya', text: 'Kau datang dari jauh sekali. Dari zaman yang hanya pernah kulihat sebagai mimpi.', mood: 'calm', dir: 'serene' },
+    { who: 'hero', text: 'Orang bilang Gusti Prabu tahu apa yang akan terjadi.', mood: 'calm' },
+    { who: 'jayabaya', text: 'Orang bilang banyak hal. Aku raja, bukan juru tenung. Yang kubaca hanya bahu lawan sebelum senjatanya bergerak.', mood: 'calm', dir: 'gentle' },
+    { who: 'jayabaya', text: 'Maka bergeraklah. Kalau langkahmu masih bisa kutebak, kau belum siap untuk zaman sesudahku.', mood: 'calm', dir: 'firm' },
+  ],
+  jayabayaMid: [{ who: 'jayabaya', text: 'Langkahmu mulai berubah. Bagus. Jangka pun bisa meleset.', mood: 'calm', dir: 'impressed' }],
+  jayabayaAfter: [
+    { who: 'jayabaya', text: 'Cukup. Langkah yang terakhir itu tidak sempat kubaca.', mood: 'hurt', dir: 'weary, smiling' },
+    { who: 'hero', text: 'Berarti ramalan bisa keliru?', mood: 'calm' },
+    { who: 'jayabaya', text: 'Ramalan hanyalah bayangan dari yang sedang dikerjakan orang. Ubah pekerjaannya, berubah pula bayangannya.', mood: 'calm', dir: 'warm' },
+    { who: 'jayabaya', text: 'Bawalah tekenku. Ia tidak memberitahumu hari esok. Ia hanya mengingatkanmu untuk melihat sebelum memukul.', mood: 'calm', dir: 'warm' },
+    { who: 'narator', text: 'Nama Jayabaya hidup dua kali: di prasasti sebagai raja yang memenangkan perang, dan di tutur sebagai peramal, lewat naskah yang ditulis jauh sesudah ia tiada.', dir: 'hushed' },
   ],
   introKediri: [
     { who: 'narator', text: 'Daha, ibu kota Panjalu. Menurut Pararaton, rajanya, Dandang Gendis, menyuruh para pendeta menyembah dirinya.', dir: 'hushed' },
@@ -347,7 +365,7 @@ export const DIALOG: Record<string, Line[]> = {
   ],
 };
 /** Baris yang belum punya rekaman; permainan menampilkan teksnya tanpa suara. Kosong berarti semuanya sudah bersuara. */
-export const BISU: ReadonlySet<string> = new Set<string>([]);
+export const BISU: ReadonlySet<string> = new Set<string>(['jaka-jayabayaAfter-1', 'jayabayaAfter-2', 'jayabayaAfter-3', 'jayabayaAfter-4', 'kitab-jayabaya', 'kitab-bharatayuddha', 'kitab-jangka', 'kitab-teken']);
 
 export type Basis = 'Naskah' | 'Babad dan tutur' | 'Lakon wayang' | 'Tradisi lisan' | 'Karangan kami';
 export interface Entry { id: string; name: string; basis: Basis; text: string; play: string; source: string; /** Catatan sekali baca saat melewati prasastinya. */ singkat?: string; pusaka?: PusakaId; ajian?: AjianId }
@@ -462,6 +480,22 @@ export const KITAB: Entry[] = [
     text: 'Ajian yang menjadikan huruf sebagai pusaran. Ilmu ini karangan kami.',
     singkat: 'Ucapan yang menjadi pusaran huruf.',
     play: 'Lawan biasa terseret ke satu titik lalu terlempar. Rapalkan saat mereka tercerai.', source: 'Karangan kami' },
+  { id: 'jayabaya', name: 'Prabu Jayabaya', basis: 'Naskah',
+    text: 'Sri Jayabhaya memerintah Panjalu sekitar tahun 1135 sampai 1159. Prasasti Hantang bertahun Saka 1057, atau 1135 Masehi, memberi anugerah kepada warga Hantang yang setia kepada Panjalu dalam perang melawan Janggala, dan memuat seruan Panjalu Jayati. Kemenangannya menyatukan kembali kedua negeri.',
+    singkat: 'Raja Panjalu yang mengalahkan Janggala.',
+    play: 'Ia membaca arah gerakmu, lalu kilat jatuh di tempat yang sedang kautuju. Berbalik atau berhenti sejenak.', source: 'Wikipedia: Jayabaya' },
+  { id: 'bharatayuddha', name: 'Bharatayuddha', basis: 'Naskah',
+    text: 'Kakawin berbahasa Jawa Kuno tentang perang Pandawa dan Korawa. Mpu Sedah memulainya dan Mpu Panuluh menyelesaikannya pada masa Jayabaya, bertarikh tahun Saka 1079, atau 1157 Masehi. Perang di dalamnya kerap dikaitkan dengan perang Panjalu dan Janggala.',
+    singkat: 'Kakawin perang besar, digubah di istana Jayabaya.',
+    play: 'Prajurit Janggala datang berkelompok, tameng di depan dan pemanah di belakang. Lompati tamengnya, jatuhkan pemanahnya dulu.', source: 'Wikipedia: Kakawin Bharatayuddha' },
+  { id: 'jangka', name: 'Jangka Jayabaya', basis: 'Tradisi lisan',
+    text: 'Ramalan tentang zaman mendatang yang dinisbatkan kepada Jayabaya: kereta berjalan tanpa kuda, tanah Jawa berkalung besi, perahu berlayar di angkasa. Naskah yang memuatnya ditulis berabad-abad sesudah sang raja tiada, dan karya sastra sezamannya tidak menyebut ia pernah meramal.',
+    singkat: 'Ramalan atas nama Jayabaya, ditulis jauh sesudahnya.',
+    play: 'Dalam gim ini jangka menjadi kilat yang mendahului langkahmu.', source: 'Wikipedia: Jayabaya' },
+  { id: 'teken', name: 'Teken Jayabaya', basis: 'Karangan kami', pusaka: 'teken',
+    text: 'Teken berarti tongkat. Nama Teken Jayabaya untuk pusaka ini, kepala bulan sabitnya, dan penyerahannya kepada penjaga dalam gim ini karangan kami.',
+    singkat: 'Tongkat bersabit dari Pamenang.',
+    play: 'Tebas lawan saat ia baru mengangkat senjata. Lukanya jauh lebih dalam dan dihitung tebasan berat.', source: 'Karangan kami' },
   { id: 'kediri', name: 'Kerajaan Kediri', basis: 'Naskah',
     text: 'Kediri, atau Panjalu, berpusat di Daha. Pada masa Raja Jayabaya, Prasasti Hantang tahun 1135 memuat seruan Panjalu Jayati, artinya Panjalu menang. Di masa itu pula Mpu Sedah dan Mpu Panuluh menggubah Kakawin Bharatayuddha, selesai 1157. Kerajaan ini runtuh pada 1222 sesudah kalah dari Ken Arok.',
     singkat: 'Panjalu, beribu kota di Daha, negeri Raja Jayabaya.',

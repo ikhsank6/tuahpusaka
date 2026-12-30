@@ -70,7 +70,7 @@ function title(opening = false) { w = new World('gelanggang'); w.stage = { ...w.
 function enter(id: StageId, from?: Save) {
   store.stage = id; w = new World(id, from, 7 + attempt++ * 31, store.pusaka, kuasa()); baru = rebut = null; snd.hush(); R.focus = null; R.begin(w, store.hero, w.stage.endless ? busana() : undefined); ui.reset(); overT = 0; idle = 0; fade = 0; acc = 0; queue = []; after = null;
   balasSampai = 0;
-  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ mataram: 'malam', tumapel: 'hujan', kediri: 'hutan', singhasari: 'laut', majapahit: 'hutan', sancang: 'hutan', santang: 'hutan', parangwesi: 'malam', sela: 'hutan', sriwijaya: 'laut', pasai: 'laut', demak: 'laut', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', medang: 'laut', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
+  snd.playMusic(id === 'gelanggang' ? 'tarung' : 'lirih'); snd.ambience({ mataram: 'malam', pamenang: 'hutan', tumapel: 'hujan', kediri: 'hutan', singhasari: 'laut', majapahit: 'hutan', sancang: 'hutan', santang: 'hutan', parangwesi: 'malam', sela: 'hutan', sriwijaya: 'laut', pasai: 'laut', demak: 'laut', jipang: 'malam', mentaok: 'malam', merapi: 'kawah', medang: 'laut', gelanggang: '' }[id]); persist(); go('play'); card(); snd.siapkan(...store.susun.map((n) => `${store.hero}-aji${n}`), ...(id === 'merapi' ? Object.keys(SORAK) : []));
   snd.siapkanLaga(...store.susun.filter(n => w.ajian.has(n)));
 }
 /** Ajian baru menempati kelopak yang masih kosong. Bila keempatnya terisi, pemain sendiri yang memilih apa yang ditukar. */
@@ -153,6 +153,7 @@ function hint(): string {
   if (bos?.act === 'balasPlered' && bos.st === 'wind') return `Tombak akan menyapu ke depan. ${hindar} saat tombak mendekat.`;
   if (bos?.act === 'balasPlered' && bos.st === 'rest' && !bos.count) return `Sapuan luput. ${serang} saat tombaknya turun!`;
   if (bos?.st === 'cast' && bos.act === 'tangkis') return `Ia menangkis. Tahan tebasan atau gunakan ${hindar} untuk lewat ke belakang.`;
+  if (bos?.kind === 'jayabaya' && bos.st === 'cast' && bos.act === 'ramal') return 'Kilat jatuh di tempat yang sedang kautuju. Berbalik atau berhenti.';
   if (bos?.kind === 'arga' && bos.st === 'cast' && bos.act === 'sabda' && bos.hitDone) return 'Menjauh dari pusat pusaran sebelum meledak.';
   if (id === 'pasai' && bos && bos.kulit > 0 && w.p.keris !== 'rencong') {
     return w.keris.includes('rencong') ? `Kulitnya kebal. Pakai ${ganti} untuk beralih ke Rencong Pasai.` : 'Kulitnya kebal. Gunakan ajian atau tunggu kilau kulitnya padam.';

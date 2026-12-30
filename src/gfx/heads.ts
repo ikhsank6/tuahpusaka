@@ -153,6 +153,34 @@ export function headGelung(c: C2, o: HeadOpts, wira = false) {
   cel(c, P('M-30 11 L-25 18 L-30 25 L-35 18Z'), gold, 1.6);
 }
 
+/** Rambut disanggul kecil di puncak kepala. `v`: 0 hitam polos, 1 bertali emas, 2 sudah beruban. */
+export function headKonde(c: C2, o: HeadOpts, v: number) {
+  const hair = v === 2 ? mat('#8d8a96', '#4c4a58') : mat('#2c2530', '#0f0b14'), skin = v === 2 ? mat('#e2ab7c', '#a06a4e') : mat('#d99e6c', '#955a40');
+  cel(c, P('M-6,-52 C-20,-72 -6,-88 10,-84 C28,-80 28,-60 16,-52Z'), hair, 3, -3, -5);
+  if (v === 1) cel(c, P('M-8,-58 L18,-60 L19,-50 L-7,-48Z'), mat('#ffda80', '#a65a22'), 2);
+  faceBase(c, skin, true, o);
+  eye(c, 9, 2, 9, 6.8, '#6a3416', o, true, 0.9);
+  eye(c, 34, 1, 6, 6.2, '#6a3416', o, false, 0.9);
+  brow(c, -6, -12, 19, -5, 5.5, v === 2 ? '#55525f' : INK); brow(c, 26, -5, 43, -12, 4.5, v === 2 ? '#55525f' : INK);
+  mouth(c, 25, 31, o, 8);
+  cel(c, P('M-32,6 C-52,-52 0,-72 30,-56 C44,-49 50,-32 45,-14 C38,-28 28,-33 16,-31 C2,-28 -10,-34 -14,-18 L-19,6 L-24,-8Z'), hair, 3, -5, -9);
+  if (!isOverride()) line(c, [{ x: -14, y: -48 }, { x: 4, y: -56 }, { x: 24, y: -50 }], col(v === 2 ? '#d9d6e0' : '#5a4f68'), 2);
+}
+
+/** Ikat kepala warna bata, simpulnya di belakang. */
+export function headIkat(c: C2, o: HeadOpts) {
+  const skin = mat('#c98a5c', '#854a34'), kain = mat('#b4532c', '#662413');
+  faceBase(c, skin, true, o);
+  eye(c, 9, 2, 8.8, 6.6, '#4a2a18', o, true, 0.9);
+  eye(c, 34, 1, 6, 6, '#4a2a18', o, false, 0.9);
+  brow(c, -6, -11, 19, -4, 5.5, INK); brow(c, 26, -4, 43, -11, 4.5, INK);
+  mouth(c, 25, 31, o, 8);
+  cel(c, P('M-24,-22 C-30,0 -28,16 -20,26 L-15,4 L-10,-18Z'), mat('#2c2530', '#0f0b14'), 2.2, -2, -3);
+  cel(c, P('M-36,-12 C-48,-58 4,-78 36,-56 C48,-46 50,-30 47,-18 C22,-31 -10,-30 -36,-8Z'), kain, 3, -5, -7);
+  cel(c, P('M-32,-24 C-48,-34 -60,-22 -58,-8 C-50,-14 -42,-14 -34,-10Z'), kain, 2.6, -2, -3);
+  if (!isOverride()) { line(c, [{ x: -34, y: -22 }, { x: -2, y: -36 }, { x: 45, y: -27 }], '#f0b45a', 2.4); line(c, [{ x: -22, y: -48 }, { x: 8, y: -52 }, { x: 34, y: -44 }], kain.shade, 2.2); }
+}
+
 export function headPrajurit(ctx: C2, o: HeadOpts) {
   const skin = mat('#cf9468', '#905540');
   faceBase(ctx, skin, true, o);
@@ -467,6 +495,31 @@ export function headHayamWuruk(ctx: C2, o: HeadOpts) {
   cel(ctx, P('M-30,-14 C-46,-20 -54,-34 -50,-46 C-42,-38 -34,-34 -26,-22 C-24,-12 -26,2 -30,10 C-36,4 -36,-6 -30,-14Z'), gold, 2, -2, -3);
   // bunga cempaka di telinga
   if (!isOverride()) for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; cel(ctx, P(`M-34,18 q${Math.cos(a - 0.4) * 9},${Math.sin(a - 0.4) * 9} ${Math.cos(a) * 11},${Math.sin(a) * 11} q${Math.cos(a + 2.4) * 5},${Math.sin(a + 2.4) * 5} ${-Math.cos(a) * 11},${-Math.sin(a) * 11}Z`), mat('#fff4d0', '#e8b45a'), 1.3, -1, -1); }
+}
+
+/** Prabu Jayabaya: matang dan teduh, berkumis dan berjanggut pendek, bermahkota tinggi bersusun seperti arca Wisnu zaman Kediri. */
+export function headJayabaya(ctx: C2, o: HeadOpts) {
+  const skin = mat('#dca577', '#9a6049'), hair = mat('#2a2530', '#0e0b12'), gold = mat('#ffe08a', '#b3701f');
+  cel(ctx, P('M-8,-50 C-46,-48 -56,-14 -48,16 C-46,34 -54,44 -62,56 C-42,58 -28,44 -25,20 L20,-36Z'), hair, 2.8, -6, -5);
+  faceBase(ctx, skin, true, o);
+  const st = o.mood === 'angry' || o.mood === 'shout' ? 0.55 : 0.34;
+  eye(ctx, 8, 3.4, 9.6, 8.8, '#8a5a2a', o, true, st); eye(ctx, 32.6, 2.6, 6.6, 8.2, '#8a5a2a', o, false, st);
+  brow(ctx, -6, -11, 18, -11 + st * 5, 4.2, INK); brow(ctx, 25, -11 + st * 5, 42, -12, 3.8, INK);
+  mouth(ctx, 26, 34, o, 7.2);
+  if (!isOverride()) { ctx.strokeStyle = '#241c26'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.stroke(P('M25,27 C19,27 14,30 10,34 M27,27 C33,27 37,29 40,33')); }
+  cel(ctx, P('M12,42 C18,45 30,45 36,41 C34,52 29,58 23,59 C17,56 13,50 12,42Z'), hair, 1.8, -2, -3);
+  cel(ctx, P('M-34,-12 C-36,-32 -16,-40 6,-38 C28,-37 42,-32 47,-14 C40,-22 30,-25 16,-24 C0,-22 -10,-18 -14,-6 C-16,6 -19,18 -25,28 C-30,16 -34,2 -34,-12Z'), hair, 2.4, -4, -4);
+  // mahkota kirita: tiga susun yang menyempit ke atas, berpuncak kuncup
+  cel(ctx, P('M-30,-32 C-30,-56 -22,-70 -16,-78 L32,-80 C38,-70 44,-56 44,-34 C24,-42 -8,-42 -30,-32Z'), gold, 2.6, -5, -5);
+  cel(ctx, P('M-16,-78 C-15,-90 -9,-97 -4,-101 L22,-102 C28,-96 32,-90 32,-80 C18,-84 -2,-83 -16,-78Z'), gold, 2.2, -4, -4);
+  cel(ctx, P('M-4,-101 C-4,-112 4,-116 9,-126 C14,-116 22,-112 22,-102 C14,-105 4,-105 -4,-101Z'), gold, 2, -3, -3);
+  cel(ctx, P('M-38,-22 C-24,-40 12,-44 48,-32 L47,-22 C20,-34 -12,-32 -37,-12Z'), gold, 2.2, -2, -3);
+  if (!isOverride()) {
+    ctx.strokeStyle = '#a8691f'; ctx.lineWidth = 1.6; ctx.stroke(P('M-24,-58 C-6,-66 20,-67 39,-58 M-19,-70 C-4,-76 18,-77 35,-70 M-10,-90 C2,-93 16,-93 28,-91'));
+    for (const [x, y, r] of [[8, -55, 5.4], [-15, -49, 3], [30, -50, 3], [9, -90, 3]] as const) { ctx.fillStyle = '#1f8578'; ctx.beginPath(); ctx.ellipse(x, y, r * 0.72, r, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#eafff9'; ctx.beginPath(); ctx.arc(x - r * 0.25, y - r * 0.35, r * 0.24, 0, TAU); ctx.fill(); }
+  }
+  cel(ctx, P('M-28,-12 C-46,-18 -54,-30 -50,-42 C-42,-36 -34,-30 -25,-20 C-23,-10 -25,2 -29,8 C-35,3 -35,-4 -28,-12Z'), gold, 2, -2, -3);
+  cel(ctx, P('M-30,14 C-37,19 -37,33 -30,39 C-24,33 -24,21 -30,14Z'), gold, 1.8, -1, -2);
 }
 
 /** Prajurit Bhayangkara: iket merah tua berpelat emas, sorot matanya kehijauan karena mengikuti bayangan tuannya. */

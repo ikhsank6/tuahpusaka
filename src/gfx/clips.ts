@@ -26,6 +26,8 @@ const breathe = (b: Partial<Pose>, amt = 2): Clip => ({
 
 const lunge: Partial<Pose> = { lF: [-46, -58], lB: [56, 4], tF: 24 };
 const wide: Partial<Pose> = { lF: [-30, -48], lB: [38, -4] };
+/** Kuda-kuda jemparing: kaki terbuka wajar, lutut hanya sedikit ditekuk. */
+const kudaPanah: Partial<Pose> = { lF: [-22, -28], lB: [25, -3] };
 
 const jongkok: Partial<Pose> = { lean: 66, chest: 80, head: -54, lF: [-70, -84], lB: [117, -28], tF: 52, aF: [-34, 58], wpn: 88, aB: [82, 46] };
 /** Badan digulung: lutut ke dada, dagu masuk. Bilahnya tertinggal lurus di belakang, tidak ikut berputar. */
@@ -53,6 +55,25 @@ export const CLIPS: Record<string, Clip> = {
   berdiri: breathe({ lean: 0, chest: 0, head: 0, aF: [-10, 24], aB: [18, 128], wpn: 10, lF: [-7, -10], lB: [10, 2] }, 1),
   jagaPamor: breathe({ lean: 2, chest: 0, aF: [44, 128], aB: [10, 50], wpn: 158, lF: [-18, -26], lB: [25, -6] }),
   jagaJaka: breathe({ lean: 4, chest: 0, head: 3, aF: [-40, 26], wpn: 66, aB: [46, 164], lF: [-42, -36], lB: [48, -8] }),
+  // Musuh berbusana tradisi: tiap orang punya sikap siapnya sendiri.
+  jagaSelendang: breathe({ lean: 3, chest: 0, aF: [88, 140], aB: [8, 40], wpn: 156, lF: [-22, -32], lB: [30, -6] }),
+  // Di sini `aB` lengan pemegang busur dan `aF` lengan penarik; `aF[1]` negatif berarti tali sudah dilepas.
+  jagaJemparing: breathe({ lean: 1, chest: 0, head: 0, aB: [34, 70], aF: [-18, 26], wpn: 66, ...kudaPanah }),
+  windJemparing: { dur: 0.5, keys: [
+    { t: 0, p: { lean: 1, chest: 0, head: 0, aB: [34, 70], aF: [-18, 26], wpn: 66, ...kudaPanah } },
+    { t: 0.7, p: { lean: -2, chest: -3, head: 2, aB: [90, 90], aF: [-90, 20], wpn: 90, ...kudaPanah }, e: easeOut },
+    { t: 1, p: { lean: -3, chest: -4, head: 2, aB: [90, 90], aF: [-90, 20], wpn: 90, ...kudaPanah } }] },
+  lepasJemparing: { dur: 0.5, keys: [
+    { t: 0, p: { lean: -3, chest: -4, head: 2, aB: [90, 90], aF: [-90, 20], wpn: 90, ...kudaPanah } },
+    { t: 0.14, p: { lean: -5, chest: -7, head: 2, aB: [93, 93], aF: [-90, -20], wpn: 94, ...kudaPanah }, e: snap },
+    { t: 0.6, p: { lean: -3, chest: -4, head: 2, aB: [90, 90], aF: [-90, -20], wpn: 90, ...kudaPanah } },
+    { t: 1, p: { lean: 1, chest: 0, head: 0, aB: [50, 76], aF: [-24, 26], wpn: 72, ...kudaPanah } }] },
+  jagaTamtama: breathe({ lean: 1, chest: 0, aF: [34, 92], aB: [34, 76], wpn: 178, lF: [-12, -16], lB: [16, -2] }),
+  windTameng: { dur: 0.3, keys: [{ t: 0, p: {} }, { t: 1, p: { lean: 18, chest: 12, aF: [-40, 14], wpn: 150, aB: [-16, 96], lF: [-30, -62], lB: [40, -14] }, e: easeOut }] },
+  sodokTameng: { dur: 0.46, keys: [{ t: 0, p: { lean: 18, chest: 12, aF: [-40, 14], wpn: 150, aB: [-16, 96], lF: [-30, -62], lB: [40, -14] } }, { t: 0.24, p: { lean: 34, chest: 26, head: -10, aF: [-52, -8], wpn: 156, aB: [92, 94], ...lunge }, e: snap }, { t: 1, p: { lean: 16, chest: 10, aF: [0, 60], wpn: 150, aB: [54, 88], ...wide } }] },
+  jagaJagabaya: breathe({ lean: 2, chest: 0, head: 4, aF: [4, 96], aB: [40, 70], wpn: 42, lF: [-14, -20], lB: [20, -2] }),
+  windCabut: { dur: 0.5, keys: [{ t: 0, p: { lean: 8, aF: [4, 96], aB: [40, 70], wpn: 42 } }, { t: 0.5, p: { lean: 26, chest: 22, head: -14, aF: [-34, 40], aB: [34, 62], wpn: -62, lF: [-44, -70], lB: [54, -10] }, e: easeOut }, { t: 1, p: { lean: 30, chest: 26, head: -16, aF: [-42, 34], aB: [32, 58], wpn: -72, lF: [-48, -74], lB: [58, -10] } }] },
+  hitCabut: { dur: 0.52, keys: [{ t: 0, p: { lean: 30, chest: 26, head: -16, aF: [-42, 34], aB: [32, 58], wpn: -72, lF: [-48, -74], lB: [58, -10] } }, { t: 0.22, p: { lean: 24, chest: 10, head: -6, aF: [96, 100], aB: [-50, -24], wpn: 100, ...lunge }, e: snap }, { t: 0.5, p: { lean: 12, chest: -6, aF: [132, 150], aB: [-46, -20], wpn: 168, ...lunge } }, { t: 1, p: { lean: 8, aF: [120, 140], aB: [-30, 10], wpn: 152, ...wide } }] },
   run: run(24, true),
   walk: { ...run(8, false), dur: 0.9 },
   jump: { dur: 0.3, keys: [{ t: 0, p: { g: false, lean: 6, lF: [10, -30], lB: [20, -20], aB: [100, 130], aF: [-60, -40], wpn: -50 } }, { t: 1, p: { g: false, lean: 12, lF: [52, -44], lB: [-6, -58], tB: 30, tF: 20, aB: [120, 150], aF: [-70, -40], wpn: -40 } }] },

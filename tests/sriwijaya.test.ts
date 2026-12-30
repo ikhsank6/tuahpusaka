@@ -14,8 +14,8 @@ const tepi = (pusaka: PusakaId, ...musuh: [EnemyKind, number][]) => {
   for (const [k, dx] of musuh) { w.spawn({ k, dx }, 1500); const e = w.foes.at(-1)!; e.x = 1500 + dx; e.y = w.floor(e.x); e.st = 'rest'; e.t = 0; e.cd = 1e9; } w.events = []; return w;
 };
 
-test('babak Sriwijaya ada di antara Mataram dan Tumapel', () => {
-  assert.deepEqual(URUT.slice(0, 3), ['mataram', 'sriwijaya', 'tumapel']);
+test('babak Sriwijaya ada di antara Mataram dan Pamenang', () => {
+  assert.deepEqual(URUT.slice(0, 3), ['mataram', 'sriwijaya', 'pamenang']);
   assert.equal(STAGES.sriwijaya.boss!.k, 'chola'); assert.equal(HADIAH.chola, 'cakra'); assert.equal(WARISAN.chola, 15);
   const galak = (id: (typeof URUT)[number]) => new World(id, undefined, 1).galak;
   assert.ok(galak('sriwijaya') > galak('mataram')); assert.ok(galak('tumapel') > galak('sriwijaya'));
